@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help - How to use our online community</title>
+  <style>
+    /* Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-bg: #f8f9fa;
+      --color-surface: #ffffff;
+      --color-primary: #2563eb;
+      --color-primary-dark: #1d4ed8;
+      --color-text: #1a1a2e;
+      --color-text-muted: #4b5563;
+      --color-border: #e5e7eb;
+      --color-accent-bg: #eff6ff;
+      --color-accent-border: #bfdbfe;
+      --color-step-bg: #f0f9ff;
+      --color-step-num: #2563eb;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--color-text);
+      background: var(--color-bg);
+    }
+
+    /* Skip link for keyboard/screen reader users */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      background: var(--color-primary);
+      color: #fff;
+      padding: 0.5rem 1rem;
+      border-radius: 0 0 var(--radius) var(--radius);
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 999;
+    }
+    .skip-link:focus {
+      top: 0;
+    }
+
+    /* Header */
+    header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 1.5rem 1rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--color-text-muted);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Layout */
+    .wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    /* Table of contents */
+    nav[aria-label="Page contents"] {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    nav[aria-label="Page contents"] h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    nav[aria-label="Page contents"] ol {
+      list-style: none;
+      counter-reset: toc;
+      padding: 0;
+    }
+
+    nav[aria-label="Page contents"] ol li {
+      counter-increment: toc;
+      margin-bottom: 0.4rem;
+    }
+
+    nav[aria-label="Page contents"] ol li::before {
+      content: counter(toc) ". ";
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    nav[aria-label="Page contents"] a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav[aria-label="Page contents"] a:hover,
+    nav[aria-label="Page contents"] a:focus {
+      text-decoration: underline;
+    }
+
+    /* Section cards */
+    .section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .section-card h2 {
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-card h2 .icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      role: img;
+    }
+
+    .section-intro {
+      color: var(--color-text-muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.975rem;
+    }
+
+    /* Numbered steps */
+    .steps {
+      list-style: none;
+      counter-reset: steps;
+      padding: 0;
+    }
+
+    .steps li {
+      counter-increment: steps;
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: var(--color-step-bg);
+      border-radius: var(--radius);
+      align-items: flex-start;
+    }
+
+    .steps li::before {
+      content: counter(steps);
+      background: var(--color-step-num);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    .steps li .step-content {
+      flex: 1;
+    }
+
+    .steps li .step-content strong {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      color: var(--color-text);
+    }
+
+    .steps li .step-content p {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    /* Tips */
+    .tip {
+      background: var(--color-accent-bg);
+      border: 1px solid var(--color-accent-border);
+      border-radius: var(--radius);
+      padding: 0.875rem 1rem;
+      margin-top: 1.25rem;
+      font-size: 0.925rem;
+      color: var(--color-text-muted);
+    }
+
+    .tip strong {
+      color: var(--color-primary-dark);
+    }
+
+    /* Calendar options */
+    .calendar-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .calendar-option {
+      background: var(--color-step-bg);
+      border: 1px solid var(--color-accent-border);
+      border-radius: var(--radius);
+      padding: 0.875rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .calendar-option strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--color-text);
+    }
+
+    .calendar-option p {
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* Back to top */
+    .back-to-top {
+      text-align: right;
+      margin-top: 1rem;
+    }
+
+    .back-to-top a {
+      color: var(--color-primary);
+      font-size: 0.875rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .back-to-top a:hover,
+    .back-to-top a:focus {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* Focus styles */
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--color-primary);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.4rem;
+      }
+
+      .section-card {
+        padding: 1.25rem;
+      }
+
+      .steps li {
+        padding: 0.875rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <h1>Help: how to use our online community</h1>
+    <p>Step-by-step guides to get the most from our events and community space.</p>
+  </header>
+
+  <main id="main-content">
+    <div class="wrapper">
+
+      <nav aria-label="Page contents">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#register">Register for an event</a></li>
+          <li><a href="#join-live">Join a live event</a></li>
+          <li><a href="#calendar">Add an event to your calendar</a></li>
+          <li><a href="#recordings">Find recordings of past events</a></li>
+        </ol>
+      </nav>
+
+      <!-- Section 1 -->
+      <section class="section-card" id="register" aria-labelledby="register-heading">
+        <h2 id="register-heading">
+          <span class="icon" aria-hidden="true">&#128197;</span>
+          Register for an event
+        </h2>
+        <p class="section-intro">
+          You need to register before you can attend a live event. Registration is free and only takes a minute.
+        </p>
+        <ol class="steps" aria-label="Steps to register for an event">
+          <li>
+            <div class="step-content">
+              <strong>Go to the Events space</strong>
+              <p>Log in to the community and select "Events" from the left-hand menu or navigation bar.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Find the event you want to attend</strong>
+              <p>Browse the list of upcoming events. You can use the search or filter options to narrow down by date or topic.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Open the event page</strong>
+              <p>Select the event title or image to open the full event page with all the details.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Select "Register" or "RSVP"</strong>
+              <p>Find the registration button on the event page and select it. You may be asked to confirm your details.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Check your email</strong>
+              <p>You will receive a confirmation email. This email also contains your link to join the event on the day.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="tip" role="note">
+          <strong>Tip:</strong> Keep your confirmation email. It contains everything you need to join the event when it starts.
+        </div>
+        <div class="back-to-top"><a href="#main-content">Back to top</a></div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="section-card" id="join-live" aria-labelledby="join-live-heading">
+        <h2 id="join-live-heading">
+          <span class="icon" aria-hidden="true">&#127897;</span>
+          Join a live event
+        </h2>
+        <p class="section-intro">
+          Once you have registered, here is how to join when the event is live.
+        </p>
+        <ol class="steps" aria-label="Steps to join a live event">
+          <li>
+            <div class="step-content">
+              <strong>Open your confirmation email</strong>
+              <p>Find the confirmation email you received when you registered. It contains a unique link just for you.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Select the join link close to the start time</strong>
+              <p>Select the "Join event" link in your email shortly before the event starts. Try to join a few minutes early so you have time to get set up.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Or join from the event page in the community</strong>
+              <p>Log in to the community, go to the Events space, and open the event page. A "Join now" button will appear when the event is live.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Allow audio and video if prompted</strong>
+              <p>Your browser may ask for permission to use your microphone or camera. Select "Allow" if you want to participate, or you can join with audio only.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>You are in</strong>
+              <p>You are now in the live event. You can use the chat or raise your hand to ask questions.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="tip" role="note">
+          <strong>Tip:</strong> If you have trouble joining, try refreshing the page or using a different browser such as Chrome or Firefox.
+        </div>
+        <div class="back-to-top"><a href="#main-content">Back to top</a></div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="section-card" id="calendar" aria-labelledby="calendar-heading">
+        <h2 id="calendar-heading">
+          <span class="icon" aria-hidden="true">&#128337;</span>
+          Add an event to your calendar
+        </h2>
+        <p class="section-intro">
+          Adding an event to your calendar helps you remember when it starts and sends you a reminder.
+        </p>
+        <ol class="steps" aria-label="Steps to add an event to your calendar">
+          <li>
+            <div class="step-content">
+              <strong>Open the event page</strong>
+              <p>Go to the Events space and select the event you have registered for.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Find the "Add to calendar" option</strong>
+              <p>Look for an "Add to calendar" button or link on the event page. This is usually near the event date and time.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Choose your calendar app</strong>
+              <p>Select the calendar you use from the options shown.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Confirm the event is saved</strong>
+              <p>Your calendar app will open and ask you to confirm. Select "Save" or "Add event" to finish.</p>
+            </div>
+          </li>
+        </ol>
+
+        <h3 style="font-size:1rem; font-weight:600; margin: 1.25rem 0 0.75rem; color: var(--color-text);">Common calendar apps</h3>
+        <div class="calendar-options" role="list">
+          <div class="calendar-option" role="listitem">
+            <strong>Google Calendar</strong>
+            <p>Select "Google Calendar" and log in to your Google account to save the event.</p>
+          </div>
+          <div class="calendar-option" role="listitem">
+            <strong>Apple Calendar</strong>
+            <p>Select "Apple Calendar" or download the .ics file and open it on your iPhone, iPad, or Mac.</p>
+          </div>
+          <div class="calendar-option" role="listitem">
+            <strong>Outlook</strong>
+            <p>Select "Outlook" or download the .ics file and open it in Outlook on your computer.</p>
+          </div>
+          <div class="calendar-option" role="listitem">
+            <strong>Other calendars</strong>
+            <p>Download the .ics file. Most calendar apps can import this file format.</p>
+          </div>
+        </div>
+
+        <div class="tip" role="note">
+          <strong>Tip:</strong> Your confirmation email may also include a calendar link. Check near the bottom of the email.
+        </div>
+        <div class="back-to-top"><a href="#main-content">Back to top</a></div>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="section-card" id="recordings" aria-labelledby="recordings-heading">
+        <h2 id="recordings-heading">
+          <span class="icon" aria-hidden="true">&#127910;</span>
+          Find recordings of past events
+        </h2>
+        <p class="section-intro">
+          Missed an event? No problem. Recordings are usually available in the community within a few days of the event finishing.
+        </p>
+        <ol class="steps" aria-label="Steps to find recordings of past events">
+          <li>
+            <div class="step-content">
+              <strong>Log in to the community</strong>
+              <p>Make sure you are logged in to your account to access recordings.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Go to the Events space</strong>
+              <p>Select "Events" from the left-hand menu or navigation bar.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Look for past events</strong>
+              <p>Use the filter or tab to switch from "Upcoming" to "Past" events. This shows events that have already taken place.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Open the event page</strong>
+              <p>Select the event you want to watch. If a recording is available, it will appear on the event page.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Select the recording to watch</strong>
+              <p>Select the play button or recording link to start watching. You can pause, rewind, and replay at any time.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="tip" role="note">
+          <strong>Not seeing a recording yet?</strong> It can take a few days for recordings to be processed and uploaded after an event ends. Check back later or look out for a notification in the community.
+        </div>
+        <div class="back-to-top"><a href="#main-content">Back to top</a></div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>Still need help? Post a question in the community or contact a moderator.</p>
+  </footer>
+
+</body>
+</html>
