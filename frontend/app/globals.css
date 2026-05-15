@@ -302,6 +302,142 @@ header.app-header p {
   border: 1px solid var(--color-primary);
 }
 
+.rewrite-pane {
+  margin-top: 24px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
+}
+
+.rewrite-pane h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.rewrite-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.rewrite-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.rewrite-control select {
+  font: inherit;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.rewrite-controls button.primary {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 14px;
+}
+
+.rewrite-controls button.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rewrite-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #f5f7fa;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+.rewrite-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  .rewrite-compare {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rewrite-compare h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+
+.rewrite-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 10px;
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  background: #fff;
+  min-height: 120px;
+}
+
+.rewrite-text-new {
+  background: #f0f8f0;
+  border-color: #b8d5b3;
+}
+
+.rewrite-changes {
+  margin-top: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.rewrite-changes summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.rewrite-changes ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+.rewrite-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.rewrite-actions button.primary {
+  background: #1f6b1a;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 14px;
+}
+
+.rewrite-actions button.secondary {
+  background: #fff;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 8px 14px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

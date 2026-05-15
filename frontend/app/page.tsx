@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { analyzeText } from "@/lib/api";
+import { analyzeText, fetchHealth } from "@/lib/api";
+import RewritePanel from "@/components/RewritePanel";
 import {
   ActiveAssessments,
   buildHighlights,
@@ -45,6 +46,13 @@ export default function Page() {
     readability: true,
     text_structure: false,
   });
+  const [llmAvailable, setLlmAvailable] = useState(false);
+
+  useEffect(() => {
+    fetchHealth()
+      .then((h) => setLlmAvailable(h.llm_available))
+      .catch(() => setLlmAvailable(false));
+  }, []);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightsRef = useRef<HTMLDivElement>(null);
@@ -185,6 +193,13 @@ export default function Page() {
               Download summary
             </button>
           </div>
+
+          <RewritePanel
+            text={text}
+            excludedWords={excludedWords}
+            llmAvailable={llmAvailable}
+            onApply={(t) => setText(t)}
+          />
         </section>
 
         <aside className="assessment-pane" aria-label="Assessment results">
