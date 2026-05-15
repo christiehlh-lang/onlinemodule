@@ -1,6 +1,6 @@
-# SHeLL Health Literacy Editor (v1 prototype)
+# Health Literacy Editor (v1 prototype)
 
-A re-implementation of the assessments described in Ayre et al. (2023) for the SHeLL Health Literacy Editor. It gives writers of consumer health information real-time, objective feedback on four assessment areas:
+A re-implementation of the assessments described in Ayre et al. (2023). It gives writers of consumer health information real-time, objective feedback on four assessment areas:
 
 1. Readability (SMOG grade reading score)
 2. Complex language (thesaurus matches, uncommon words, acronyms)
@@ -86,7 +86,7 @@ These choices target WCAG 2.1 AA. The build has not been formally audited; runni
 
 ## Limitations to be aware of when interpreting scores
 
-- SMOG was designed for texts of at least 30 sentences. The score is shown for shorter texts too but is less reliable in that range. This matches the original SHeLL Editor behaviour.
+- SMOG was designed for texts of at least 30 sentences. The score is shown for shorter texts too but is less reliable in that range. This matches the behaviour of the editor described in the source paper.
 - "Uncommon word" depends on the common word list. The starter list is small. Expect false positives until the list is extended.
 - The passive voice check relies on the spaCy parser. It catches most "to be + past participle" patterns but does not catch all stylistic passives.
 - The thesaurus does only string and lemma matching, not semantic matching. It will not pick up synonyms it does not know.

@@ -1,4 +1,4 @@
-"""FastAPI service for the SHeLL Health Literacy Editor."""
+"""FastAPI service for the Health Literacy Editor."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 import llm
 from analyzers import complex_language, passive_voice, readability, rewriter, text_structure
 
-logger = logging.getLogger("shell-editor")
+logger = logging.getLogger("health-literacy-editor")
 logging.basicConfig(level=logging.INFO)
 
 _MODEL_NAME = os.environ.get("SPACY_MODEL", "en_core_web_sm")
@@ -41,7 +41,7 @@ class AnalyzeResponse(BaseModel):
     text_structure: dict[str, Any]
 
 
-app = FastAPI(title="SHeLL Health Literacy Editor API", version="1.0.0")
+app = FastAPI(title="Health Literacy Editor API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

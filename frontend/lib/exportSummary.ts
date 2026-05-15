@@ -6,7 +6,7 @@ export function buildSummaryText(
   excludedWords: string[],
 ): string {
   const lines: string[] = [];
-  lines.push("SHeLL Health Literacy Editor: analysis summary");
+  lines.push("Health Literacy Editor: analysis summary");
   lines.push(new Date().toISOString());
   lines.push("");
   lines.push("Readability (SMOG)");

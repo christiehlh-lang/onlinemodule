@@ -113,13 +113,13 @@ export default function Page() {
   }
 
   function onExportText() {
-    downloadFile("shell-editor-text.txt", text);
+    downloadFile("health-literacy-editor-text.txt", text);
   }
 
   function onExportSummary() {
     if (!data) return;
     downloadFile(
-      "shell-editor-summary.txt",
+      "health-literacy-editor-summary.txt",
       buildSummaryText(text, data, excludedWords),
     );
   }
@@ -131,7 +131,7 @@ export default function Page() {
   return (
     <>
       <header className="app-header">
-        <h1>SHeLL Health Literacy Editor</h1>
+        <h1>Health Literacy Editor</h1>
         <p>
           Paste health information below to get real-time feedback on readability,
           complex words, passive voice, and text structure.
