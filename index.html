@@ -369,6 +369,9 @@ function getRates() {
 // ============================================================
 // PARSING
 // ============================================================
+// Patterns that are clearly non-payable even without a matching time — silently ignore
+const SILENT_SKIP_RE = /\b(Day Off|Available|Leave\/Off|AV\b|DO\b|CS\b|SA\b|SA24\b|CS24)\b/i;
+
 function parseRoster(text) {
     const lines   = text.split('\n').filter(l => l.trim().length > 0);
     const shifts  = [];
@@ -378,13 +381,19 @@ function parseRoster(text) {
         const t = line.trim();
         if (!t) continue;
 
+        // Lines with no date are headers / footers / names — silently skip
         const dateM = t.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-        if (!dateM) { skipped.push({ line: t, reason: 'No date found' }); continue; }
+        if (!dateM) continue;
+
         const dateStr = `${dateM[3]}-${dateM[2].padStart(2,'0')}-${dateM[1].padStart(2,'0')}`;
 
         // Match code + time — longer codes listed first to avoid partial matches
         const codeM = t.match(/(OcH OC|OCC Health|CS24 SC|SA24|HIAS|TRAIN|AV|CS|DO|SA)\s+(\d{2}:\d{2})-(\d{2}:\d{2})/);
-        if (!codeM) { skipped.push({ line: t, reason: 'No shift code + time recognised' }); continue; }
+        if (!codeM) {
+            // Silently ignore known non-payable entries (Day Off, bare DO, AV, etc.)
+            if (!SILENT_SKIP_RE.test(t)) skipped.push({ line: t, reason: 'Shift code or time not recognised' });
+            continue;
+        }
 
         shifts.push({ dateStr, code: codeM[1], startTime: codeM[2], endTime: codeM[3] });
     }
