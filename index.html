@@ -148,14 +148,27 @@
         .money { font-family: 'SF Mono', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
         .money-positive { color: var(--success); }
 
-        /* Grand total bar */
+        /* Grand total bars */
         .grand-total-bar {
             margin-top: 20px; padding: 18px 20px; background: var(--primary-light);
             border: 2px solid #bfdbfe; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;
         }
+        .grand-total-bar.net {
+            background: var(--success-light); border-color: #6ee7b7; margin-top: 10px;
+        }
         .grand-total-bar .gt-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
         .grand-total-bar .gt-sub { font-size: 0.85rem; color: var(--text-muted); }
         .grand-total-bar .gt-amount { font-size: 2.2rem; font-weight: 800; color: var(--primary); font-family: 'SF Mono', 'Consolas', monospace; }
+        .grand-total-bar.net .gt-amount { color: var(--success); }
+
+        /* Tax table */
+        .tax-pair-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .tax-pair-table th { background: var(--bg); padding: 8px 10px; text-align: left; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-bottom: 2px solid var(--border); }
+        .tax-pair-table td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; }
+        .tax-pair-table input { width: 110px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.875rem; font-family: 'SF Mono', 'Consolas', monospace; text-align: right; }
+        .tax-pair-table input:focus { outline: none; border-color: var(--primary); }
+        .tax-pair-table .del-btn { background: none; border: none; color: #dc2626; cursor: pointer; font-size: 1.1rem; padding: 0 4px; opacity: 0.6; }
+        .tax-pair-table .del-btn:hover { opacity: 1; }
 
         .disclaimer { margin-top: 14px; font-size: 0.78rem; color: var(--text-muted); }
 
@@ -240,6 +253,29 @@
         </div>
     </div>
 
+    <!-- Tax Estimation -->
+    <div class="card">
+        <div class="card-header clickable" onclick="toggleSection('tax')">
+            <span>&#x1F9FE;</span>
+            <span>Tax Estimation — Historical Pay Data</span>
+            <span class="toggle" id="tax-toggle">&#x25BC;</span>
+        </div>
+        <div class="card-body collapsible-body open" id="tax-body">
+            <p style="font-size:0.87rem;color:var(--text-muted);margin-bottom:14px">
+                Enter your known gross &#x2192; after-tax pairs. The calculator interpolates between them to estimate your take-home pay. Add more rows as you receive payslips for better accuracy.
+            </p>
+            <div style="overflow-x:auto">
+                <table class="tax-pair-table">
+                    <thead><tr><th>Gross Pay ($)</th><th>After-Tax Pay ($)</th><th>Effective Rate</th><th></th></tr></thead>
+                    <tbody id="tax-tbody"></tbody>
+                </table>
+            </div>
+            <div class="btn-row" style="margin-top:12px">
+                <button class="btn btn-secondary btn-sm" onclick="addTaxRow()">+ Add Row</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Public Holidays -->
     <div class="card">
         <div class="card-header clickable" onclick="toggleSection('holidays')">
@@ -314,6 +350,115 @@ const DAY_NAMES     = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Frida
 // ============================================================
 let publicHolidays = [];   // ['YYYY-MM-DD', ...]
 let lastResults    = null;
+
+// Pre-filled with user's historical gross→after-tax pairs
+const DEFAULT_TAX_DATA = [
+    [2244.38, 1578.38],
+    [2758,    1874   ],
+    [2826,    1924   ],
+    [3013,    2009   ],
+    [3323,    2173   ],
+    [4016,    2540   ],
+    [5434,    3216   ],
+];
+
+// ============================================================
+// TAX ESTIMATION
+// ============================================================
+function getTaxDataPoints() {
+    const rows = document.querySelectorAll('#tax-tbody tr');
+    const data = [];
+    for (const row of rows) {
+        const inputs = row.querySelectorAll('input');
+        const g = parseFloat(inputs[0].value);
+        const n = parseFloat(inputs[1].value);
+        if (!isNaN(g) && !isNaN(n) && g > 0 && n > 0 && n <= g) data.push([g, n]);
+    }
+    data.sort((a, b) => a[0] - b[0]);
+    // Deduplicate on gross
+    return data.filter((d, i) => i === 0 || d[0] !== data[i-1][0]);
+}
+
+function estimateAfterTax(gross) {
+    const data = getTaxDataPoints();
+    if (data.length === 0) return null;
+
+    // Below range: use lowest known effective rate
+    if (gross <= data[0][0]) return gross * (data[0][1] / data[0][0]);
+
+    // Above range: extrapolate using slope of last two points
+    const last = data[data.length - 1];
+    if (gross >= last[0]) {
+        if (data.length === 1) return gross * (last[1] / last[0]);
+        const prev = data[data.length - 2];
+        const slope = (last[1] - prev[1]) / (last[0] - prev[0]);
+        return Math.min(last[1] + slope * (gross - last[0]), gross * 0.98); // cap at 98%
+    }
+
+    // Linear interpolation between surrounding points
+    for (let i = 0; i < data.length - 1; i++) {
+        const [g1, n1] = data[i];
+        const [g2, n2] = data[i + 1];
+        if (gross >= g1 && gross <= g2) {
+            const t = (gross - g1) / (g2 - g1);
+            return n1 + t * (n2 - n1);
+        }
+    }
+    return null;
+}
+
+function renderTaxTable() {
+    const tbody = document.getElementById('tax-tbody');
+    const data  = JSON.parse(tbody.dataset.rows || '[]');
+    tbody.innerHTML = data.map((row, i) => {
+        const rate = row[0] > 0 ? ((1 - row[1] / row[0]) * 100).toFixed(1) + '%' : '—';
+        return `<tr>
+            <td><input type="number" value="${row[0]}" step="0.01" min="0" onchange="updateTaxRow(${i}, 0, this.value)"></td>
+            <td><input type="number" value="${row[1]}" step="0.01" min="0" onchange="updateTaxRow(${i}, 1, this.value)"></td>
+            <td style="color:var(--text-muted);font-size:0.83rem;white-space:nowrap" id="tax-rate-${i}">${rate} tax</td>
+            <td><button class="del-btn" onclick="removeTaxRow(${i})" title="Remove">&#xD7;</button></td>
+        </tr>`;
+    }).join('');
+}
+
+function updateTaxRow(i, col, val) {
+    const tbody = document.getElementById('tax-tbody');
+    const data  = JSON.parse(tbody.dataset.rows);
+    data[i][col] = parseFloat(val) || 0;
+    tbody.dataset.rows = JSON.stringify(data);
+    // Refresh just the rate cell without full re-render (avoids losing focus)
+    const row = tbody.querySelectorAll('tr')[i];
+    const inputs = row.querySelectorAll('input');
+    const g = parseFloat(inputs[0].value) || 0;
+    const n = parseFloat(inputs[1].value) || 0;
+    const rateCell = document.getElementById('tax-rate-' + i);
+    if (rateCell) rateCell.textContent = (g > 0 ? ((1 - n / g) * 100).toFixed(1) + '% tax' : '—');
+}
+
+function addTaxRow() {
+    const tbody = document.getElementById('tax-tbody');
+    const data  = JSON.parse(tbody.dataset.rows || '[]');
+    data.push([0, 0]);
+    tbody.dataset.rows = JSON.stringify(data);
+    renderTaxTable();
+    // Focus the new gross input
+    const rows = tbody.querySelectorAll('tr');
+    rows[rows.length - 1].querySelector('input').focus();
+}
+
+function removeTaxRow(i) {
+    const tbody = document.getElementById('tax-tbody');
+    const data  = JSON.parse(tbody.dataset.rows);
+    data.splice(i, 1);
+    tbody.dataset.rows = JSON.stringify(data);
+    renderTaxTable();
+}
+
+function initTaxTable() {
+    const tbody = document.getElementById('tax-tbody');
+    tbody.dataset.rows = JSON.stringify(DEFAULT_TAX_DATA);
+    renderTaxTable();
+}
 
 // ============================================================
 // UTILITIES
@@ -525,12 +670,18 @@ function renderResults(r) {
 
     let html = '';
 
+    const afterTax = estimateAfterTax(grandTotal);
+    const taxNote  = afterTax !== null
+        ? `Based on ${getTaxDataPoints().length} historical data point${getTaxDataPoints().length !== 1 ? 's' : ''}`
+        : 'Add pay history in Tax Estimation section';
+
     // Summary cards
     html += `<div class="summary-grid">
         <div class="summary-card"><div class="label">Total Worked Hours</div><div class="value">${fmtHours(totalWorkedHours)}</div></div>
         <div class="summary-card"><div class="label">Worked Shifts Pay</div><div class="value money">${fmtMoney(totalWorkedPay)}</div></div>
         <div class="summary-card"><div class="label">On-Call (${onCallResults.length} days)</div><div class="value money">${fmtMoney(totalOnCallPay)}</div></div>
-        <div class="summary-card highlight"><div class="label">Estimated Total Pay</div><div class="value money">${fmtMoney(grandTotal)}</div></div>
+        <div class="summary-card highlight"><div class="label">Estimated Gross</div><div class="value money">${fmtMoney(grandTotal)}</div></div>
+        ${afterTax !== null ? `<div class="summary-card" style="background:var(--success-light);border-color:#6ee7b7"><div class="label">Estimated After Tax</div><div class="value money" style="color:var(--success)">${fmtMoney(afterTax)}</div></div>` : ''}
     </div>`;
 
     // Shift type breakdown
@@ -595,7 +746,7 @@ function renderResults(r) {
         </tr></tbody></table></div>`;
     }
 
-    // Grand total bar
+    // Grand total bars
     html += `<div class="grand-total-bar">
         <div>
             <div class="gt-label">Estimated Gross Pay</div>
@@ -603,6 +754,16 @@ function renderResults(r) {
         </div>
         <div class="gt-amount">${fmtMoney(grandTotal)}</div>
     </div>`;
+    if (afterTax !== null) {
+        const withheld = grandTotal - afterTax;
+        html += `<div class="grand-total-bar net">
+            <div>
+                <div class="gt-label">Estimated After Tax (take-home)</div>
+                <div class="gt-sub">&#x2248; ${fmtMoney(withheld)} withheld &nbsp;&mdash;&nbsp; ${taxNote}</div>
+            </div>
+            <div class="gt-amount">${fmtMoney(afterTax)}</div>
+        </div>`;
+    }
 
     // Skipped lines
     if (skipped.length > 0) {
@@ -746,6 +907,10 @@ function loadExample() {
         'Fri  22/05/2026  DH - Nurse  Occ Health  OcH OC 18:00-00:00  6 hr 0 min',
     ].join('\n');
 }
+
+// Initialise
+renderHolidayList();
+initTaxTable();
 </script>
 </body>
 </html>
