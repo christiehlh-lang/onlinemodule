@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roster Pay Calculator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --success: #059669;
+            --success-light: #ecfdf5;
+            --warning: #d97706;
+            --warning-light: #fffbeb;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: white;
+            padding: 24px 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px; }
+        .header p { margin-top: 4px; opacity: 0.85; font-size: 0.95rem; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 20px; }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-header.clickable { cursor: pointer; user-select: none; }
+        .card-header .toggle { margin-left: auto; font-size: 0.8rem; color: var(--text-muted); transition: transform 0.2s; }
+
+        .card-body { padding: 20px; }
+
+        .collapsible-body { display: none; }
+        .collapsible-body.open { display: block; }
+
+        /* Rates */
+        .rates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+        .rate-group { background: var(--bg); border-radius: 8px; padding: 14px; }
+        .rate-group h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 10px; }
+        .rate-field { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .rate-field:last-child { margin-bottom: 0; }
+        .rate-field label { font-size: 0.85rem; flex: 1; }
+        .rate-input {
+            width: 88px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px;
+            font-size: 0.9rem; text-align: right; font-family: 'SF Mono', 'Consolas', monospace;
+        }
+        .rate-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+        /* Public holidays */
+        .ph-input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+        .ph-input-row input[type="date"] { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; flex: 1; }
+        .ph-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 28px; }
+        .ph-tag {
+            background: var(--warning-light); border: 1px solid #fed7aa; color: var(--warning);
+            padding: 4px 10px; border-radius: 99px; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;
+        }
+        .ph-tag button { background: none; border: none; color: var(--warning); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 0; opacity: 0.7; }
+        .ph-tag button:hover { opacity: 1; }
+
+        /* Roster input */
+        #roster-input {
+            width: 100%; height: 300px; padding: 12px; border: 1px solid var(--border); border-radius: 8px;
+            font-size: 0.83rem; font-family: 'SF Mono', 'Consolas', monospace; resize: vertical; line-height: 1.6; color: var(--text);
+        }
+        #roster-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .input-hint { font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+        .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+        /* Summary */
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .summary-card { background: var(--bg); border-radius: 10px; padding: 16px; border: 1px solid var(--border); }
+        .summary-card .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+        .summary-card .value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .summary-card.highlight { background: var(--primary-light); border-color: #bfdbfe; }
+        .summary-card.highlight .value { color: var(--primary); }
+
+        /* Tables */
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        th {
+            background: var(--bg); padding: 10px 12px; text-align: left; font-weight: 600;
+            font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);
+            border-bottom: 2px solid var(--border); white-space: nowrap;
+        }
+        td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: #f8fafc; }
+        .tfoot td { font-weight: 700; border-top: 2px solid var(--border) !important; border-bottom: none !important; background: var(--bg); }
+        .band-row td { padding: 4px 12px; background: #f8fafc !important; font-size: 0.82rem; color: var(--text-muted); }
+
+        /* Badges */
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+        .badge-occ    { background: #dbeafe; color: #1d4ed8; }
+        .badge-hias   { background: #d1fae5; color: #065f46; }
+        .badge-train  { background: #ede9fe; color: #6d28d9; }
+        .badge-oncall { background: #fef3c7; color: #92400e; }
+        .badge-sat    { background: #fce7f3; color: #9d174d; }
+        .badge-sun    { background: #fee2e2; color: #991b1b; }
+        .badge-ph     { background: #fff1f2; color: #9f1239; }
+        .badge-wday   { background: #f0fdf4; color: #166534; }
+
+        /* Section titles */
+        .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; margin-top: 24px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+        .section-title:first-child { margin-top: 0; }
+
+        /* Money */
+        .money { font-family: 'SF Mono', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
+        .money-positive { color: var(--success); }
+
+        /* Grand total bar */
+        .grand-total-bar {
+            margin-top: 20px; padding: 18px 20px; background: var(--primary-light);
+            border: 2px solid #bfdbfe; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .grand-total-bar .gt-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+        .grand-total-bar .gt-sub { font-size: 0.85rem; color: var(--text-muted); }
+        .grand-total-bar .gt-amount { font-size: 2.2rem; font-weight: 800; color: var(--primary); font-family: 'SF Mono', 'Consolas', monospace; }
+
+        .disclaimer { margin-top: 14px; font-size: 0.78rem; color: var(--text-muted); }
+
+        .alert-error { padding: 12px 16px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.875rem; }
+
+        .skipped-section { margin-top: 16px; font-size: 0.83rem; }
+        .skipped-list { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; margin-top: 8px; color: var(--text-muted); }
+        .skipped-list div { margin-bottom: 4px; }
+        .skipped-list div:last-child { margin-bottom: 0; }
+
+        @media (max-width: 640px) {
+            .rates-grid { grid-template-columns: 1fr; }
+            .summary-grid { grid-template-columns: 1fr 1fr; }
+            .grand-total-bar { flex-direction: column; gap: 10px; text-align: center; }
+            .header { padding: 18px 16px; }
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .card { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>&#x1F3E5; Roster Pay Calculator</h1>
+    <p>Paste your Aspen roster to calculate estimated weekly pay</p>
+</div>
+
+<div class="container">
+
+    <!-- Pay Rates -->
+    <div class="card">
+        <div class="card-header clickable" onclick="toggleSection('rates')">
+            <span>&#x1F4B0;</span>
+            <span>Pay Rate Configuration</span>
+            <span class="toggle" id="rates-toggle">&#x25BC;</span>
+        </div>
+        <div class="card-body collapsible-body" id="rates-body">
+            <div class="rates-grid">
+                <div class="rate-group">
+                    <h4>Worked Shift Rates ($/hr)</h4>
+                    <div class="rate-field">
+                        <label>Ordinary (Mon–Fri 7am–3pm)</label>
+                        <input type="number" class="rate-input" id="rate-ordinary" value="52.50" step="0.01" min="0">
+                    </div>
+                    <div class="rate-field">
+                        <label>Evening / Night (Mon–Fri other)</label>
+                        <input type="number" class="rate-input" id="rate-evening" value="60.38" step="0.01" min="0">
+                    </div>
+                    <div class="rate-field">
+                        <label>Saturday (all hours)</label>
+                        <input type="number" class="rate-input" id="rate-saturday" value="78.70" step="0.01" min="0">
+                    </div>
+                    <div class="rate-field">
+                        <label>Sunday (all hours)</label>
+                        <input type="number" class="rate-input" id="rate-sunday" value="91.80" step="0.01" min="0">
+                    </div>
+                    <div class="rate-field">
+                        <label>Public Holiday (all hours)</label>
+                        <input type="number" class="rate-input" id="rate-ph" value="105.00" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="rate-group">
+                    <h4>On-Call Rates ($ flat per day)</h4>
+                    <div class="rate-field">
+                        <label>Mon–Fri on-call</label>
+                        <input type="number" class="rate-input" id="rate-oc-weekday" value="50.00" step="0.01" min="0">
+                    </div>
+                    <div class="rate-field">
+                        <label>Saturday on-call</label>
+                        <input type="number" class="rate-input" id="rate-oc-saturday" value="80.00" step="0.01" min="0">
+                    </div>
+                    <div class="rate-field">
+                        <label>Sunday / Public Holiday on-call</label>
+                        <input type="number" class="rate-input" id="rate-oc-sunday-ph" value="110.00" step="0.01" min="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Public Holidays -->
+    <div class="card">
+        <div class="card-header clickable" onclick="toggleSection('holidays')">
+            <span>&#x1F4C5;</span>
+            <span>Public Holidays</span>
+            <span class="toggle" id="holidays-toggle">&#x25BC;</span>
+        </div>
+        <div class="card-body collapsible-body" id="holidays-body">
+            <p style="font-size:0.87rem;color:var(--text-muted);margin-bottom:12px">
+                Add any public holidays within your roster period so they're billed at the correct rate.
+            </p>
+            <div class="ph-input-row">
+                <input type="date" id="ph-date-input" />
+                <button class="btn btn-secondary btn-sm" onclick="addPublicHoliday()">Add Holiday</button>
+            </div>
+            <div class="ph-list" id="ph-list">
+                <span style="font-size:0.85rem;color:var(--text-muted)">No public holidays added.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Roster Input -->
+    <div class="card no-print">
+        <div class="card-header">
+            <span>&#x1F4CB;</span>
+            <span>Paste Your Roster</span>
+        </div>
+        <div class="card-body">
+            <textarea id="roster-input" placeholder="Paste your Aspen roster here...
+
+Example:
+Sat  09/05/2026  DH - Nurse  Occ Health  OcH OC 00:00-09:00   9 hr 0 min
+Sun  10/05/2026  DH - Nurse  Occ Health  OCC Health 13:00-13:30   0 hr 30 min
+Mon  11/05/2026  DH - Nurse  HIAS  HIAS 06:00-09:00   3 hr 0 min"></textarea>
+            <p class="input-hint">
+                Tip: Copy your roster table from Aspen and paste it directly — tabs, extra spaces, and column headers are handled automatically.
+            </p>
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="calculate()">&#x1F4CA; Calculate Pay</button>
+                <button class="btn btn-secondary no-print" onclick="loadExample()">Load Example Roster</button>
+                <button class="btn btn-secondary no-print" onclick="clearAll()">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card" id="results-card" style="display:none">
+        <div class="card-header">
+            <span>&#x1F4CA;</span>
+            <span>Pay Estimate</span>
+            <div style="margin-left:auto;display:flex;gap:8px">
+                <button class="btn btn-secondary btn-sm no-print" onclick="copyCSV()">&#x1F4CB; Copy CSV</button>
+                <button class="btn btn-secondary btn-sm no-print" onclick="window.print()">&#x1F5A8;&#xFE0F; Print</button>
+            </div>
+        </div>
+        <div class="card-body" id="results-body"></div>
+    </div>
+
+</div><!-- /container -->
+
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const WORKED_CODES  = ['OCC Health', 'HIAS', 'TRAIN'];
+const ONCALL_CODE   = 'OcH OC';
+const IGNORED_CODES = new Set(['AV', 'CS', 'DO', 'SA', 'SA24', 'CS24 SC']);
+const DAY_NAMES     = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+// ============================================================
+// STATE
+// ============================================================
+let publicHolidays = [];   // ['YYYY-MM-DD', ...]
+let lastResults    = null;
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function timeToMins(t) {
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+}
+
+function endMinsOf(t) {
+    return t === '00:00' ? 1440 : timeToMins(t);
+}
+
+function fmtMoney(n) {
+    return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function fmtHours(h) {
+    const hrs  = Math.floor(h);
+    const mins = Math.round((h - hrs) * 60);
+    return mins === 0 ? `${hrs}h` : `${hrs}h ${mins}m`;
+}
+
+function fmtDate(dateStr) {
+    const d   = new Date(dateStr + 'T12:00:00');
+    const day = DAY_NAMES[d.getDay()].substring(0, 3);
+    const dd  = String(d.getDate()).padStart(2, '0');
+    const mm  = String(d.getMonth() + 1).padStart(2, '0');
+    return `${day} ${dd}/${mm}`;
+}
+
+function getDayType(dateStr) {
+    if (publicHolidays.includes(dateStr)) return 'publicHoliday';
+    const dow = new Date(dateStr + 'T12:00:00').getDay();
+    if (dow === 6) return 'saturday';
+    if (dow === 0) return 'sunday';
+    return 'weekday';
+}
+
+function getRates() {
+    return {
+        ordinary:      parseFloat(document.getElementById('rate-ordinary').value)    || 52.50,
+        eveningNight:  parseFloat(document.getElementById('rate-evening').value)     || 60.38,
+        saturday:      parseFloat(document.getElementById('rate-saturday').value)    || 78.70,
+        sunday:        parseFloat(document.getElementById('rate-sunday').value)      || 91.80,
+        publicHoliday: parseFloat(document.getElementById('rate-ph').value)          || 105.00,
+        ocWeekday:     parseFloat(document.getElementById('rate-oc-weekday').value)  || 50.00,
+        ocSaturday:    parseFloat(document.getElementById('rate-oc-saturday').value) || 80.00,
+        ocSundayPH:    parseFloat(document.getElementById('rate-oc-sunday-ph').value)|| 110.00,
+    };
+}
+
+// ============================================================
+// PARSING
+// ============================================================
+function parseRoster(text) {
+    const lines   = text.split('\n').filter(l => l.trim().length > 0);
+    const shifts  = [];
+    const skipped = [];
+
+    for (const line of lines) {
+        const t = line.trim();
+        if (!t) continue;
+
+        const dateM = t.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        if (!dateM) { skipped.push({ line: t, reason: 'No date found' }); continue; }
+        const dateStr = `${dateM[3]}-${dateM[2].padStart(2,'0')}-${dateM[1].padStart(2,'0')}`;
+
+        // Match code + time — longer codes listed first to avoid partial matches
+        const codeM = t.match(/(OcH OC|OCC Health|CS24 SC|SA24|HIAS|TRAIN|AV|CS|DO|SA)\s+(\d{2}:\d{2})-(\d{2}:\d{2})/);
+        if (!codeM) { skipped.push({ line: t, reason: 'No shift code + time recognised' }); continue; }
+
+        shifts.push({ dateStr, code: codeM[1], startTime: codeM[2], endTime: codeM[3] });
+    }
+
+    return { shifts, skipped };
+}
+
+// ============================================================
+// PAY CALCULATION
+// ============================================================
+function calcShiftPay(startTime, endTime, dayType, rates) {
+    const startMins  = timeToMins(startTime);
+    const endMinutes = endMinsOf(endTime);
+
+    if (endMinutes <= startMins) return { bands: [], totalHours: 0, totalPay: 0 };
+
+    const mins  = endMinutes - startMins;
+    const hours = mins / 60;
+
+    const flat = (label, rate) => ({ bands: [{ label, hours, rate, pay: hours * rate }], totalHours: hours, totalPay: hours * rate });
+
+    if (dayType === 'saturday')      return flat('Saturday', rates.saturday);
+    if (dayType === 'sunday')        return flat('Sunday', rates.sunday);
+    if (dayType === 'publicHoliday') return flat('Public Holiday', rates.publicHoliday);
+
+    // Weekday — split at 07:00 and 15:00
+    const BANDS = [
+        { label: 'Evening / Night (12am – 7am)', from: 0,   to: 420,  rate: rates.eveningNight },
+        { label: 'Ordinary (7am – 3pm)',          from: 420, to: 900,  rate: rates.ordinary     },
+        { label: 'Evening / Night (3pm – 12am)',  from: 900, to: 1440, rate: rates.eveningNight },
+    ];
+
+    let bands    = [];
+    let totalPay = 0;
+
+    for (const band of BANDS) {
+        const s = Math.max(startMins, band.from);
+        const e = Math.min(endMinutes, band.to);
+        if (e > s) {
+            const bHours = (e - s) / 60;
+            const bPay   = bHours * band.rate;
+            bands.push({ label: band.label, hours: bHours, rate: band.rate, pay: bPay });
+            totalPay += bPay;
+        }
+    }
+
+    return { bands, totalHours: hours, totalPay };
+}
+
+// ============================================================
+// MAIN CALCULATE
+// ============================================================
+function calculate() {
+    const text = document.getElementById('roster-input').value;
+    if (!text.trim()) { alert('Please paste your roster first.'); return; }
+
+    const rates             = getRates();
+    const { shifts, skipped } = parseRoster(text);
+
+    if (shifts.length === 0) { showError('No shifts found. Check the roster format.'); return; }
+
+    const workedShifts  = [];
+    const onCallByDate  = new Map();   // dateStr -> dayType
+
+    for (const shift of shifts) {
+        if (IGNORED_CODES.has(shift.code)) continue;
+
+        const dayType = getDayType(shift.dateStr);
+
+        if (shift.code === ONCALL_CODE) {
+            if (!onCallByDate.has(shift.dateStr)) onCallByDate.set(shift.dateStr, dayType);
+        } else if (WORKED_CODES.includes(shift.code)) {
+            const calc = calcShiftPay(shift.startTime, shift.endTime, dayType, rates);
+            workedShifts.push({ ...shift, dayType, ...calc });
+        }
+    }
+
+    // On-call results
+    const onCallResults = [];
+    for (const [dateStr, dayType] of onCallByDate) {
+        let rate, rateName;
+        if      (dayType === 'saturday')      { rate = rates.ocSaturday; rateName = 'Saturday';      }
+        else if (dayType === 'sunday')        { rate = rates.ocSundayPH; rateName = 'Sunday';        }
+        else if (dayType === 'publicHoliday') { rate = rates.ocSundayPH; rateName = 'Public Holiday';}
+        else                                  { rate = rates.ocWeekday;  rateName = 'Weekday';       }
+        onCallResults.push({ dateStr, dayType, rateName, rate });
+    }
+
+    // Sort
+    workedShifts.sort((a, b) => a.dateStr.localeCompare(b.dateStr) || a.startTime.localeCompare(b.startTime));
+    onCallResults.sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+    // Aggregates
+    const codeAgg = {};
+    for (const s of workedShifts) {
+        if (!codeAgg[s.code]) codeAgg[s.code] = { hours: 0, pay: 0 };
+        codeAgg[s.code].hours += s.totalHours;
+        codeAgg[s.code].pay   += s.totalPay;
+    }
+
+    const totalWorkedHours = Object.values(codeAgg).reduce((a, v) => a + v.hours, 0);
+    const totalWorkedPay   = Object.values(codeAgg).reduce((a, v) => a + v.pay,   0);
+    const totalOnCallPay   = onCallResults.reduce((a, r) => a + r.rate, 0);
+    const grandTotal       = totalWorkedPay + totalOnCallPay;
+
+    lastResults = { workedShifts, onCallResults, codeAgg, totalWorkedHours, totalWorkedPay, totalOnCallPay, grandTotal, skipped };
+    renderResults(lastResults);
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function codeBadge(code) {
+    const map = { 'OCC Health': 'badge-occ', 'HIAS': 'badge-hias', 'TRAIN': 'badge-train', 'OcH OC': 'badge-oncall' };
+    return `<span class="badge ${map[code] || ''}">${code}</span>`;
+}
+
+function dayBadge(dayType) {
+    const map = {
+        saturday: ['badge-sat', 'Saturday'], sunday: ['badge-sun', 'Sunday'],
+        publicHoliday: ['badge-ph', 'Public Holiday'], weekday: ['badge-wday', 'Weekday'],
+    };
+    const [cls, label] = map[dayType] || ['', dayType];
+    return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function renderResults(r) {
+    const { workedShifts, onCallResults, codeAgg, totalWorkedHours, totalWorkedPay, totalOnCallPay, grandTotal, skipped } = r;
+
+    let html = '';
+
+    // Summary cards
+    html += `<div class="summary-grid">
+        <div class="summary-card"><div class="label">Total Worked Hours</div><div class="value">${fmtHours(totalWorkedHours)}</div></div>
+        <div class="summary-card"><div class="label">Worked Shifts Pay</div><div class="value money">${fmtMoney(totalWorkedPay)}</div></div>
+        <div class="summary-card"><div class="label">On-Call (${onCallResults.length} days)</div><div class="value money">${fmtMoney(totalOnCallPay)}</div></div>
+        <div class="summary-card highlight"><div class="label">Estimated Total Pay</div><div class="value money">${fmtMoney(grandTotal)}</div></div>
+    </div>`;
+
+    // Shift type breakdown
+    html += `<div class="section-title">Hours by Shift Type</div>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>Type</th><th>Total Hours</th><th>Estimated Pay</th></tr></thead>
+        <tbody>`;
+    for (const [code, agg] of Object.entries(codeAgg)) {
+        html += `<tr><td>${codeBadge(code)}</td><td>${fmtHours(agg.hours)}</td><td class="money money-positive">${fmtMoney(agg.pay)}</td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+
+    // Worked shifts detail
+    html += `<div class="section-title">Worked Shift Detail</div>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>Date</th><th>Code</th><th>Time</th><th>Day Type</th><th>Hours</th><th>Pay</th></tr></thead>
+        <tbody>`;
+
+    for (const s of workedShifts) {
+        const showBands = s.dayType === 'weekday' && s.bands.length > 1;
+        html += `<tr>
+            <td>${fmtDate(s.dateStr)}</td>
+            <td>${codeBadge(s.code)}</td>
+            <td class="money" style="font-size:0.82rem">${s.startTime}–${s.endTime}</td>
+            <td>${dayBadge(s.dayType)}</td>
+            <td>${fmtHours(s.totalHours)}</td>
+            <td class="money money-positive">${fmtMoney(s.totalPay)}</td>
+        </tr>`;
+        if (showBands) {
+            for (const b of s.bands) {
+                html += `<tr class="band-row">
+                    <td></td><td colspan="2">&#x21B3; ${b.label}</td><td></td>
+                    <td>${fmtHours(b.hours)} @ ${fmtMoney(b.rate)}/hr</td>
+                    <td class="money">${fmtMoney(b.pay)}</td>
+                </tr>`;
+            }
+        }
+    }
+
+    html += `<tr class="tfoot">
+        <td colspan="4"><strong>Total Worked</strong></td>
+        <td>${fmtHours(totalWorkedHours)}</td>
+        <td class="money money-positive">${fmtMoney(totalWorkedPay)}</td>
+    </tr></tbody></table></div>`;
+
+    // On-call table
+    if (onCallResults.length > 0) {
+        html += `<div class="section-title">On-Call Days</div>
+        <div class="table-wrapper"><table>
+            <thead><tr><th>Date</th><th>Day Type</th><th>Flat Rate</th></tr></thead>
+            <tbody>`;
+        for (const oc of onCallResults) {
+            html += `<tr>
+                <td>${fmtDate(oc.dateStr)}</td>
+                <td>${dayBadge(oc.dayType)}</td>
+                <td class="money money-positive">${fmtMoney(oc.rate)}</td>
+            </tr>`;
+        }
+        html += `<tr class="tfoot">
+            <td colspan="2"><strong>Total On-Call (${onCallResults.length} days)</strong></td>
+            <td class="money money-positive">${fmtMoney(totalOnCallPay)}</td>
+        </tr></tbody></table></div>`;
+    }
+
+    // Grand total bar
+    html += `<div class="grand-total-bar">
+        <div>
+            <div class="gt-label">Estimated Gross Pay</div>
+            <div class="gt-sub">${fmtHours(totalWorkedHours)} worked &nbsp;+&nbsp; ${onCallResults.length} on-call day${onCallResults.length !== 1 ? 's' : ''}</div>
+        </div>
+        <div class="gt-amount">${fmtMoney(grandTotal)}</div>
+    </div>`;
+
+    // Skipped lines
+    if (skipped.length > 0) {
+        html += `<details class="skipped-section no-print">
+            <summary style="cursor:pointer;color:var(--text-muted)">${skipped.length} line(s) not recognised</summary>
+            <div class="skipped-list">${skipped.map(s => `<div>&#x26A0;&#xFE0F; ${s.reason}: <code>${s.line.substring(0, 100)}</code></div>`).join('')}</div>
+        </details>`;
+    }
+
+    html += `<p class="disclaimer">&#x26A0;&#xFE0F; Estimate only. Actual pay may differ based on your enterprise agreement, superannuation, tax, and other conditions. Always verify against your payslip.</p>`;
+
+    document.getElementById('results-body').innerHTML = html;
+    const card = document.getElementById('results-card');
+    card.style.display = '';
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ============================================================
+// PUBLIC HOLIDAYS
+// ============================================================
+function addPublicHoliday() {
+    const input = document.getElementById('ph-date-input');
+    const val   = input.value;
+    if (!val) return;
+    if (publicHolidays.includes(val)) { alert('Already added.'); return; }
+    publicHolidays.push(val);
+    publicHolidays.sort();
+    renderHolidayList();
+    input.value = '';
+}
+
+function removePublicHoliday(dateStr) {
+    publicHolidays = publicHolidays.filter(d => d !== dateStr);
+    renderHolidayList();
+}
+
+function renderHolidayList() {
+    const list = document.getElementById('ph-list');
+    if (publicHolidays.length === 0) {
+        list.innerHTML = '<span style="font-size:0.85rem;color:var(--text-muted)">No public holidays added.</span>';
+        return;
+    }
+    list.innerHTML = publicHolidays.map(d => {
+        const label = new Date(d + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        return `<div class="ph-tag">${label}<button onclick="removePublicHoliday('${d}')" title="Remove">&#xD7;</button></div>`;
+    }).join('');
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function toggleSection(id) {
+    const body   = document.getElementById(id + '-body');
+    const toggle = document.getElementById(id + '-toggle');
+    body.classList.toggle('open');
+    toggle.style.transform = body.classList.contains('open') ? 'rotate(0deg)' : 'rotate(-90deg)';
+}
+
+function showError(msg) {
+    document.getElementById('results-body').innerHTML = `<div class="alert-error">&#x26A0;&#xFE0F; ${msg}</div>`;
+    document.getElementById('results-card').style.display = '';
+}
+
+function clearAll() {
+    document.getElementById('roster-input').value = '';
+    document.getElementById('results-card').style.display = 'none';
+    lastResults = null;
+}
+
+function copyCSV() {
+    if (!lastResults) return;
+    const { workedShifts, onCallResults } = lastResults;
+    let csv = 'Date,Code,Start,End,Day Type,Hours,Pay\n';
+    for (const s of workedShifts) {
+        csv += `${s.dateStr},${s.code},${s.startTime},${s.endTime},${s.dayType},${s.totalHours.toFixed(2)},${s.totalPay.toFixed(2)}\n`;
+    }
+    csv += '\nDate,On-Call Type,Flat Rate\n';
+    for (const oc of onCallResults) {
+        csv += `${oc.dateStr},${oc.rateName},${oc.rate.toFixed(2)}\n`;
+    }
+    navigator.clipboard.writeText(csv)
+        .then(() => alert('CSV copied to clipboard!'))
+        .catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = csv;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            alert('CSV copied to clipboard!');
+        });
+}
+
+function loadExample() {
+    document.getElementById('roster-input').value = [
+        'Sat  09/05/2026  DH - Nurse  Occ Health  OcH OC 00:00-09:00  9 hr 0 min',
+        'Sat  09/05/2026  DH - Nurse  Occ Health  OcH OC 17:00-00:00  7 hr 0 min',
+        'Sun  10/05/2026  DH - Nurse  Occ Health  OcH OC 00:00-09:00  9 hr 0 min',
+        'Sun  10/05/2026  DH - Nurse  Available   AV 06:00-10:00  0 hr 0 min',
+        'Sun  10/05/2026  DH - Nurse  Occ Health  OCC Health 13:00-13:30  0 hr 30 min',
+        'Sun  10/05/2026  DH - Nurse  Available   AV 13:00-16:00  0 hr 0 min',
+        'Sun  10/05/2026  DH - Nurse  HIAS        HIAS 13:30-15:00  1 hr 30 min',
+        'Sun  10/05/2026  DH - Nurse  Occ Health  OcH OC 17:00-00:00  7 hr 0 min',
+        'Mon  11/05/2026  DH - Nurse  Occ Health  OcH OC 00:00-06:00  6 hr 0 min',
+        'Mon  11/05/2026  DH - Nurse  Available   AV 06:00-09:00  0 hr 0 min',
+        'Mon  11/05/2026  DH - Nurse  Occ Health  OCC Health 06:00-09:00  3 hr 0 min',
+        'Mon  11/05/2026  DH - Nurse  Available   AV 16:00-18:00  0 hr 0 min',
+        'Mon  11/05/2026  DH - Nurse  Others On   SA24 17:00-21:00  0 hr 0 min',
+        'Tue  12/05/2026  DH - Nurse  Available   AV 06:00-09:00  0 hr 0 min',
+        'Tue  12/05/2026  DH - Nurse  Available   AV 16:00-18:00  0 hr 0 min',
+        'Tue  12/05/2026  DH - Nurse  HIAS        HIAS 17:00-19:00  2 hr 0 min',
+        'Tue  12/05/2026  DH - Nurse  Others On   TRAIN 19:00-19:30  0 hr 30 min',
+        'Wed  13/05/2026  DH - Nurse  Available   AV 06:00-09:00  0 hr 0 min',
+        'Wed  13/05/2026  DH - Nurse  Occ Health  OCC Health 06:00-09:00  3 hr 0 min',
+        'Wed  13/05/2026  DH - Nurse  Others On   TRAIN 15:00-19:30  4 hr 30 min',
+        'Wed  13/05/2026  DH - Nurse  Available   AV 16:00-18:00  0 hr 0 min',
+        'Thu  14/05/2026  DH - Nurse  Leave/Off   DO 00:00-00:00  0 hr 0 min',
+        'Fri  15/05/2026  DH - Nurse  Available   AV 06:00-10:00  0 hr 0 min',
+        'Fri  15/05/2026  DH - Nurse  Occ Health  OCC Health 06:00-10:00  4 hr 0 min',
+        'Fri  15/05/2026  DH - Nurse  Occ Health  OcH OC 18:00-00:00  6 hr 0 min',
+        'Sat  16/05/2026  DH - Nurse  Occ Health  OcH OC 00:00-09:00  9 hr 0 min',
+        'Sat  16/05/2026  DH - Nurse  Leave/Off   DO 09:00-00:00  0 hr 0 min',
+        'Sun  17/05/2026  DH - Nurse  Leave/Off   DO 00:00-00:00  0 hr 0 min',
+        'Sun  17/05/2026  DH - Nurse  Available   AV 06:00-18:30  0 hr 0 min',
+        'Mon  18/05/2026  DH - Nurse  Available   AV 06:00-09:00  0 hr 0 min',
+        'Mon  18/05/2026  DH - Nurse  Occ Health  OCC Health 06:00-09:00  3 hr 0 min',
+        'Mon  18/05/2026  DH - Nurse  Available   AV 16:00-18:00  0 hr 0 min',
+        'Mon  18/05/2026  DH - Nurse  Others On   TRAIN 16:00-18:00  2 hr 0 min',
+        'Tue  19/05/2026  DH - Nurse  Available   AV 06:00-09:00  0 hr 0 min',
+        'Tue  19/05/2026  DH - Nurse  Available   AV 16:00-18:00  0 hr 0 min',
+        'Tue  19/05/2026  DH - Nurse  HIAS        HIAS 17:30-19:30  2 hr 0 min',
+        'Tue  19/05/2026  DH - Nurse  Others On   TRAIN 19:30-22:00  2 hr 30 min',
+        'Wed  20/05/2026  DH - Nurse  Available   AV 06:00-10:00  0 hr 0 min',
+        'Wed  20/05/2026  DH - Nurse  Others On   TRAIN 16:00-18:00  2 hr 0 min',
+        'Wed  20/05/2026  DH - Nurse  Occ Health  OcH OC 18:00-00:00  6 hr 0 min',
+        'Thu  21/05/2026  DH - Nurse  Occ Health  OcH OC 00:00-06:00  6 hr 0 min',
+        'Thu  21/05/2026  DH - Nurse  Leave/Off   DO 06:00-00:00  0 hr 0 min',
+        'Fri  22/05/2026  DH - Nurse  Occ Health  OCC Health 06:00-09:30  3 hr 30 min',
+        'Fri  22/05/2026  DH - Nurse  Available   AV 06:00-10:00  0 hr 0 min',
+        'Fri  22/05/2026  DH - Nurse  Others On   TRAIN 15:00-18:00  3 hr 0 min',
+        'Fri  22/05/2026  DH - Nurse  Occ Health  OcH OC 18:00-00:00  6 hr 0 min',
+    ].join('\n');
+}
+</script>
+</body>
+</html>
