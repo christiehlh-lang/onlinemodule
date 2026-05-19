@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --warning-bg: #fef9c3;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e40af;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      color: white;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+    header p { opacity: 0.85; font-size: 1rem; }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .card h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 1rem; color: var(--text); }
+
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 0.35rem; }
+    .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; }
+    .hint code { background: #f1f5f9; padding: 0.1em 0.3em; border-radius: 4px; font-family: monospace; font-size: 0.85em; }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    textarea { resize: vertical; }
+
+    .api-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+    .api-row input { flex: 1; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    /* Provider tab pills */
+    .provider-pills { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1.25rem; }
+    .provider-pills label {
+      flex: 1;
+      text-align: center;
+      padding: 0.55rem 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 0;
+      color: var(--text-muted);
+      background: #fff;
+      transition: background 0.15s, color 0.15s;
+      border-right: 1px solid var(--border);
+      line-height: 1.3;
+    }
+    .provider-pills label:last-child { border-right: none; }
+    .provider-pills input[type="radio"] { display: none; }
+    .provider-pills input[type="radio"]:checked + label {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .radio-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .radio-group label { display: flex; align-items: center; gap: 0.4rem; font-weight: 400; cursor: pointer; margin-bottom: 0; }
+    .radio-group input[type="radio"] { width: auto; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 500;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      padding: 0.65rem 1.4rem;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+    .btn-toggle {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.8rem;
+      padding: 0.4rem 0.6rem;
+      white-space: nowrap;
+    }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+    }
+    .alert:last-child { margin-bottom: 0; }
+    .alert-error  { background: var(--error-bg);   color: var(--error);     border: 1px solid #fca5a5; }
+    .alert-success{ background: var(--success-bg); color: var(--success);   border: 1px solid #86efac; }
+    .alert-info   { background: var(--info-bg);    color: var(--info-text); border: 1px solid var(--info-border); }
+    .alert code   { background: rgba(0,0,0,.07); padding: 0.1em 0.35em; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+
+    /* Divider */
+    .provider-divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+    /* Loading */
+    .spinner-wrap { text-align: center; padding: 1.5rem 0; }
+    .spinner {
+      display: inline-block;
+      width: 40px; height: 40px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-wrap p { margin-top: 0.75rem; color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Progress bar */
+    .progress-bar-wrap { margin-bottom: 1.25rem; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .progress-track { background: var(--border); border-radius: 99px; height: 6px; }
+    .progress-fill { background: var(--primary); height: 6px; border-radius: 99px; transition: width 0.3s; }
+
+    /* Quiz question */
+    .quiz-title { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text); }
+    .question-text { font-size: 1rem; line-height: 1.6; margin-bottom: 1.25rem; }
+    .question-type-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 99px;
+      margin-bottom: 0.6rem;
+    }
+    .badge-mcq   { background: #dbeafe; color: #1d4ed8; }
+    .badge-short { background: #f3e8ff; color: #7c3aed; }
+
+    /* MCQ options */
+    .options-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.7rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-family: inherit;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .option-btn.correct       { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 500; }
+    .option-btn.wrong         { border-color: var(--error);   background: var(--error-bg);   color: var(--error); }
+    .option-btn.reveal-correct{ border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .option-btn:disabled { cursor: default; }
+
+    /* Short answer */
+    .short-answer-area textarea { min-height: 100px; }
+    .model-answer-reveal {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+    }
+    .model-answer-reveal h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #92400e; }
+    .model-answer-reveal p  { font-size: 0.875rem; line-height: 1.6; color: #78350f; }
+    .key-points { margin-top: 0.5rem; }
+    .key-points li { font-size: 0.85rem; color: #78350f; margin-left: 1.2rem; line-height: 1.5; }
+
+    /* Explanation */
+    .explanation {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .explanation strong { color: var(--text); font-weight: 600; }
+
+    .question-footer { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
+
+    /* Results */
+    .score-display { text-align: center; padding: 1.5rem 0; }
+    .score-big   { font-size: 3rem; font-weight: 700; color: var(--primary); }
+    .score-label { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem; }
+    .results-breakdown { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .result-item {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .result-item.correct { border-color: #86efac; background: var(--success-bg); }
+    .result-item.wrong   { border-color: #fca5a5; background: var(--error-bg); }
+    .result-item.skipped { border-color: var(--border); background: #f8fafc; }
+    .result-item .ri-q      { font-weight: 500; margin-bottom: 0.25rem; }
+    .result-item .ri-status { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .result-item.correct .ri-status { color: var(--success); }
+    .result-item.wrong   .ri-status { color: var(--error); }
+    .result-item.skipped .ri-status { color: var(--text-muted); }
+    .results-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+    .results-actions button { flex: 1; min-width: 120px; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.5rem; }
+      .provider-pills label { font-size: 0.75rem; padding: 0.5rem 0.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Quiz Generator</h1>
+  <p>Paste your learning material and let AI create a personalised quiz</p>
+</header>
+
+<div class="container">
+
+  <!-- Error banner -->
+  <div id="errorBanner" class="alert alert-error hidden"></div>
+
+  <!-- Provider + credentials -->
+  <div class="card" id="apiKeyCard">
+    <h2>AI Provider</h2>
+
+    <!-- Provider pill selector -->
+    <div class="provider-pills">
+      <input type="radio" name="provider" id="provAnthropicRadio" value="anthropic" checked onchange="onProviderChange()">
+      <label for="provAnthropicRadio">Anthropic<br><span style="font-size:0.72rem;opacity:.8">Paid API</span></label>
+
+      <input type="radio" name="provider" id="provGeminiRadio" value="gemini" onchange="onProviderChange()">
+      <label for="provGeminiRadio">Google Gemini<br><span style="font-size:0.72rem;opacity:.8">Free tier</span></label>
+
+      <input type="radio" name="provider" id="provOllamaRadio" value="ollama" onchange="onProviderChange()">
+      <label for="provOllamaRadio">Ollama<br><span style="font-size:0.72rem;opacity:.8">Local / free</span></label>
+    </div>
+
+    <!-- Anthropic -->
+    <div id="providerAnthropic">
+      <div class="form-group">
+        <label for="anthropicKey">API Key</label>
+        <div class="api-row">
+          <input type="password" id="anthropicKey" placeholder="sk-ant-…" autocomplete="off">
+          <button class="btn-toggle" onclick="toggleKey('anthropicKey', this)">Show</button>
+          <button class="btn-secondary btn-sm" onclick="saveKey('anthropicKey', 'anthropic_api_key')">Save</button>
+        </div>
+        <p class="hint">Stored in localStorage, sent directly to Anthropic. Get a key at <strong>console.anthropic.com</strong>.</p>
+      </div>
+      <div class="form-group">
+        <label for="modelAnthropic">Model</label>
+        <select id="modelAnthropic">
+          <option value="claude-haiku-4-5">Haiku 4.5 — fastest, lowest cost</option>
+          <option value="claude-sonnet-4-6" selected>Sonnet 4.6 — balanced</option>
+          <option value="claude-opus-4-7">Opus 4.7 — best quality</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Gemini -->
+    <div id="providerGemini" class="hidden">
+      <div class="alert alert-info">
+        Google Gemini has a <strong>free tier</strong> — no credit card required. Get a free API key at <strong>aistudio.google.com</strong>.
+      </div>
+      <div class="form-group" style="margin-top:0.75rem">
+        <label for="geminiKey">API Key</label>
+        <div class="api-row">
+          <input type="password" id="geminiKey" placeholder="AIza…" autocomplete="off">
+          <button class="btn-toggle" onclick="toggleKey('geminiKey', this)">Show</button>
+          <button class="btn-secondary btn-sm" onclick="saveKey('geminiKey', 'gemini_api_key')">Save</button>
+        </div>
+        <p class="hint">Stored in localStorage, sent directly to Google.</p>
+      </div>
+      <div class="form-group">
+        <label for="modelGemini">Model</label>
+        <select id="modelGemini">
+          <option value="gemini-2.0-flash" selected>Gemini 2.0 Flash — free tier, fast</option>
+          <option value="gemini-1.5-flash">Gemini 1.5 Flash — free tier</option>
+          <option value="gemini-2.5-pro">Gemini 2.5 Pro — paid, best quality</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Ollama -->
+    <div id="providerOllama" class="hidden">
+      <div class="alert alert-info">
+        Ollama runs <strong>entirely on your machine</strong> — no API key, no cost, no data leaves your device.
+        Install from <strong>ollama.com</strong>, then run <code>ollama pull llama3.2</code> to download a model.
+      </div>
+      <div class="row-2" style="margin-top:0.75rem">
+        <div class="form-group">
+          <label for="ollamaEndpoint">Endpoint</label>
+          <input type="text" id="ollamaEndpoint" value="http://localhost:11434">
+          <p class="hint">Default when Ollama is running locally.</p>
+        </div>
+        <div class="form-group">
+          <label for="ollamaModel">Model name</label>
+          <input type="text" id="ollamaModel" value="llama3.2" placeholder="llama3.2">
+          <p class="hint">Must be pulled first: <code>ollama pull llama3.2</code></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="keySaved" class="alert alert-success hidden">API key saved.</div>
+  </div>
+
+  <!-- Input section -->
+  <div class="card" id="inputCard">
+    <h2>Learning Material</h2>
+
+    <div class="form-group">
+      <label for="lectureText">Lecture / Reading Material <span style="color:var(--error)">*</span></label>
+      <textarea id="lectureText" rows="8" placeholder="Paste your lecture notes, textbook passage, or any learning content here…"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="learningOutcomes">Learning Outcomes <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+      <textarea id="learningOutcomes" rows="3" placeholder="e.g. Understand the causes of World War I&#10;Explain the significance of the Treaty of Versailles"></textarea>
+      <p class="hint">Listing specific outcomes helps focus the quiz questions.</p>
+    </div>
+  </div>
+
+  <!-- Config -->
+  <div class="card" id="configCard">
+    <h2>Quiz Settings</h2>
+
+    <div class="row-2" style="margin-bottom:1rem">
+      <div class="form-group" style="margin-bottom:0">
+        <label>Question Type</label>
+        <div class="radio-group" style="flex-direction:column; gap:0.5rem; margin-top:0.25rem">
+          <label><input type="radio" name="qtype" value="mcq" checked> Multiple Choice</label>
+          <label><input type="radio" name="qtype" value="short_answer"> Short Answer</label>
+          <label><input type="radio" name="qtype" value="both"> Both</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0">
+        <label for="numQuestions">Number of Questions</label>
+        <select id="numQuestions">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="generateBtn" onclick="generateQuiz()">Generate Quiz</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="card hidden" id="loadingCard">
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <p id="loadingMsg">Generating your quiz…</p>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="card hidden" id="quizCard">
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Question 1 of 10</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="quiz-title" id="quizTitle"></div>
+
+    <div id="questionWrap">
+      <span class="question-type-badge" id="typeBadge"></span>
+      <div class="question-text" id="questionText"></div>
+
+      <ul class="options-list hidden" id="optionsList"></ul>
+
+      <div class="short-answer-area hidden" id="shortAnswerArea">
+        <textarea id="shortAnswerInput" rows="4" placeholder="Type your answer here…"></textarea>
+        <div style="margin-top:0.75rem">
+          <button class="btn-secondary" onclick="revealAnswer()">Reveal Model Answer</button>
+        </div>
+        <div class="model-answer-reveal hidden" id="modelAnswerReveal"></div>
+      </div>
+
+      <div class="explanation hidden" id="explanationBox"></div>
+    </div>
+
+    <div class="question-footer">
+      <button class="btn-secondary hidden" id="nextBtn" onclick="nextQuestion()">Next →</button>
+      <button class="btn-primary hidden" id="finishBtn" onclick="showResults()" style="width:auto;padding:0.6rem 1.4rem;">Finish Quiz</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card hidden" id="resultsCard">
+    <h2>Results</h2>
+    <div class="score-display">
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-label" id="scoreLabel"></div>
+    </div>
+    <div class="results-breakdown" id="resultsBreakdown"></div>
+    <div class="results-actions">
+      <button class="btn-secondary" onclick="retakeQuiz()">Retake Quiz</button>
+      <button class="btn-primary" onclick="newQuiz()" style="flex:1">Generate New Quiz</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let quizState = { questions: [], currentIndex: 0, answers: [], title: '' };
+
+  // ── Init: restore saved keys ───────────────────────────────────────────────
+  (function init() {
+    const ak = localStorage.getItem('anthropic_api_key');
+    if (ak) document.getElementById('anthropicKey').value = ak;
+    const gk = localStorage.getItem('gemini_api_key');
+    if (gk) document.getElementById('geminiKey').value = gk;
+  })();
+
+  // ── Provider switching ─────────────────────────────────────────────────────
+  function onProviderChange() {
+    const p = document.querySelector('input[name="provider"]:checked').value;
+    document.getElementById('providerAnthropic').classList.toggle('hidden', p !== 'anthropic');
+    document.getElementById('providerGemini').classList.toggle('hidden', p !== 'gemini');
+    document.getElementById('providerOllama').classList.toggle('hidden', p !== 'ollama');
+  }
+
+  // ── Key helpers ────────────────────────────────────────────────────────────
+  function toggleKey(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Hide'; }
+    else { inp.type = 'password'; btn.textContent = 'Show'; }
+  }
+
+  function saveKey(inputId, storageKey) {
+    const k = document.getElementById(inputId).value.trim();
+    if (!k) return;
+    localStorage.setItem(storageKey, k);
+    const saved = document.getElementById('keySaved');
+    saved.classList.remove('hidden');
+    setTimeout(() => saved.classList.add('hidden'), 2500);
+  }
+
+  // ── Error helpers ──────────────────────────────────────────────────────────
+  function showError(msg) {
+    const b = document.getElementById('errorBanner');
+    b.textContent = msg;
+    b.classList.remove('hidden');
+    b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function clearError() { document.getElementById('errorBanner').classList.add('hidden'); }
+
+  // ── Prompt builders ────────────────────────────────────────────────────────
+  function buildPrompts(numQ, qtype, lectureText, learningOutcomes) {
+    const typeInstruction = {
+      mcq: `All ${numQ} questions must be multiple choice. Each must have an "options" array of exactly 4 strings and a "correct_index" integer (0-based).`,
+      short_answer: `All ${numQ} questions must be short answer. Each must have "model_answer" (a concise ideal answer string) and "key_points" (array of 2-4 key point strings).`,
+      both: `Mix multiple choice and short answer questions roughly equally (total ${numQ}). MCQ questions must have "options" (4 strings) and "correct_index". Short answer questions must have "model_answer" and "key_points".`
+    }[qtype];
+
+    const system = `You are an expert educator creating quiz questions to assess student understanding.
+Generate exactly ${numQ} questions based on the provided learning material.
+${typeInstruction}
+Every question must also have an "explanation" field: a brief 1-3 sentence explanation of the correct answer.
+Respond ONLY with a single valid JSON object — no markdown, no code fences, no extra text.
+The JSON must follow this structure exactly:
+{
+  "title": "string — descriptive quiz title",
+  "questions": [
+    {
+      "id": 1,
+      "type": "mcq",
+      "question": "string",
+      "options": ["string", "string", "string", "string"],
+      "correct_index": 0,
+      "explanation": "string"
+    },
+    {
+      "id": 2,
+      "type": "short_answer",
+      "question": "string",
+      "model_answer": "string",
+      "key_points": ["string", "string"],
+      "explanation": "string"
+    }
+  ]
+}`;
+
+    const user = `Learning Material:\n${lectureText}${learningOutcomes ? `\n\nLearning Outcomes:\n${learningOutcomes}` : ''}`;
+    return { system, user };
+  }
+
+  // ── Provider API calls ─────────────────────────────────────────────────────
+  async function callAnthropic(apiKey, model, systemPrompt, userPrompt, numQ, qtype) {
+    const schema = {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        questions: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'integer' },
+              type: { type: 'string' },
+              question: { type: 'string' },
+              options: { type: 'array', items: { type: 'string' } },
+              correct_index: { type: 'integer' },
+              model_answer: { type: 'string' },
+              key_points: { type: 'array', items: { type: 'string' } },
+              explanation: { type: 'string' }
+            },
+            required: ['id', 'type', 'question', 'explanation'],
+            additionalProperties: false
+          }
+        }
+      },
+      required: ['title', 'questions'],
+      additionalProperties: false
+    };
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 8096,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }],
+        output_config: { format: { type: 'json_schema', json_schema: { name: 'quiz', schema, strict: true } } }
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Anthropic error ${resp.status}`);
+    }
+    const data = await resp.json();
+    const raw = data.content?.[0]?.text;
+    if (!raw) throw new Error('Empty response from Anthropic.');
+    return JSON.parse(raw);
+  }
+
+  async function callGemini(apiKey, model, systemPrompt, userPrompt) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Gemini error ${resp.status}`);
+    }
+    const data = await resp.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('Empty response from Gemini.');
+    return JSON.parse(text);
+  }
+
+  async function callOllama(endpoint, model, systemPrompt, userPrompt) {
+    const base = endpoint.replace(/\/$/, '');
+    const resp = await fetch(`${base}/api/chat`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        format: 'json',
+        stream: false
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || `Ollama error ${resp.status}. Is Ollama running at ${base}?`);
+    }
+    const data = await resp.json();
+    const text = data.message?.content;
+    if (!text) throw new Error('Empty response from Ollama.');
+    return JSON.parse(text);
+  }
+
+  // ── Generate ───────────────────────────────────────────────────────────────
+  async function generateQuiz() {
+    clearError();
+    const provider = document.querySelector('input[name="provider"]:checked').value;
+    const lectureText = document.getElementById('lectureText').value.trim();
+    const learningOutcomes = document.getElementById('learningOutcomes').value.trim();
+    const qtype = document.querySelector('input[name="qtype"]:checked').value;
+    const numQ = parseInt(document.getElementById('numQuestions').value, 10);
+
+    if (!lectureText) { showError('Please paste some learning material.'); return; }
+
+    const { system, user } = buildPrompts(numQ, qtype, lectureText, learningOutcomes);
+    setLoading(true);
+
+    try {
+      let quiz;
+
+      if (provider === 'anthropic') {
+        const apiKey = document.getElementById('anthropicKey').value.trim();
+        const model  = document.getElementById('modelAnthropic').value;
+        if (!apiKey) throw new Error('Please enter your Anthropic API key.');
+        quiz = await callAnthropic(apiKey, model, system, user, numQ, qtype);
+
+      } else if (provider === 'gemini') {
+        const apiKey = document.getElementById('geminiKey').value.trim();
+        const model  = document.getElementById('modelGemini').value;
+        if (!apiKey) throw new Error('Please enter your Gemini API key.');
+        quiz = await callGemini(apiKey, model, system, user);
+
+      } else {
+        const endpoint = document.getElementById('ollamaEndpoint').value.trim() || 'http://localhost:11434';
+        const model    = document.getElementById('ollamaModel').value.trim();
+        if (!model) throw new Error('Please enter an Ollama model name.');
+        quiz = await callOllama(endpoint, model, system, user);
+      }
+
+      if (!quiz.questions?.length) throw new Error('No questions were returned. Try again.');
+      startQuiz(quiz);
+    } catch (e) {
+      setLoading(false);
+      showError('Error: ' + e.message);
+    }
+  }
+
+  function setLoading(on) {
+    document.getElementById('generateBtn').disabled = on;
+    document.getElementById('loadingCard').classList.toggle('hidden', !on);
+    document.getElementById('inputCard').classList.toggle('hidden', on);
+    document.getElementById('configCard').classList.toggle('hidden', on);
+    document.getElementById('apiKeyCard').classList.toggle('hidden', on);
+  }
+
+  // ── Quiz rendering ─────────────────────────────────────────────────────────
+  function startQuiz(quiz) {
+    setLoading(false);
+    quizState = {
+      questions: quiz.questions,
+      currentIndex: 0,
+      answers: quiz.questions.map(() => ({ answered: false, correct: null })),
+      title: quiz.title || 'Quiz'
+    };
+    document.getElementById('quizCard').classList.remove('hidden');
+    document.getElementById('resultsCard').classList.add('hidden');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const { questions, currentIndex } = quizState;
+    const q = questions[currentIndex];
+    const total = questions.length;
+    const pct = Math.round((currentIndex / total) * 100);
+
+    document.getElementById('progressLabel').textContent = `Question ${currentIndex + 1} of ${total}`;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('quizTitle').textContent = quizState.title;
+
+    const badge = document.getElementById('typeBadge');
+    badge.textContent = q.type === 'mcq' ? 'Multiple Choice' : 'Short Answer';
+    badge.className = 'question-type-badge ' + (q.type === 'mcq' ? 'badge-mcq' : 'badge-short');
+
+    document.getElementById('questionText').textContent = q.question;
+    document.getElementById('explanationBox').classList.add('hidden');
+    document.getElementById('nextBtn').classList.add('hidden');
+    document.getElementById('finishBtn').classList.add('hidden');
+
+    if (q.type === 'mcq') {
+      document.getElementById('shortAnswerArea').classList.add('hidden');
+      renderOptions(q);
+    } else {
+      document.getElementById('optionsList').classList.add('hidden');
+      renderShortAnswer();
+    }
+  }
+
+  function renderOptions(q) {
+    const list = document.getElementById('optionsList');
+    list.classList.remove('hidden');
+    list.innerHTML = '';
+    (q.options || []).forEach((opt, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+      btn.onclick = () => selectOption(i, q.correct_index, q.explanation);
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  function selectOption(chosen, correct, explanation) {
+    document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+    const buttons = document.querySelectorAll('.option-btn');
+    const isCorrect = chosen === correct;
+    buttons[chosen].classList.add(isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) buttons[correct].classList.add('reveal-correct');
+    quizState.answers[quizState.currentIndex] = { answered: true, correct: isCorrect };
+    showExplanation(explanation);
+    showNavButton();
+  }
+
+  function renderShortAnswer() {
+    document.getElementById('shortAnswerArea').classList.remove('hidden');
+    document.getElementById('shortAnswerInput').value = '';
+    document.getElementById('modelAnswerReveal').classList.add('hidden');
+  }
+
+  function revealAnswer() {
+    const q = quizState.questions[quizState.currentIndex];
+    const reveal = document.getElementById('modelAnswerReveal');
+    let html = `<h4>Model Answer</h4><p>${escapeHtml(q.model_answer || '')}</p>`;
+    if (q.key_points?.length) {
+      html += `<ul class="key-points">${q.key_points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`;
+    }
+    reveal.innerHTML = html;
+    reveal.classList.remove('hidden');
+    quizState.answers[quizState.currentIndex] = { answered: true, correct: null };
+    showExplanation(q.explanation);
+    showNavButton();
+  }
+
+  function showExplanation(text) {
+    const box = document.getElementById('explanationBox');
+    box.innerHTML = `<strong>Explanation:</strong> ${escapeHtml(text)}`;
+    box.classList.remove('hidden');
+  }
+
+  function showNavButton() {
+    const isLast = quizState.currentIndex === quizState.questions.length - 1;
+    document.getElementById('nextBtn').classList.toggle('hidden', isLast);
+    document.getElementById('finishBtn').classList.toggle('hidden', !isLast);
+  }
+
+  function nextQuestion() {
+    quizState.currentIndex++;
+    renderQuestion();
+  }
+
+  // ── Results ────────────────────────────────────────────────────────────────
+  function showResults() {
+    document.getElementById('quizCard').classList.add('hidden');
+    const { questions, answers } = quizState;
+    const mcqAnswers = answers.filter((a, i) => questions[i].type === 'mcq');
+    const correct = mcqAnswers.filter(a => a.correct === true).length;
+    const total = mcqAnswers.length;
+
+    document.getElementById('scoreBig').textContent = total > 0 ? `${correct} / ${total}` : '—';
+    document.getElementById('scoreLabel').textContent = total > 0
+      ? `${Math.round((correct / total) * 100)}% on multiple choice questions`
+      : 'Short answer quiz completed';
+
+    const breakdown = document.getElementById('resultsBreakdown');
+    breakdown.innerHTML = '';
+    questions.forEach((q, i) => {
+      const a = answers[i];
+      const div = document.createElement('div');
+      let cls = 'result-item ', status;
+      if (!a.answered)              { cls += 'skipped'; status = 'Skipped'; }
+      else if (q.type === 'short_answer') { cls += 'skipped'; status = 'Reviewed'; }
+      else if (a.correct)           { cls += 'correct'; status = 'Correct ✓'; }
+      else                          { cls += 'wrong';   status = 'Incorrect ✗'; }
+      div.className = cls;
+      div.innerHTML = `<div class="ri-q">${i + 1}. ${escapeHtml(q.question)}</div><div class="ri-status">${status}</div>`;
+      breakdown.appendChild(div);
+    });
+
+    const resultsCard = document.getElementById('resultsCard');
+    resultsCard.classList.remove('hidden');
+    resultsCard.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function retakeQuiz() {
+    quizState.currentIndex = 0;
+    quizState.answers = quizState.questions.map(() => ({ answered: false, correct: null }));
+    document.getElementById('resultsCard').classList.add('hidden');
+    document.getElementById('quizCard').classList.remove('hidden');
+    renderQuestion();
+    document.getElementById('quizCard').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function newQuiz() {
+    document.getElementById('resultsCard').classList.add('hidden');
+    document.getElementById('quizCard').classList.add('hidden');
+    document.getElementById('apiKeyCard').classList.remove('hidden');
+    document.getElementById('inputCard').classList.remove('hidden');
+    document.getElementById('configCard').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Util ───────────────────────────────────────────────────────────────────
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
