@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Study App</title>
+
+  <!-- PDF.js for PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- JSZip for PPTX (which is a ZIP of XML) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --warning-bg: #fef9c3;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e40af;
+      --accent: #7c3aed;
+      --accent-bg: #f3e8ff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      color: white;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+    header p { opacity: 0.85; font-size: 1rem; }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin: -1rem auto 1.5rem;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      max-width: max-content;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .step { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .step .step-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 600;
+    }
+    .step.active { color: var(--primary); font-weight: 600; }
+    .step.active .step-num { background: var(--primary); color: #fff; }
+    .step.done .step-num { background: var(--success); color: #fff; }
+    .step-arrow { color: var(--border); font-size: 0.9rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .card h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 1rem; color: var(--text); }
+    .card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--text); }
+
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 0.35rem; }
+    .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; }
+    .hint code { background: #f1f5f9; padding: 0.1em 0.3em; border-radius: 4px; font-family: monospace; font-size: 0.85em; }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    textarea { resize: vertical; }
+
+    .api-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+    .api-row input { flex: 1; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    /* Provider pills */
+    .provider-pills { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1.25rem; }
+    .provider-pills label {
+      flex: 1; text-align: center;
+      padding: 0.55rem 0.5rem;
+      font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; margin-bottom: 0;
+      color: var(--text-muted); background: #fff;
+      transition: background 0.15s, color 0.15s;
+      border-right: 1px solid var(--border);
+      line-height: 1.3;
+    }
+    .provider-pills label:last-child { border-right: none; }
+    .provider-pills input[type="radio"] { display: none; }
+    .provider-pills input[type="radio"]:checked + label { background: var(--primary); color: #fff; }
+
+    .radio-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .radio-group label { display: flex; align-items: center; gap: 0.4rem; font-weight: 400; cursor: pointer; margin-bottom: 0; }
+    .radio-group input[type="radio"] { width: auto; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 500;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      padding: 0.65rem 1.4rem;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+    .btn-toggle {
+      background: none; border: none;
+      color: var(--primary);
+      font-size: 0.8rem; padding: 0.4rem 0.6rem;
+      white-space: nowrap;
+    }
+    .btn-icon {
+      background: transparent; border: none;
+      color: var(--text-muted);
+      cursor: pointer; padding: 0.2rem 0.4rem;
+      font-size: 1rem;
+    }
+    .btn-icon:hover { color: var(--error); }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+    }
+    .alert:last-child { margin-bottom: 0; }
+    .alert-error   { background: var(--error-bg);   color: var(--error);     border: 1px solid #fca5a5; }
+    .alert-success { background: var(--success-bg); color: var(--success);   border: 1px solid #86efac; }
+    .alert-info    { background: var(--info-bg);    color: var(--info-text); border: 1px solid var(--info-border); }
+    .alert code { background: rgba(0,0,0,.07); padding: 0.1em 0.35em; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: #fafbfc;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: var(--info-bg); }
+    .dropzone-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .dropzone p.main { font-weight: 500; color: var(--text); margin-bottom: 0.25rem; }
+    .dropzone p.sub  { font-size: 0.8rem; color: var(--text-muted); }
+    #fileInput { display: none; }
+
+    /* File list */
+    .file-list { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .file-item {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.5rem 0.75rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .file-item .file-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 6px; color: #fff;
+      font-size: 0.7rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .file-icon.pdf  { background: #dc2626; }
+    .file-icon.pptx { background: #ea580c; }
+    .file-icon.txt  { background: #64748b; }
+    .file-item .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-item .file-meta { color: var(--text-muted); font-size: 0.75rem; flex-shrink: 0; }
+    .file-item.processing { opacity: 0.7; }
+    .file-item.error { border-color: #fca5a5; background: var(--error-bg); }
+
+    .or-divider {
+      display: flex; align-items: center; gap: 1rem;
+      margin: 1.25rem 0;
+      color: var(--text-muted); font-size: 0.8rem;
+    }
+    .or-divider::before, .or-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* Loading */
+    .spinner-wrap { text-align: center; padding: 1.5rem 0; }
+    .spinner {
+      display: inline-block;
+      width: 40px; height: 40px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-wrap p { margin-top: 0.75rem; color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Study content */
+    .study-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .outcomes-list { list-style: none; padding: 0; }
+    .outcomes-list li {
+      padding: 0.5rem 0 0.5rem 1.5rem;
+      position: relative;
+      font-size: 0.9rem; line-height: 1.5;
+      border-bottom: 1px solid var(--border);
+    }
+    .outcomes-list li:last-child { border-bottom: none; }
+    .outcomes-list li::before {
+      content: '✓';
+      position: absolute; left: 0; top: 0.5rem;
+      color: var(--success); font-weight: 700;
+    }
+
+    details.section-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.6rem;
+      background: #fff;
+      overflow: hidden;
+    }
+    details.section-block[open] { box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+    details.section-block summary {
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f8fafc;
+    }
+    details.section-block summary::-webkit-details-marker { display: none; }
+    details.section-block summary::after {
+      content: '▾';
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      transition: transform 0.2s;
+    }
+    details.section-block[open] summary::after { transform: rotate(180deg); }
+    details.section-block .section-body { padding: 1rem; }
+    .section-body .summary-text { font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.75rem; }
+    .section-body h4 {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0.85rem 0 0.4rem;
+    }
+    .section-body ul.kp { list-style: disc; padding-left: 1.25rem; }
+    .section-body ul.kp li { font-size: 0.875rem; line-height: 1.55; margin-bottom: 0.25rem; }
+    .definitions { display: flex; flex-direction: column; gap: 0.5rem; }
+    .def-item {
+      padding: 0.6rem 0.8rem;
+      background: var(--accent-bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+    .def-item .term { font-weight: 600; color: var(--accent); }
+
+    .study-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+    .study-actions button { flex: 1; min-width: 140px; }
+
+    /* Progress bar */
+    .progress-bar-wrap { margin-bottom: 1.25rem; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .progress-track { background: var(--border); border-radius: 99px; height: 6px; }
+    .progress-fill  { background: var(--primary); height: 6px; border-radius: 99px; transition: width 0.3s; }
+
+    /* Quiz */
+    .quiz-title { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text); }
+    .question-text { font-size: 1rem; line-height: 1.6; margin-bottom: 1.25rem; }
+    .question-type-badge {
+      display: inline-block;
+      font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 99px;
+      margin-bottom: 0.6rem;
+    }
+    .badge-mcq { background: #dbeafe; color: #1d4ed8; }
+    .badge-short { background: #f3e8ff; color: #7c3aed; }
+
+    .options-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .option-btn {
+      width: 100%; text-align: left;
+      padding: 0.7rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem; line-height: 1.4;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-family: inherit;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .option-btn.correct       { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 500; }
+    .option-btn.wrong         { border-color: var(--error);   background: var(--error-bg);   color: var(--error); }
+    .option-btn.reveal-correct{ border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .option-btn:disabled { cursor: default; }
+
+    .short-answer-area textarea { min-height: 100px; }
+    .model-answer-reveal {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+    }
+    .model-answer-reveal h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #92400e; }
+    .model-answer-reveal p  { font-size: 0.875rem; line-height: 1.6; color: #78350f; }
+    .key-points { margin-top: 0.5rem; }
+    .key-points li { font-size: 0.85rem; color: #78350f; margin-left: 1.2rem; line-height: 1.5; }
+
+    .explanation {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.875rem; line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .explanation strong { color: var(--text); font-weight: 600; }
+
+    .question-footer { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
+
+    /* Results */
+    .score-display { text-align: center; padding: 1.5rem 0; }
+    .score-big   { font-size: 3rem; font-weight: 700; color: var(--primary); }
+    .score-label { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem; }
+    .results-breakdown { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .result-item {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.875rem; line-height: 1.5;
+    }
+    .result-item.correct { border-color: #86efac; background: var(--success-bg); }
+    .result-item.wrong   { border-color: #fca5a5; background: var(--error-bg); }
+    .result-item.skipped { border-color: var(--border); background: #f8fafc; }
+    .result-item .ri-q      { font-weight: 500; margin-bottom: 0.25rem; }
+    .result-item .ri-status { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .result-item.correct .ri-status { color: var(--success); }
+    .result-item.wrong   .ri-status { color: var(--error); }
+    .result-item.skipped .ri-status { color: var(--text-muted); }
+    .results-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+    .results-actions button { flex: 1; min-width: 120px; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.5rem; }
+      .provider-pills label { font-size: 0.72rem; padding: 0.5rem 0.25rem; }
+      .stepper { font-size: 0.75rem; }
+      .step .step-num { width: 20px; height: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Weekly Study App</h1>
+  <p>Upload your lecture material — get study notes, then quiz yourself</p>
+</header>
+
+<div class="container">
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div class="step active" id="stepInput"><span class="step-num">1</span> Material</div>
+    <span class="step-arrow">›</span>
+    <div class="step" id="stepStudy"><span class="step-num">2</span> Study</div>
+    <span class="step-arrow">›</span>
+    <div class="step" id="stepQuiz"><span class="step-num">3</span> Quiz</div>
+  </div>
+
+  <!-- Error banner -->
+  <div id="errorBanner" class="alert alert-error hidden"></div>
+
+  <!-- ───────── STAGE 1: INPUT ───────── -->
+
+  <div id="stage1">
+
+    <!-- Provider card -->
+    <div class="card">
+      <h2>AI Provider</h2>
+
+      <div class="provider-pills">
+        <input type="radio" name="provider" id="provAnthropicRadio" value="anthropic" checked onchange="onProviderChange()">
+        <label for="provAnthropicRadio">Anthropic<br><span style="font-size:0.72rem;opacity:.8">Paid API</span></label>
+
+        <input type="radio" name="provider" id="provGeminiRadio" value="gemini" onchange="onProviderChange()">
+        <label for="provGeminiRadio">Google Gemini<br><span style="font-size:0.72rem;opacity:.8">Free tier</span></label>
+
+        <input type="radio" name="provider" id="provOllamaRadio" value="ollama" onchange="onProviderChange()">
+        <label for="provOllamaRadio">Ollama<br><span style="font-size:0.72rem;opacity:.8">Local / free</span></label>
+      </div>
+
+      <div id="providerAnthropic">
+        <div class="form-group">
+          <label for="anthropicKey">API Key</label>
+          <div class="api-row">
+            <input type="password" id="anthropicKey" placeholder="sk-ant-…" autocomplete="off">
+            <button class="btn-toggle" onclick="toggleKey('anthropicKey', this)">Show</button>
+            <button class="btn-secondary btn-sm" onclick="saveKey('anthropicKey', 'anthropic_api_key')">Save</button>
+          </div>
+          <p class="hint">Stored in localStorage, sent directly to Anthropic. Get a key at <strong>console.anthropic.com</strong>.</p>
+        </div>
+        <div class="form-group">
+          <label for="modelAnthropic">Model</label>
+          <select id="modelAnthropic">
+            <option value="claude-haiku-4-5">Haiku 4.5 — fastest, lowest cost</option>
+            <option value="claude-sonnet-4-6" selected>Sonnet 4.6 — balanced</option>
+            <option value="claude-opus-4-7">Opus 4.7 — best quality</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="providerGemini" class="hidden">
+        <div class="alert alert-info">
+          Google Gemini has a <strong>free tier</strong> — no credit card required. Get a key at <strong>aistudio.google.com</strong>.
+        </div>
+        <div class="form-group" style="margin-top:0.75rem">
+          <label for="geminiKey">API Key</label>
+          <div class="api-row">
+            <input type="password" id="geminiKey" placeholder="AIza…" autocomplete="off">
+            <button class="btn-toggle" onclick="toggleKey('geminiKey', this)">Show</button>
+            <button class="btn-secondary btn-sm" onclick="saveKey('geminiKey', 'gemini_api_key')">Save</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="modelGemini">Model</label>
+          <select id="modelGemini">
+            <option value="gemini-2.0-flash" selected>Gemini 2.0 Flash — free tier, fast</option>
+            <option value="gemini-1.5-flash">Gemini 1.5 Flash — free tier</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro — paid, best quality</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="providerOllama" class="hidden">
+        <div class="alert alert-info">
+          Ollama runs <strong>entirely on your machine</strong> — no API key, no cost.
+          Install from <strong>ollama.com</strong>, then run <code>ollama pull llama3.2</code>.
+        </div>
+        <div class="row-2" style="margin-top:0.75rem">
+          <div class="form-group">
+            <label for="ollamaEndpoint">Endpoint</label>
+            <input type="text" id="ollamaEndpoint" value="http://localhost:11434">
+          </div>
+          <div class="form-group">
+            <label for="ollamaModel">Model name</label>
+            <input type="text" id="ollamaModel" value="llama3.2">
+          </div>
+        </div>
+      </div>
+
+      <div id="keySaved" class="alert alert-success hidden">API key saved.</div>
+    </div>
+
+    <!-- Upload card -->
+    <div class="card">
+      <h2>This Week's Learning Material</h2>
+
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <div class="dropzone-icon">📚</div>
+        <p class="main">Drag &amp; drop files here, or click to browse</p>
+        <p class="sub">Supports PDF, PPTX, TXT — multiple files OK</p>
+        <input type="file" id="fileInput" multiple accept=".pdf,.pptx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain">
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="or-divider">or paste text</div>
+
+      <div class="form-group">
+        <label for="pasteText">Paste lecture transcript, notes, or any text</label>
+        <textarea id="pasteText" rows="5" placeholder="Paste transcripts, notes, articles, etc. — combined with any uploaded files."></textarea>
+      </div>
+
+      <button class="btn-primary" id="extractBtn" onclick="extractMaterial()">Extract Study Notes →</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="card hidden" id="loadingCard">
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <p id="loadingMsg">Working…</p>
+    </div>
+  </div>
+
+  <!-- ───────── STAGE 2: STUDY ───────── -->
+
+  <div class="card hidden" id="stage2">
+    <div class="study-title" id="studyTitle"></div>
+
+    <h3>Learning Outcomes</h3>
+    <ul class="outcomes-list" id="outcomesList"></ul>
+
+    <h3 style="margin-top:1.5rem">Study Notes</h3>
+    <div id="sectionsWrap"></div>
+
+    <div class="study-actions">
+      <button class="btn-secondary" onclick="backToInput()">← Edit Material</button>
+      <button class="btn-primary" onclick="startQuizFlow()" style="flex:2">Take a Quiz on This →</button>
+    </div>
+  </div>
+
+  <!-- ───────── STAGE 3: QUIZ SETUP ───────── -->
+
+  <div class="card hidden" id="quizSetupCard">
+    <h2>Quiz Settings</h2>
+    <div class="row-2" style="margin-bottom:1rem">
+      <div class="form-group" style="margin-bottom:0">
+        <label>Question Type</label>
+        <div class="radio-group" style="flex-direction:column; gap:0.5rem; margin-top:0.25rem">
+          <label><input type="radio" name="qtype" value="mcq" checked> Multiple Choice</label>
+          <label><input type="radio" name="qtype" value="short_answer"> Short Answer</label>
+          <label><input type="radio" name="qtype" value="both"> Both</label>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label for="numQuestions">Number of Questions</label>
+        <select id="numQuestions">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+        </select>
+      </div>
+    </div>
+    <div class="study-actions">
+      <button class="btn-secondary" onclick="backToStudy()">← Back to Notes</button>
+      <button class="btn-primary" onclick="generateQuiz()" style="flex:2">Generate Quiz</button>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="card hidden" id="quizCard">
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Question 1 of 10</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="quiz-title" id="quizTitle"></div>
+
+    <div id="questionWrap">
+      <span class="question-type-badge" id="typeBadge"></span>
+      <div class="question-text" id="questionText"></div>
+
+      <ul class="options-list hidden" id="optionsList"></ul>
+
+      <div class="short-answer-area hidden" id="shortAnswerArea">
+        <textarea id="shortAnswerInput" rows="4" placeholder="Type your answer here…"></textarea>
+        <div style="margin-top:0.75rem">
+          <button class="btn-secondary" onclick="revealAnswer()">Reveal Model Answer</button>
+        </div>
+        <div class="model-answer-reveal hidden" id="modelAnswerReveal"></div>
+      </div>
+
+      <div class="explanation hidden" id="explanationBox"></div>
+    </div>
+
+    <div class="question-footer">
+      <button class="btn-secondary hidden" id="nextBtn" onclick="nextQuestion()">Next →</button>
+      <button class="btn-primary hidden" id="finishBtn" onclick="showResults()" style="width:auto;padding:0.6rem 1.4rem;">Finish Quiz</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card hidden" id="resultsCard">
+    <h2>Results</h2>
+    <div class="score-display">
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-label" id="scoreLabel"></div>
+    </div>
+    <div class="results-breakdown" id="resultsBreakdown"></div>
+    <div class="results-actions">
+      <button class="btn-secondary" onclick="backToStudy()">Back to Notes</button>
+      <button class="btn-secondary" onclick="retakeQuiz()">Retake</button>
+      <button class="btn-primary" onclick="startOver()" style="flex:1.5">Start New Week</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Configure PDF.js worker
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let uploadedFiles = [];   // [{ name, size, type, status, text, error }]
+  let combinedText  = '';
+  let studyContent  = null; // { title, learning_outcomes, sections }
+  let quizState     = { questions: [], currentIndex: 0, answers: [], title: '' };
+
+  // ── Init: restore saved keys ───────────────────────────────────────────────
+  (function init() {
+    const ak = localStorage.getItem('anthropic_api_key');
+    if (ak) document.getElementById('anthropicKey').value = ak;
+    const gk = localStorage.getItem('gemini_api_key');
+    if (gk) document.getElementById('geminiKey').value = gk;
+    setupDropzone();
+  })();
+
+  // ── Provider switching ─────────────────────────────────────────────────────
+  function onProviderChange() {
+    const p = document.querySelector('input[name="provider"]:checked').value;
+    document.getElementById('providerAnthropic').classList.toggle('hidden', p !== 'anthropic');
+    document.getElementById('providerGemini').classList.toggle('hidden', p !== 'gemini');
+    document.getElementById('providerOllama').classList.toggle('hidden', p !== 'ollama');
+  }
+
+  function toggleKey(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Hide'; }
+    else { inp.type = 'password'; btn.textContent = 'Show'; }
+  }
+
+  function saveKey(inputId, storageKey) {
+    const k = document.getElementById(inputId).value.trim();
+    if (!k) return;
+    localStorage.setItem(storageKey, k);
+    const saved = document.getElementById('keySaved');
+    saved.classList.remove('hidden');
+    setTimeout(() => saved.classList.add('hidden'), 2500);
+  }
+
+  function showError(msg) {
+    const b = document.getElementById('errorBanner');
+    b.textContent = msg;
+    b.classList.remove('hidden');
+    b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function clearError() { document.getElementById('errorBanner').classList.add('hidden'); }
+
+  // ── File upload & parsing ──────────────────────────────────────────────────
+  function setupDropzone() {
+    const dz = document.getElementById('dropzone');
+    const input = document.getElementById('fileInput');
+
+    ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation();
+      dz.classList.add('dragover');
+    }));
+    ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation();
+      dz.classList.remove('dragover');
+    }));
+    dz.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+    input.addEventListener('change', e => handleFiles(e.target.files));
+  }
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || []);
+    for (const f of files) {
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (!['pdf','pptx','txt'].includes(ext)) {
+        addFile({ name: f.name, size: f.size, type: ext, status: 'error', error: 'Unsupported file type' });
+        continue;
+      }
+      const entry = { file: f, name: f.name, size: f.size, type: ext, status: 'processing', text: '' };
+      addFile(entry);
+      try {
+        if (ext === 'pdf')  entry.text = await extractPdf(f);
+        if (ext === 'pptx') entry.text = await extractPptx(f);
+        if (ext === 'txt')  entry.text = await f.text();
+        entry.status = 'done';
+      } catch (err) {
+        entry.status = 'error';
+        entry.error = err.message || 'Failed to read file';
+      }
+      renderFiles();
+    }
+  }
+
+  function addFile(entry) {
+    uploadedFiles.push(entry);
+    renderFiles();
+  }
+
+  function removeFile(idx) {
+    uploadedFiles.splice(idx, 1);
+    renderFiles();
+  }
+
+  function renderFiles() {
+    const list = document.getElementById('fileList');
+    list.innerHTML = '';
+    uploadedFiles.forEach((f, i) => {
+      const div = document.createElement('div');
+      div.className = 'file-item' + (f.status === 'processing' ? ' processing' : '') + (f.status === 'error' ? ' error' : '');
+      const kb = Math.round((f.size || 0) / 1024);
+      let meta;
+      if (f.status === 'processing') meta = 'Reading…';
+      else if (f.status === 'error') meta = f.error || 'Error';
+      else meta = `${(f.text || '').length.toLocaleString()} chars • ${kb} KB`;
+      div.innerHTML = `
+        <span class="file-icon ${f.type}">${f.type.toUpperCase()}</span>
+        <span class="file-name">${escapeHtml(f.name)}</span>
+        <span class="file-meta">${escapeHtml(meta)}</span>
+        <button class="btn-icon" title="Remove">✕</button>
+      `;
+      div.querySelector('.btn-icon').onclick = () => removeFile(i);
+      list.appendChild(div);
+    });
+  }
+
+  async function extractPdf(file) {
+    if (!window.pdfjsLib) throw new Error('PDF.js failed to load');
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const pages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const text = content.items.map(it => it.str).join(' ');
+      pages.push(`[Page ${i}]\n${text}`);
+    }
+    return pages.join('\n\n');
+  }
+
+  async function extractPptx(file) {
+    if (!window.JSZip) throw new Error('JSZip failed to load');
+    const zip = await JSZip.loadAsync(file);
+    const slideNames = Object.keys(zip.files)
+      .filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+      .sort((a, b) => parseInt(a.match(/slide(\d+)/)[1]) - parseInt(b.match(/slide(\d+)/)[1]));
+    if (!slideNames.length) throw new Error('No slides found in PPTX');
+    const slides = [];
+    for (const name of slideNames) {
+      const xml = await zip.files[name].async('string');
+      const texts = Array.from(xml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g))
+        .map(m => decodeXmlEntities(m[1].trim()))
+        .filter(Boolean);
+      const slideNum = name.match(/slide(\d+)/)[1];
+      slides.push(`[Slide ${slideNum}]\n${texts.join('\n')}`);
+    }
+    return slides.join('\n\n');
+  }
+
+  function decodeXmlEntities(s) {
+    return s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'");
+  }
+
+  // ── Stage transitions ──────────────────────────────────────────────────────
+  function setStep(n) {
+    ['stepInput','stepStudy','stepQuiz'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.classList.remove('active','done');
+      if (i + 1 < n) el.classList.add('done');
+      if (i + 1 === n) el.classList.add('active');
+    });
+  }
+
+  function setLoading(on, msg) {
+    document.getElementById('loadingCard').classList.toggle('hidden', !on);
+    if (msg) document.getElementById('loadingMsg').textContent = msg;
+  }
+
+  function backToInput() {
+    clearError();
+    document.getElementById('stage1').classList.remove('hidden');
+    document.getElementById('stage2').classList.add('hidden');
+    document.getElementById('quizSetupCard').classList.add('hidden');
+    document.getElementById('quizCard').classList.add('hidden');
+    document.getElementById('resultsCard').classList.add('hidden');
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function backToStudy() {
+    clearError();
+    document.getElementById('stage2').classList.remove('hidden');
+    document.getElementById('quizSetupCard').classList.add('hidden');
+    document.getElementById('quizCard').classList.add('hidden');
+    document.getElementById('resultsCard').classList.add('hidden');
+    setStep(2);
+    document.getElementById('stage2').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function startQuizFlow() {
+    clearError();
+    document.getElementById('stage2').classList.add('hidden');
+    document.getElementById('quizSetupCard').classList.remove('hidden');
+    document.getElementById('quizCard').classList.add('hidden');
+    document.getElementById('resultsCard').classList.add('hidden');
+    setStep(3);
+    document.getElementById('quizSetupCard').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function startOver() {
+    uploadedFiles = [];
+    combinedText = '';
+    studyContent = null;
+    renderFiles();
+    document.getElementById('pasteText').value = '';
+    backToInput();
+  }
+
+  // ── Combine source text ────────────────────────────────────────────────────
+  function buildCombinedText() {
+    const parts = [];
+    uploadedFiles.forEach(f => {
+      if (f.status === 'done' && f.text) parts.push(`=== ${f.name} ===\n${f.text}`);
+    });
+    const paste = document.getElementById('pasteText').value.trim();
+    if (paste) parts.push(`=== Pasted Notes ===\n${paste}`);
+    return parts.join('\n\n');
+  }
+
+  // Cap source size to keep prompts manageable
+  function clampText(t, maxChars = 60000) {
+    if (t.length <= maxChars) return t;
+    const head = t.slice(0, Math.floor(maxChars * 0.7));
+    const tail = t.slice(-Math.floor(maxChars * 0.3));
+    return head + '\n\n…[truncated]…\n\n' + tail;
+  }
+
+  // ── Provider API calls (returns parsed JSON object) ────────────────────────
+  async function callAI(systemPrompt, userPrompt, schema) {
+    const provider = document.querySelector('input[name="provider"]:checked').value;
+
+    if (provider === 'anthropic') {
+      const apiKey = document.getElementById('anthropicKey').value.trim();
+      const model  = document.getElementById('modelAnthropic').value;
+      if (!apiKey) throw new Error('Please enter your Anthropic API key.');
+
+      const body = {
+        model, max_tokens: 8096,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      };
+      if (schema) body.output_config = { format: { type: 'json_schema', json_schema: { name: 'response', schema, strict: true } } };
+
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.error?.message || `Anthropic error ${resp.status}`);
+      }
+      const data = await resp.json();
+      const raw = data.content?.[0]?.text;
+      if (!raw) throw new Error('Empty response from Anthropic.');
+      return JSON.parse(raw);
+    }
+
+    if (provider === 'gemini') {
+      const apiKey = document.getElementById('geminiKey').value.trim();
+      const model  = document.getElementById('modelGemini').value;
+      if (!apiKey) throw new Error('Please enter your Gemini API key.');
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.error?.message || `Gemini error ${resp.status}`);
+      }
+      const data = await resp.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Empty response from Gemini.');
+      return JSON.parse(text);
+    }
+
+    // Ollama
+    const endpoint = document.getElementById('ollamaEndpoint').value.trim() || 'http://localhost:11434';
+    const model    = document.getElementById('ollamaModel').value.trim();
+    if (!model) throw new Error('Please enter an Ollama model name.');
+    const base = endpoint.replace(/\/$/, '');
+    const resp = await fetch(`${base}/api/chat`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        format: 'json', stream: false
+      })
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || `Ollama error ${resp.status}. Is Ollama running at ${base}?`);
+    }
+    const data = await resp.json();
+    const text = data.message?.content;
+    if (!text) throw new Error('Empty response from Ollama.');
+    return JSON.parse(text);
+  }
+
+  // ── Stage 1 → Stage 2: extract study notes ─────────────────────────────────
+  async function extractMaterial() {
+    clearError();
+    const text = clampText(buildCombinedText());
+    if (!text.trim()) { showError('Please upload at least one file or paste some text.'); return; }
+    combinedText = text;
+
+    const schema = {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        learning_outcomes: { type: 'array', items: { type: 'string' } },
+        sections: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              heading:  { type: 'string' },
+              summary:  { type: 'string' },
+              key_points: { type: 'array', items: { type: 'string' } },
+              definitions: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    term: { type: 'string' },
+                    definition: { type: 'string' }
+                  },
+                  required: ['term', 'definition'],
+                  additionalProperties: false
+                }
+              }
+            },
+            required: ['heading', 'summary', 'key_points', 'definitions'],
+            additionalProperties: false
+          }
+        }
+      },
+      required: ['title', 'learning_outcomes', 'sections'],
+      additionalProperties: false
+    };
+
+    const system = `You are a study coach who turns raw lecture material into a clear, structured study guide.
+
+Read the provided material carefully. Extract or infer the learning outcomes (what a student should be able to do after studying this).
+Then organise the material into 3-8 logical study sections. For each section, write a concise summary, 3-6 key points, and the most important definitions (term + definition).
+
+Respond ONLY with a single valid JSON object — no markdown fences, no preamble.
+The JSON must follow this exact structure:
+{
+  "title": "string — short topic title for the week",
+  "learning_outcomes": ["string", "..."],
+  "sections": [
+    {
+      "heading": "string",
+      "summary": "string — 2-4 sentences",
+      "key_points": ["string", "..."],
+      "definitions": [ { "term": "string", "definition": "string" } ]
+    }
+  ]
+}`;
+
+    const user = `Learning material:\n\n${combinedText}`;
+
+    document.getElementById('stage1').classList.add('hidden');
+    setLoading(true, 'Extracting learning outcomes and study notes…');
+
+    try {
+      const result = await callAI(system, user, schema);
+      if (!result.sections?.length) throw new Error('No sections returned.');
+      studyContent = result;
+      renderStudy();
+      setLoading(false);
+      document.getElementById('stage2').classList.remove('hidden');
+      setStep(2);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      setLoading(false);
+      document.getElementById('stage1').classList.remove('hidden');
+      showError('Error: ' + e.message);
+    }
+  }
+
+  function renderStudy() {
+    document.getElementById('studyTitle').textContent = studyContent.title || 'Weekly Study Guide';
+
+    const ul = document.getElementById('outcomesList');
+    ul.innerHTML = '';
+    (studyContent.learning_outcomes || []).forEach(o => {
+      const li = document.createElement('li');
+      li.textContent = o;
+      ul.appendChild(li);
+    });
+
+    const wrap = document.getElementById('sectionsWrap');
+    wrap.innerHTML = '';
+    (studyContent.sections || []).forEach((s, i) => {
+      const det = document.createElement('details');
+      det.className = 'section-block';
+      if (i === 0) det.open = true;
+
+      const summary = document.createElement('summary');
+      summary.textContent = s.heading || `Section ${i + 1}`;
+      det.appendChild(summary);
+
+      const body = document.createElement('div');
+      body.className = 'section-body';
+
+      if (s.summary) {
+        const p = document.createElement('p');
+        p.className = 'summary-text';
+        p.textContent = s.summary;
+        body.appendChild(p);
+      }
+
+      if (s.key_points?.length) {
+        const h = document.createElement('h4'); h.textContent = 'Key Points'; body.appendChild(h);
+        const list = document.createElement('ul'); list.className = 'kp';
+        s.key_points.forEach(k => { const li = document.createElement('li'); li.textContent = k; list.appendChild(li); });
+        body.appendChild(list);
+      }
+
+      if (s.definitions?.length) {
+        const h = document.createElement('h4'); h.textContent = 'Definitions'; body.appendChild(h);
+        const dl = document.createElement('div'); dl.className = 'definitions';
+        s.definitions.forEach(d => {
+          const di = document.createElement('div'); di.className = 'def-item';
+          di.innerHTML = `<span class="term">${escapeHtml(d.term)}:</span> ${escapeHtml(d.definition)}`;
+          dl.appendChild(di);
+        });
+        body.appendChild(dl);
+      }
+
+      det.appendChild(body);
+      wrap.appendChild(det);
+    });
+  }
+
+  // ── Stage 3: generate quiz ─────────────────────────────────────────────────
+  async function generateQuiz() {
+    clearError();
+    const qtype = document.querySelector('input[name="qtype"]:checked').value;
+    const numQ  = parseInt(document.getElementById('numQuestions').value, 10);
+
+    const typeInstruction = {
+      mcq: `All ${numQ} questions must be multiple choice. Each must have an "options" array of exactly 4 strings and a "correct_index" integer (0-based).`,
+      short_answer: `All ${numQ} questions must be short answer. Each must have "model_answer" (concise ideal answer) and "key_points" (array of 2-4 key points).`,
+      both: `Mix multiple choice and short answer questions roughly equally (total ${numQ}). MCQ: "options" (4 strings) and "correct_index". Short answer: "model_answer" and "key_points".`
+    }[qtype];
+
+    const schema = {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        questions: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'integer' },
+              type: { type: 'string' },
+              question: { type: 'string' },
+              options: { type: 'array', items: { type: 'string' } },
+              correct_index: { type: 'integer' },
+              model_answer: { type: 'string' },
+              key_points: { type: 'array', items: { type: 'string' } },
+              explanation: { type: 'string' }
+            },
+            required: ['id', 'type', 'question', 'explanation'],
+            additionalProperties: false
+          }
+        }
+      },
+      required: ['title', 'questions'],
+      additionalProperties: false
+    };
+
+    const outcomesText = (studyContent?.learning_outcomes || []).map((o, i) => `${i + 1}. ${o}`).join('\n');
+
+    const system = `You are an expert educator creating quiz questions to assess understanding of this week's learning outcomes.
+Generate exactly ${numQ} questions based on the material and outcomes provided.
+${typeInstruction}
+Every question must have an "explanation" field: 1-3 sentences explaining the correct answer.
+Respond ONLY with a single valid JSON object — no markdown, no fences.
+Structure:
+{
+  "title": "string",
+  "questions": [
+    { "id": 1, "type": "mcq", "question": "string", "options": ["s","s","s","s"], "correct_index": 0, "explanation": "string" },
+    { "id": 2, "type": "short_answer", "question": "string", "model_answer": "string", "key_points": ["s","s"], "explanation": "string" }
+  ]
+}`;
+
+    const user = `Learning Outcomes:\n${outcomesText || '(infer from material)'}\n\nMaterial:\n${combinedText}`;
+
+    document.getElementById('quizSetupCard').classList.add('hidden');
+    setLoading(true, 'Generating quiz questions…');
+
+    try {
+      const quiz = await callAI(system, user, schema);
+      if (!quiz.questions?.length) throw new Error('No questions returned.');
+      setLoading(false);
+      startQuiz(quiz);
+    } catch (e) {
+      setLoading(false);
+      document.getElementById('quizSetupCard').classList.remove('hidden');
+      showError('Error: ' + e.message);
+    }
+  }
+
+  // ── Quiz rendering ─────────────────────────────────────────────────────────
+  function startQuiz(quiz) {
+    quizState = {
+      questions: quiz.questions,
+      currentIndex: 0,
+      answers: quiz.questions.map(() => ({ answered: false, correct: null })),
+      title: quiz.title || (studyContent?.title || 'Quiz')
+    };
+    document.getElementById('quizCard').classList.remove('hidden');
+    document.getElementById('resultsCard').classList.add('hidden');
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderQuestion() {
+    const { questions, currentIndex } = quizState;
+    const q = questions[currentIndex];
+    const total = questions.length;
+    const pct = Math.round((currentIndex / total) * 100);
+
+    document.getElementById('progressLabel').textContent = `Question ${currentIndex + 1} of ${total}`;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('quizTitle').textContent = quizState.title;
+
+    const badge = document.getElementById('typeBadge');
+    badge.textContent = q.type === 'mcq' ? 'Multiple Choice' : 'Short Answer';
+    badge.className = 'question-type-badge ' + (q.type === 'mcq' ? 'badge-mcq' : 'badge-short');
+
+    document.getElementById('questionText').textContent = q.question;
+    document.getElementById('explanationBox').classList.add('hidden');
+    document.getElementById('nextBtn').classList.add('hidden');
+    document.getElementById('finishBtn').classList.add('hidden');
+
+    if (q.type === 'mcq') {
+      document.getElementById('shortAnswerArea').classList.add('hidden');
+      renderOptions(q);
+    } else {
+      document.getElementById('optionsList').classList.add('hidden');
+      renderShortAnswer();
+    }
+  }
+
+  function renderOptions(q) {
+    const list = document.getElementById('optionsList');
+    list.classList.remove('hidden');
+    list.innerHTML = '';
+    (q.options || []).forEach((opt, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+      btn.onclick = () => selectOption(i, q.correct_index, q.explanation);
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  function selectOption(chosen, correct, explanation) {
+    document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+    const buttons = document.querySelectorAll('.option-btn');
+    const isCorrect = chosen === correct;
+    buttons[chosen].classList.add(isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) buttons[correct].classList.add('reveal-correct');
+    quizState.answers[quizState.currentIndex] = { answered: true, correct: isCorrect };
+    showExplanation(explanation);
+    showNavButton();
+  }
+
+  function renderShortAnswer() {
+    document.getElementById('shortAnswerArea').classList.remove('hidden');
+    document.getElementById('shortAnswerInput').value = '';
+    document.getElementById('modelAnswerReveal').classList.add('hidden');
+  }
+
+  function revealAnswer() {
+    const q = quizState.questions[quizState.currentIndex];
+    const reveal = document.getElementById('modelAnswerReveal');
+    let html = `<h4>Model Answer</h4><p>${escapeHtml(q.model_answer || '')}</p>`;
+    if (q.key_points?.length) html += `<ul class="key-points">${q.key_points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`;
+    reveal.innerHTML = html;
+    reveal.classList.remove('hidden');
+    quizState.answers[quizState.currentIndex] = { answered: true, correct: null };
+    showExplanation(q.explanation);
+    showNavButton();
+  }
+
+  function showExplanation(text) {
+    const box = document.getElementById('explanationBox');
+    box.innerHTML = `<strong>Explanation:</strong> ${escapeHtml(text)}`;
+    box.classList.remove('hidden');
+  }
+
+  function showNavButton() {
+    const isLast = quizState.currentIndex === quizState.questions.length - 1;
+    document.getElementById('nextBtn').classList.toggle('hidden', isLast);
+    document.getElementById('finishBtn').classList.toggle('hidden', !isLast);
+  }
+
+  function nextQuestion() {
+    quizState.currentIndex++;
+    renderQuestion();
+  }
+
+  function showResults() {
+    document.getElementById('quizCard').classList.add('hidden');
+    const { questions, answers } = quizState;
+    const mcqAnswers = answers.filter((a, i) => questions[i].type === 'mcq');
+    const correct = mcqAnswers.filter(a => a.correct === true).length;
+    const total = mcqAnswers.length;
+
+    document.getElementById('scoreBig').textContent = total > 0 ? `${correct} / ${total}` : '—';
+    document.getElementById('scoreLabel').textContent = total > 0
+      ? `${Math.round((correct / total) * 100)}% on multiple choice questions`
+      : 'Short answer quiz completed';
+
+    const breakdown = document.getElementById('resultsBreakdown');
+    breakdown.innerHTML = '';
+    questions.forEach((q, i) => {
+      const a = answers[i];
+      const div = document.createElement('div');
+      let cls = 'result-item ', status;
+      if (!a.answered)              { cls += 'skipped'; status = 'Skipped'; }
+      else if (q.type === 'short_answer') { cls += 'skipped'; status = 'Reviewed'; }
+      else if (a.correct)           { cls += 'correct'; status = 'Correct ✓'; }
+      else                          { cls += 'wrong';   status = 'Incorrect ✗'; }
+      div.className = cls;
+      div.innerHTML = `<div class="ri-q">${i + 1}. ${escapeHtml(q.question)}</div><div class="ri-status">${status}</div>`;
+      breakdown.appendChild(div);
+    });
+
+    const resultsCard = document.getElementById('resultsCard');
+    resultsCard.classList.remove('hidden');
+    resultsCard.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function retakeQuiz() {
+    quizState.currentIndex = 0;
+    quizState.answers = quizState.questions.map(() => ({ answered: false, correct: null }));
+    document.getElementById('resultsCard').classList.add('hidden');
+    document.getElementById('quizCard').classList.remove('hidden');
+    renderQuestion();
+    document.getElementById('quizCard').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
