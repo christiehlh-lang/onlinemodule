@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Visual, Auditory + Somatic Sensation — NEUR231/531</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf9f6; --surface: #ffffff; --surface-alt: #f4f1ec;
+      --border: #e2ddd5; --text: #2c2a26; --text-secondary: #6b6560;
+      --accent: #1a6b5a; --accent-light: #e8f5f0;
+      --red: #c0392b; --red-light: #fdf0ee;
+      --gold: #b8860b; --gold-light: #fdf8ec;
+      --blue: #2c5f8a; --blue-light: #edf3f9;
+      --correct: #27ae60; --correct-bg: #eafaf1;
+      --faint: #9b958e;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+      --radius: 8px; --radius-lg: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+      font-size: 15px; line-height: 1.5;
+    }
+
+    /* Header */
+    .page-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(250,249,246,.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .page-header-inner {
+      max-width: 960px; margin: 0 auto;
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .page-title {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 19px; font-weight: 700; margin: 0 0 2px;
+    }
+    .page-sub { font-size: 11px; color: var(--text-secondary); }
+    .sec-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+    .sec-btn {
+      padding: 5px 11px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface-alt); color: var(--text-secondary);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      text-decoration: none;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .sec-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); text-decoration: none; }
+
+    /* Layout */
+    .main { max-width: 960px; margin: 0 auto; padding: 24px 16px 56px; }
+    .section { margin-bottom: 48px; scroll-margin-top: 72px; }
+    .section-header {
+      display: flex; align-items: baseline; gap: 12px;
+      margin-bottom: 16px; padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-header h2 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 22px; font-weight: 700; margin: 0;
+    }
+    .sec-badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text-secondary); font-weight: 500;
+    }
+    .h3 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 16px; font-weight: 700; margin: 20px 0 8px;
+    }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+    .small { font-size: 12px; color: var(--text-secondary); }
+
+    /* Tables */
+    .table {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      overflow: hidden; font-size: 13px; margin-bottom: 12px;
+    }
+    .table th, .table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .table th { background: var(--surface-alt); text-align: left; font-weight: 600; font-size: 12px; color: var(--text-secondary); }
+    .table td { color: var(--text); }
+    .table tr:last-child td { border-bottom: 0; }
+    .table th:last-child, .table td:last-child { border-right: 0; }
+
+    /* Callouts */
+    .callout {
+      border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: var(--radius-lg); padding: 12px 14px;
+      background: var(--accent-light); font-size: 13px; margin-bottom: 12px;
+      line-height: 1.6;
+    }
+    .callout.red { border-left-color: var(--red); background: var(--red-light); }
+    .callout.gold { border-left-color: var(--gold); background: var(--gold-light); }
+    .callout.blue { border-left-color: var(--blue); background: var(--blue-light); }
+    .callout strong { font-weight: 600; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); padding: 7px 12px; border-radius: var(--radius);
+      cursor: pointer; font-weight: 500; font-size: 13px; font-family: inherit;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .btn:hover { border-color: var(--text-secondary); background: var(--surface-alt); }
+    .btn.primary { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .btn.primary:hover { background: var(--accent); color: #fff; }
+    .btn.good { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+    .btn.warn { background: var(--gold-light); border-color: var(--gold); color: var(--gold); }
+    .btn.danger { background: var(--red-light); border-color: var(--red); color: var(--red); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Tags */
+    .tag {
+      display: inline-flex; gap: 4px; align-items: center;
+      padding: 2px 8px; border: 1px solid var(--border);
+      border-radius: 999px; font-size: 11px;
+      color: var(--text-secondary); background: var(--surface-alt);
+      margin-right: 4px; white-space: nowrap;
+    }
+    .tag strong { color: var(--text); }
+    .kbd {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      padding: 2px 6px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--surface-alt); color: var(--text-secondary);
+    }
+
+    /* Progress strip */
+    .progress-strip {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      padding: 10px 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      margin-bottom: 14px; font-size: 13px; box-shadow: var(--shadow-sm);
+    }
+
+    /* Flashcards */
+    .flashcard {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 14px; background: var(--surface);
+      box-shadow: var(--shadow-sm); margin-bottom: 10px;
+    }
+    .fc-q { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+    .fc-a { display: none; color: var(--text-secondary); font-size: 13px; line-height: 1.6; margin-top: 8px; }
+    .flashcard.revealed .fc-a { display: block; }
+    .fc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .fc-refs { font-size: 11px; color: var(--faint); margin-top: 8px; }
+
+    /* SAQs */
+    .saq-card {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 14px; background: var(--surface);
+      margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .saq-title { font-weight: 600; font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .saq-row { margin-bottom: 6px; }
+    .saq-toggle {
+      width: 100%; text-align: left; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface-alt); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--text); font-size: 13px; font-weight: 500; font-family: inherit;
+      transition: border-color .15s;
+    }
+    .saq-toggle:hover { border-color: var(--accent); }
+    .saq-body { display: none; padding: 10px 4px 4px; font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+    .saq-body.open { display: block; }
+    .saq-body ul, .saq-body ol { margin: 6px 0 6px 18px; }
+    .saq-body li { margin: 4px 0; color: var(--text); }
+    .saq-body p { margin: 6px 0; }
+    .saq-body strong { color: var(--text); }
+    .saq-passes {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .pass-chip {
+      display: inline-flex; gap: 6px; align-items: center;
+      font-size: 11px; padding: 4px 10px;
+      border: 1px solid var(--border); border-radius: 999px;
+      cursor: pointer; color: var(--text-secondary); background: var(--surface-alt);
+      font-family: inherit;
+    }
+    .pass-chip.done { border-color: var(--correct); color: var(--correct); background: var(--correct-bg); }
+
+    /* Questions */
+    .qitem {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 14px; background: var(--surface);
+      margin-bottom: 10px; box-shadow: var(--shadow-sm);
+    }
+    .qitem-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
+    .qitem-src { font-weight: 600; font-size: 13px; }
+    .qitem-prompt { font-weight: 600; font-size: 14px; margin: 8px 0; }
+    .qitem-opts { display: grid; gap: 6px; }
+    .qitem-opts label {
+      display: flex; gap: 8px; align-items: flex-start;
+      padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: var(--radius); cursor: pointer;
+      color: var(--text-secondary); background: var(--surface-alt);
+      font-size: 13px; transition: border-color .15s; font-family: inherit;
+    }
+    .qitem-opts label:hover { border-color: var(--accent); }
+    .qitem input[type=radio] { margin-top: 2px; flex-shrink: 0; }
+    .qitem-explain {
+      display: none; margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .qitem.answered .qitem-explain { display: block; }
+    .goodline { color: var(--correct); font-weight: 600; }
+    .badline { color: var(--red); font-weight: 600; }
+
+    /* Utils */
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+
+    @media print {
+      .page-header { position: static; }
+      .btn, .sec-nav { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="page-header-inner">
+    <div>
+      <h1 class="page-title">Visual, Auditory + Somatic Sensation</h1>
+      <div class="page-sub">NEUR231/531 — Stage 4 reference module</div>
+    </div>
+    <nav class="sec-nav" aria-label="Jump to section">
+      <a href="#visual" class="sec-btn">Visual</a>
+      <a href="#auditory" class="sec-btn">Auditory</a>
+      <a href="#somatic" class="sec-btn">Somatic</a>
+      <a href="#saq" class="sec-btn">SAQ practice</a>
+      <a href="#flashcards" class="sec-btn">Flashcards</a>
+      <a href="#questions" class="sec-btn">Questions</a>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ── VISUAL ─────────────────────────────────────────────────── -->
+  <section class="section" id="visual">
+    <div class="section-header">
+      <h2>Visual system</h2>
+      <span class="sec-badge">Neuroana</span>
+    </div>
+
+    <div class="h3">Visual pathway and field deficits</div>
+    <table class="table">
+      <tr><th>Lesion site</th><th>Visual field deficit</th></tr>
+      <tr><td>Optic nerve</td><td>Monocular blindness (one eye only)</td></tr>
+      <tr><td>Optic chiasm (midline)</td><td>Bitemporal hemianopia — nasal fibres cross; both temporal fields lost</td></tr>
+      <tr><td>Optic tract</td><td>Homonymous hemianopia — contralateral visual field</td></tr>
+      <tr><td>Upper optic radiation</td><td>Inferior quadrantanopia (contralateral)</td></tr>
+      <tr><td>Lower optic radiation</td><td>Superior quadrantanopia (contralateral)</td></tr>
+      <tr><td>V1 (calcarine cortex)</td><td>Homonymous hemianopia, often with macular sparing</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>LGN layers:</strong> 1–2 = magnocellular (motion, contrast, low spatial frequency). 3–6 = parvocellular (colour, detail, high spatial frequency).<br>
+      <strong>V1 (Brodmann 17):</strong> Layer 4C receives thalamic input. 4C-alpha = magno; 4C-beta = parvo.<br>
+      <strong>Dorsal stream</strong> (V1 to parietal) = "where / how" pathway. <strong>Ventral stream</strong> (V1 to temporal) = "what" pathway.
+    </div>
+
+    <div class="h3">Phototransduction and the dark current</div>
+    <div class="callout blue">
+      <strong>In darkness:</strong> guanylyl cyclase maintains high intracellular cGMP, which keeps cGMP-gated Na+/Ca2+ channels open in the outer segment. This inward current depolarises the photoreceptor (~−40 mV) and drives tonic glutamate release.<br>
+      <strong>In light:</strong> photon activates opsin → transducin (Gα) → phosphodiesterase breaks down cGMP → channels close → hyperpolarisation → less glutamate released → bipolar cell disinhibited.<br>
+      <strong>Key trap:</strong> ganglion cells are the only retinal neurons that fire action potentials. Rods, cones, bipolar, horizontal, and amacrine cells all use graded potentials.
+    </div>
+
+    <div class="h3">Retinal ganglion cell types</div>
+    <table class="table">
+      <tr><th>Type</th><th>Projects to</th><th>Function</th></tr>
+      <tr><td>M (magnocellular)</td><td>LGN layers 1–2</td><td>Motion, fast, low spatial frequency</td></tr>
+      <tr><td>P (parvocellular)</td><td>LGN layers 3–6</td><td>Colour, detail, high spatial frequency</td></tr>
+      <tr><td>ipRGC (melanopsin)</td><td>SCN, pretectum, olivary pretectal nucleus</td><td>Circadian entrainment; pupillary light reflex</td></tr>
+    </table>
+  </section>
+
+  <!-- ── AUDITORY ────────────────────────────────────────────────── -->
+  <section class="section" id="auditory">
+    <div class="section-header">
+      <h2>Auditory system</h2>
+      <span class="sec-badge">Neurobio</span>
+    </div>
+
+    <div class="h3">Central auditory pathway</div>
+    <table class="table">
+      <tr><th>Station</th><th>Location</th><th>Key role</th></tr>
+      <tr><td>Inner hair cells</td><td>Organ of Corti, cochlea</td><td>Primary sensory transducers; ~95% of CN VIII afferents</td></tr>
+      <tr><td>Cochlear nuclei (DCN + VCN)</td><td>Caudal medulla</td><td>First CNS synapse; bilateral projections begin</td></tr>
+      <tr><td>Superior olivary nucleus</td><td>Pons (bilateral input)</td><td>Sound localisation: ITD (medial SO) and ILD (lateral SO)</td></tr>
+      <tr><td>Lateral lemniscus</td><td>Pons/midbrain</td><td>Ascending auditory tract</td></tr>
+      <tr><td>Inferior colliculus</td><td>Midbrain tectum</td><td>Reflex and orientation centre — not just a relay</td></tr>
+      <tr><td>Medial geniculate nucleus (MGN)</td><td>Thalamus</td><td>Auditory thalamic relay</td></tr>
+      <tr><td>Primary auditory cortex A1</td><td>Superior temporal lobe (BA 41/42)</td><td>Tonotopic map; pitch and pattern</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Sound localisation:</strong><br>
+      ITD (interaural time difference) — low frequencies; coincidence detection in <strong>medial superior olive</strong>.<br>
+      ILD (interaural level difference) — high frequencies (&gt;2 kHz); head shadow in <strong>lateral superior olive</strong>.
+    </div>
+
+    <div class="h3">Hair cell physiology (common exam trap)</div>
+    <div class="callout gold">
+      Endolymph (scala media) is uniquely <strong>high in K+</strong> — opposite to normal ECF. When stereocilia deflect, tip-links open MET channels and K+ flows down its concentration gradient <em>into</em> the hair cell, depolarising it. Ca2+ channels then open and glutamate is released onto spiral ganglion neurons.<br>
+      <strong>Hair cells do NOT fire action potentials.</strong> Spiral ganglion neurons do.<br>
+      Outer hair cells amplify basilar membrane motion up to 1000× via electromotility driven by the <strong>prestin</strong> motor protein. Inner hair cells (1 row) are the primary transducers.
+    </div>
+
+    <div class="h3">Cochlear compartments</div>
+    <table class="table">
+      <tr><th>Compartment</th><th>Fluid</th><th>Ion composition</th></tr>
+      <tr><td>Scala vestibuli</td><td>Perilymph</td><td>Low K+, high Na+ (like ECF)</td></tr>
+      <tr><td>Scala media</td><td>Endolymph</td><td>High K+, low Na+ — maintained by stria vascularis</td></tr>
+      <tr><td>Scala tympani</td><td>Perilymph</td><td>Low K+, high Na+ (like ECF)</td></tr>
+    </table>
+
+    <div class="callout blue">
+      <strong>Basilar membrane tonotopy:</strong> base = narrow + stiff = high resonant frequency (~20 kHz). Apex = wide + floppy = low resonant frequency (~20 Hz). This gradient is preserved all the way to A1.
+    </div>
+  </section>
+
+  <!-- ── SOMATIC ─────────────────────────────────────────────────── -->
+  <section class="section" id="somatic">
+    <div class="section-header">
+      <h2>Somatic sensation</h2>
+      <span class="sec-badge">Neurobio</span>
+    </div>
+
+    <div class="h3">Mechanoreceptor 2×2 matrix</div>
+    <table class="table">
+      <tr><th></th><th>Small receptive field</th><th>Large receptive field</th></tr>
+      <tr>
+        <td><strong>Rapid adapting</strong></td>
+        <td><strong>Meissner corpuscle</strong><br><span class="small">Flutter ~50 Hz, light touch. Dermal papillae (superficial).</span></td>
+        <td><strong>Pacinian corpuscle</strong><br><span class="small">Vibration ~250 Hz, deep pressure. Deep dermis/subcutaneous.</span></td>
+      </tr>
+      <tr>
+        <td><strong>Slow adapting</strong></td>
+        <td><strong>Merkel disk</strong><br><span class="small">Sustained pressure, texture, fine form. Basal epidermis.</span></td>
+        <td><strong>Ruffini ending</strong><br><span class="small">Skin stretch, joint position. Deep dermis.</span></td>
+      </tr>
+    </table>
+    <div class="small" style="margin:-4px 0 12px">Mnemonic (rapid→slow, small→large): My Most Precious Receptors. The capsule acts as a mechanical high-pass filter, producing rapid adaptation.</div>
+
+    <div class="h3">DCML vs spinothalamic</div>
+    <table class="table">
+      <tr><th>Feature</th><th>DCML (medial lemniscus)</th><th>Spinothalamic</th></tr>
+      <tr><td>Modality</td><td>Fine touch, vibration, proprioception</td><td>Pain, temperature, crude touch</td></tr>
+      <tr><td>Fibres</td><td>A-beta (large, myelinated)</td><td>A-delta (fast pain) + C (slow pain)</td></tr>
+      <tr><td>1st-order ascent</td><td>Ipsilateral dorsal columns</td><td>Enters dorsal horn, synapses 1–2 levels</td></tr>
+      <tr><td>Decussation</td><td>Caudal medulla (internal arcuate fibres)</td><td>Spinal cord — anterior white commissure (1–2 segments)</td></tr>
+      <tr><td>Thalamic target</td><td>VPL</td><td>VPL (+ intralaminar for diffuse pain)</td></tr>
+      <tr><td>Cortical target</td><td>S1</td><td>S1</td></tr>
+    </table>
+
+    <div class="callout red">
+      <strong>Brown-Séquard syndrome</strong> (cord hemisection): ipsilateral DCML loss (dorsal columns cut before crossing) + contralateral spinothalamic loss (fibres already crossed below lesion level).
+    </div>
+
+    <div class="h3">Primary afferent fibre classification</div>
+    <table class="table">
+      <tr><th>Fibre</th><th>Diameter</th><th>Myelin</th><th>Speed</th><th>Modality</th></tr>
+      <tr><td>A-alpha</td><td>13–20 µm</td><td>Heavy</td><td>80–120 m/s</td><td>Proprioception (muscle spindles, GTO)</td></tr>
+      <tr><td>A-beta</td><td>6–12 µm</td><td>Heavy</td><td>35–75 m/s</td><td>Touch, vibration (all 4 mechanoreceptors)</td></tr>
+      <tr><td>A-delta</td><td>1–5 µm</td><td>Thin</td><td>5–30 m/s</td><td>Sharp / fast pain, cold</td></tr>
+      <tr><td>C</td><td>0.2–1.5 µm</td><td>None</td><td>0.5–2 m/s</td><td>Dull / slow pain, warmth, itch</td></tr>
+    </table>
+  </section>
+
+  <!-- ── SAQ PRACTICE ──────────────────────────────────────────── -->
+  <section class="section" id="saq">
+    <div class="section-header">
+      <h2>SAQ practice</h2>
+      <span class="sec-badge">14 marks total</span>
+    </div>
+    <div id="saqContainer"></div>
+  </section>
+
+  <!-- ── FLASHCARDS ────────────────────────────────────────────── -->
+  <section class="section" id="flashcards">
+    <div class="section-header">
+      <h2>Flashcards</h2>
+      <span class="sec-badge">Spaced repetition</span>
+    </div>
+    <div id="flashContainer"></div>
+  </section>
+
+  <!-- ── QUESTIONS ─────────────────────────────────────────────── -->
+  <section class="section" id="questions">
+    <div class="section-header">
+      <h2>Question bank</h2>
+      <span class="sec-badge" id="qBankBadge">8 questions</span>
+    </div>
+    <div id="questionsContainer"></div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const KEY = "neur231_sensation_v1";
+  const ts = () => Date.now();
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch(e) { return null; } }
+  function save(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
+  let S = load() || { flashStats: {}, qStats: {}, saqProgress: {} };
+
+  /* ── DATA ── */
+
+  const FLASHCARDS = [
+    { id:"fc_visual_deficits", topic:"Visual", tags:["Neuroana","Visual"],
+      q:"Visual field deficits at each of the 5 lesion sites (in order).",
+      a:"(1) Optic nerve: monocular blindness (one eye). (2) Optic chiasm midline: bitemporal hemianopia (nasal fibres cross; temporal fields lost). (3) Optic tract: homonymous hemianopia (contralateral field). (4) Optic radiations: quadrantanopia (upper radiation = lower field loss). (5) V1: homonymous hemianopia, often with macular sparing.",
+      refs:["Neuroana visual system checklist","LGN and V1 notes"] },
+    { id:"fc_auditory_pathway", topic:"Auditory", tags:["Neurobio","Auditory"],
+      q:"Central auditory pathway from cochlea to A1 — all stations.",
+      a:"Inner hair cells → cochlear nuclei (dorsal + ventral, medulla) → superior olivary nucleus (bilateral, pons; ITD/ILD for localisation) → lateral lemniscus → inferior colliculus (midbrain; reflex/orientation centre, not just a relay) → medial geniculate nucleus MGN (thalamus) → primary auditory cortex A1 (Brodmann 41/42, temporal lobe).",
+      refs:["SAQ 3 Diagram C","Week 9 LOs"] },
+    { id:"fc_hair_cell_k", topic:"Auditory", tags:["Neurobio","Auditory"],
+      q:"Why does K+ enter hair cells? Why is this unusual?",
+      a:"Endolymph (scala media) is unusually HIGH in K+, opposite to normal ECF. K+ flows DOWN its gradient into the hair cell when stereocilia tip-links open MET channels. K+ entry depolarises the cell → Ca2+ opens → glutamate onto spiral ganglion neurons. Hair cells do NOT fire APs. Spiral ganglion neurons do. Outer hair cells amplify via electromotility (prestin protein).",
+      refs:["SAQ 3 Bonus","Week 9 LOs — flagged explicitly"] },
+    { id:"fc_somatic_2x2", topic:"Somatic", tags:["Neurobio","Somatic"],
+      q:"The 2×2 mechanoreceptor matrix: small/large RF × rapid/slow adapting.",
+      a:"Small RF + Rapid = Meissner (flutter ~50 Hz, superficial). Small RF + Slow = Merkel (sustained pressure, texture, superficial). Large RF + Rapid = Pacinian (vibration ~250 Hz, deep). Large RF + Slow = Ruffini (skin stretch, joint position, deep). Mnemonic: My Most Precious Receptors. Capsule = mechanical high-pass filter = rapid adaptation.",
+      refs:["SAQ 4 model answer","Week 10 LOs — very strong exam signal"] }
+  ];
+
+  const SAQS = [
+    { id:"saq_auditory", title:"SAQ 3 — Auditory System (diagram labelling, 9 marks)", marks:9,
+      stages:[
+        { label:"Stage 1: Predict the question",
+          html:`<p>Three plausible diagram types: (A) whole ear cross-section, (B) organ of Corti close-up, or (C) combined. Be fluent in all three. Vestibular content (especially VOR) may appear in MCQs.</p>` },
+        { label:"Stage 2: Blurt — all three diagrams",
+          html:`<ul><li>Diagram A: sketch the whole ear and label 9 structures.</li><li>Diagram B: sketch the organ of Corti and label 9–10 structures.</li><li>Diagram C: sketch the central auditory pathway from cochlea to A1.</li></ul>` },
+        { label:"Stage 3: Check model answers",
+          html:`<p><strong>Diagram A — Whole ear (9 labels):</strong></p><ol><li>Pinna</li><li>Auditory canal (external acoustic meatus)</li><li>Tympanic membrane</li><li>Malleus (1st ossicle)</li><li>Incus (2nd ossicle)</li><li>Stapes (3rd ossicle, hits oval window)</li><li>Oval window (impedance matching)</li><li>Eustachian tube (pressure equalisation)</li><li>Cochlea + CN VIII</li></ol><p><strong>Diagram B — Organ of Corti (10 labels):</strong></p><ol><li>Basilar membrane (tonotopic: base = high, apex = low)</li><li>Tectorial membrane (outer HC stereocilia embedded)</li><li>Reticular lamina (separates endolymph from perilymph)</li><li>Outer hair cells (3 rows; electromotility via prestin)</li><li>Inner hair cells (1 row; primary transducers)</li><li>Stereocilia (tip-links open MET channels on deflection)</li><li>Rods of Corti / pillar cells (structural, form tunnel of Corti)</li><li>Spiral ganglion (CN VIII cell bodies)</li><li>Auditory nerve fibres (CN VIII)</li><li>Modiolus (central bony core)</li></ol><p><strong>Diagram C — Central pathway:</strong> IHC → cochlear nuclei (medulla) → superior olivary nucleus (pons; ITD/ILD) → lateral lemniscus → inferior colliculus (midbrain) → MGN (thalamus) → A1 (BA 41/42)</p>` },
+        { label:"Stage 4: Common traps",
+          html:`<ul><li>Labelling outer hair cells as the primary sensory cells — they amplify; inner hair cells transduce.</li><li>Forgetting the inferior colliculus is a reflex/orientation centre, not just a relay.</li><li>Saying hair cells fire action potentials — they do not; spiral ganglion neurons do.</li><li>Mixing up scala vestibuli (perilymph), scala media (endolymph, high K+), and scala tympani (perilymph).</li></ul>` },
+        { label:"Stage 5: Variant questions",
+          html:`<p><strong>Variant A: How is sound localised?</strong><br>ITD (low freq) → medial superior olive (coincidence detection). ILD (high freq &gt;2 kHz) → lateral superior olive (head shadow).</p><p><strong>Variant B: Basilar membrane tonotopy.</strong><br>Base = stiff + narrow = high frequencies. Apex = floppy + wide = low frequencies. Map preserved to A1.</p><p><strong>Variant C: VOR.</strong><br>Head rotation → endolymph lags → cupula deflects → hair cells depolarise → vestibular nuclei → CN III/IV/VI → extraocular muscles move eyes in opposite direction to head = stable retinal image.</p>` }
+      ]
+    },
+    { id:"saq_somatic", title:"SAQ 4 — Somatic Sensation (fill in table, 5 marks)", marks:5,
+      stages:[
+        { label:"Stage 1: Predict the question",
+          html:`<p><strong>Very strong exam signal.</strong> Lecturer said: "from today's lecture, I would really take in that table. I can't say it strongly enough." Expect a partially blank mechanoreceptor table. Could be 4 rows × 2 columns or expanded to multiple columns.</p>` },
+        { label:"Stage 2: Blurt (4-minute timer)",
+          html:`<p>On blank paper, reproduce the full mechanoreceptor table from memory. Include: receptor, location, RF size, adaptation rate, modality, and encapsulated? Add a 5th row for free nerve endings.</p>` },
+        { label:"Stage 3: Check model answer",
+          html:`<table class="table"><tr><th>Receptor</th><th>Location</th><th>RF</th><th>Adapts</th><th>Modality</th><th>Capsule?</th></tr><tr><td>Meissner</td><td>Dermal papillae</td><td>Small</td><td>Rapid</td><td>Flutter ~50 Hz, light touch</td><td>Yes</td></tr><tr><td>Merkel</td><td>Basal epidermis</td><td>Small</td><td>Slow</td><td>Sustained pressure, texture, fine form</td><td>No</td></tr><tr><td>Pacinian</td><td>Deep dermis/subcutaneous</td><td>Large</td><td>Rapid</td><td>Vibration ~250 Hz, deep pressure</td><td>Yes (onion layers)</td></tr><tr><td>Ruffini</td><td>Deep dermis</td><td>Large</td><td>Slow</td><td>Skin stretch, joint position</td><td>Yes</td></tr><tr><td>Free nerve ending</td><td>Throughout skin</td><td>Variable</td><td>Poor</td><td>Pain, temperature, itch</td><td>No</td></tr></table>` },
+        { label:"Stage 4: Common traps",
+          html:`<ul><li>Swapping Meissner and Merkel — both small RF, both superficial. Meissner = rapid (flutter), Merkel = slow (sustained).</li><li>Saying free nerve endings are encapsulated — they are not; the capsule is what creates rapid adaptation.</li><li>Pacinian = vibration (not pressure alone); Ruffini = stretch (not vibration).</li></ul>` },
+        { label:"Stage 5: Variant questions",
+          html:`<p><strong>Variant A: Compare DCML and spinothalamic.</strong><br>DCML: discriminative touch/vibration/proprioception; crosses in caudal medulla → VPL → S1.<br>Spinothalamic: pain/temp/crude touch; crosses in spinal cord (1–2 segments) → VPL → S1.<br>Brown-Séquard: ipsilateral DCML loss + contralateral spinothalamic loss below the lesion.</p><p><strong>Variant B: Why does adaptation differ?</strong><br>Capsule = mechanical high-pass filter absorbs sustained pressure → only fires at onset/offset. Non-encapsulated endings respond throughout.</p><p><strong>Variant C: Two-point discrimination.</strong><br>Determined by RF size + receptor density. Fingertips ~2 mm (small RF, high density). Back ~40 mm (large RF, low density).</p>` }
+      ]
+    }
+  ];
+
+  const QUESTIONS = [
+    { id:"vis_chiasm", topic:"Visual", source:"Neuroana visual system", qNum:"V1",
+      prompt:"A patient has bitemporal hemianopia (cannot see either temporal visual field). Where is the lesion?",
+      options:["Right optic nerve","Left optic nerve","Optic chiasm","Right optic tract","Left visual cortex V1"],
+      correct:2,
+      explain:"At the optic chiasm, nasal fibres (carrying temporal visual field information) cross to the contralateral side. A midline lesion (e.g. pituitary adenoma) disrupts both crossing nasal fibre sets, causing bitemporal hemianopia." },
+    { id:"vis_ganglion_ap", topic:"Visual", source:"Neuroana visual system", qNum:"V2",
+      prompt:"Which retinal cells are the ONLY ones that generate conventional action potentials?",
+      options:["Rods","Cones","Bipolar cells","Ganglion cells","Horizontal cells"],
+      correct:3,
+      explain:"Rods, cones, horizontal, bipolar, and amacrine cells all use graded potentials. Ganglion cells are the only retinal neurons that fire action potentials. Their axons form the optic nerve." },
+    { id:"vis_dark_current", topic:"Visual", source:"Neuroana visual system", qNum:"V3",
+      prompt:"What maintains the photoreceptor 'dark current' in the absence of light?",
+      options:["High intracellular Na+ keeping channels closed","High intracellular cGMP keeping cGMP-gated channels open","Continuous activation of transducin by opsin","K+ leak channels in the outer segment","Constitutive activation of phosphodiesterase"],
+      correct:1,
+      explain:"In darkness, guanylyl cyclase maintains high cGMP, keeping cGMP-gated Na+/Ca2+ channels open (dark current). Light activates transducin → PDE → cGMP breakdown → channels close → hyperpolarisation → less glutamate." },
+    { id:"aud_hair_cell_type", topic:"Auditory", source:"SAQ 3 — Auditory system", qNum:"A1",
+      prompt:"Which cochlear cells are the primary sensory transducers that synapse directly with spiral ganglion neurons (CN VIII)?",
+      options:["Outer hair cells (3 rows)","Inner hair cells (1 row)","Pillar cells (rods of Corti)","Supporting cells","Spiral ganglion neurons themselves"],
+      correct:1,
+      explain:"Inner hair cells (1 row) are the actual sensory transducers; ~95% of auditory nerve afferents contact them. Outer hair cells (3 rows) are motor amplifiers using prestin-based electromotility — they do not transmit the primary signal to the brain." },
+    { id:"aud_tonotopy", topic:"Auditory", source:"SAQ 3 — Auditory system", qNum:"A2",
+      prompt:"The base of the basilar membrane responds best to high frequencies. Why?",
+      options:["It is closest to the oval window so sound reaches it last","It is wide and floppy, maximising resonance at high frequencies","It is narrow and stiff, giving it a high resonant frequency","It contains more outer hair cells than the apex","High-frequency hair cells are taller at the base"],
+      correct:2,
+      explain:"Base = narrow + stiff = high resonant frequency. Apex = wide + floppy = low resonant frequency. This tonotopic gradient is maintained all the way to A1." },
+    { id:"aud_itd_ild", topic:"Auditory", source:"SAQ 3 — Auditory system", qNum:"A3",
+      prompt:"ITD and ILD are processed by which respective nuclei of the superior olive?",
+      options:["ITD: lateral SO; ILD: medial SO","Both in the medial SO","ITD: medial SO; ILD: lateral SO","Both in the inferior colliculus only","ITD: cochlear nucleus; ILD: inferior colliculus"],
+      correct:2,
+      explain:"ITD = medial superior olive (coincidence detection, low frequencies). ILD = lateral superior olive (head shadow, high frequencies above ~2 kHz)." },
+    { id:"soma_meissmer_merkel", topic:"Somatic", source:"SAQ 4 — Somatic sensation", qNum:"SS1",
+      prompt:"Both Meissner corpuscles and Merkel disks have small receptive fields and are found superficially. What is the key functional difference?",
+      options:["Meissner detects vibration at ~250 Hz; Merkel detects flutter at ~50 Hz","Meissner is slowly adapting; Merkel is rapidly adapting","Meissner is rapidly adapting, detects flutter (~50 Hz); Merkel is slowly adapting, detects sustained pressure","Meissner is found only in hairy skin; Merkel in glabrous skin","No functional difference — both detect light touch equally"],
+      correct:2,
+      explain:"Meissner = rapidly adapting (capsule filters sustained pressure), small RF, flutter/light moving touch ~50 Hz, glabrous skin. Merkel = slowly adapting, small RF, sustained pressure, fine texture and form. Swapping these two is the most common exam error in this topic." },
+    { id:"soma_dcml_vs_sth", topic:"Somatic", source:"SAQ 4 Variant A", qNum:"SS2",
+      prompt:"Which pair correctly matches each pathway to its modality and decussation level?",
+      options:["DCML: pain/temp, crosses in spinal cord; Spinothalamic: fine touch, crosses in medulla","DCML: fine touch/vibration/proprioception, crosses in caudal medulla; Spinothalamic: pain/temp, crosses in spinal cord","Both pathways carry all modalities and cross in the medulla","DCML crosses in the pons; spinothalamic crosses in the midbrain","DCML ends in VPm; spinothalamic ends in VPL"],
+      correct:1,
+      explain:"DCML (discriminative touch, vibration, proprioception) ascends ipsilaterally then crosses in the caudal medulla as internal arcuate fibres → VPL → S1. Spinothalamic (pain, temperature, crude touch) crosses in the spinal cord within 1–2 segments of entry → VPL → S1." }
+  ];
+
+  /* ── HELPERS ── */
+
+  function esc(s) {
+    return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;")
+      .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  }
+
+  /* ── FLASHCARDS ── */
+
+  function dueCards() {
+    const t = ts();
+    return FLASHCARDS.filter(fc => { const s = S.flashStats[fc.id]; return !s || !s.nextDue || s.nextDue <= t; });
+  }
+
+  function rateCard(id, rating) {
+    const t = ts();
+    const s = S.flashStats[id] || { got:0, almost:0, missed:0 };
+    if (rating === "got")    { s.got++;    s.nextDue = t + 6*3600000; }
+    else if (rating === "almost") { s.almost++; s.nextDue = t + 2*3600000; }
+    else                     { s.missed++; s.nextDue = t + 45*60000; }
+    S.flashStats[id] = s;
+    save(S);
+    renderFlash();
+  }
+
+  function renderFlash() {
+    const el = document.getElementById("flashContainer");
+    if (!el) return;
+    const due = dueCards();
+    const rested = FLASHCARDS.length - due.length;
+    let html = `<div class="progress-strip">
+      <strong>${due.length}</strong><span class="small">due now</span>
+      <span style="color:var(--border)">·</span>
+      <strong>${rested}/${FLASHCARDS.length}</strong><span class="small">rested</span>
+      <span style="flex:1"></span>
+      <span class="small">Got it = 6 h &nbsp;·&nbsp; Almost = 2 h &nbsp;·&nbsp; Missed = 45 min</span>
+    </div>`;
+    if (!due.length) {
+      html += `<div class="callout">All cards rested. Keep working through the other sections.</div>
+        <button class="btn" onclick="resetFlash()">Reset and review all</button>`;
+    } else {
+      html += due.map(fc => `
+        <div class="flashcard" id="fc_${fc.id}">
+          <div>${fc.tags.map(t=>`<span class="tag"><strong>${esc(t)}</strong></span>`).join("")}</div>
+          <div class="fc-q">${esc(fc.q)}</div>
+          <button class="btn primary" onclick="revealFC('${fc.id}')">Flip / Reveal</button>
+          <div class="fc-a">${esc(fc.a)}</div>
+          <div class="fc-actions">
+            <button class="btn good"   onclick="rateFC('${fc.id}','got')">Got it</button>
+            <button class="btn warn"   onclick="rateFC('${fc.id}','almost')">Almost</button>
+            <button class="btn danger" onclick="rateFC('${fc.id}','missed')">Missed</button>
+          </div>
+          <div class="fc-refs">Refs: ${(fc.refs||[]).map(esc).join(" · ")}</div>
+        </div>`).join("");
+    }
+    el.innerHTML = html;
+  }
+
+  window.revealFC = id => document.getElementById("fc_"+id)?.classList.toggle("revealed");
+  window.rateFC = (id, r) => rateCard(id, r);
+  window.resetFlash = () => { S.flashStats = {}; save(S); renderFlash(); };
+
+  /* ── SAQs ── */
+
+  function renderSAQs() {
+    const el = document.getElementById("saqContainer");
+    if (!el) return;
+    el.innerHTML = SAQS.map(saq => {
+      const p1 = S.saqProgress?.[saq.id+"_pass1"];
+      const p2 = S.saqProgress?.[saq.id+"_pass2"];
+      return `<div class="saq-card">
+        <div class="saq-title">
+          <span>${esc(saq.title)}</span>
+          <span class="tag"><strong>${saq.marks} marks</strong></span>
+        </div>
+        ${saq.stages.map((st, i) => `
+          <div class="saq-row">
+            <button class="saq-toggle" id="${saq.id}_btn_${i}" aria-expanded="false"
+              onclick="toggleSAQ('${saq.id}',${i})">
+              <span>${esc(st.label)}</span>
+              <span id="${saq.id}_ind_${i}" aria-hidden="true">+</span>
+            </button>
+            <div class="saq-body" id="${saq.id}_body_${i}">${st.html}</div>
+          </div>`).join("")}
+        <div class="saq-passes">
+          <span class="small">Track passes:</span>
+          <button class="pass-chip ${p1?"done":""}" onclick="togglePass('${saq.id}','pass1')">Pass 1 (with notes)</button>
+          <button class="pass-chip ${p2?"done":""}" onclick="togglePass('${saq.id}','pass2')">Pass 2 (no notes, timed)</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  window.toggleSAQ = (id, i) => {
+    const body = document.getElementById(`${id}_body_${i}`);
+    const ind  = document.getElementById(`${id}_ind_${i}`);
+    const btn  = document.getElementById(`${id}_btn_${i}`);
+    if (!body) return;
+    const open = body.classList.toggle("open");
+    if (ind) ind.textContent = open ? "−" : "+";
+    if (btn) btn.setAttribute("aria-expanded", String(open));
+  };
+
+  window.togglePass = (id, pass) => {
+    if (!S.saqProgress) S.saqProgress = {};
+    S.saqProgress[id+"_"+pass] = !S.saqProgress[id+"_"+pass];
+    save(S); renderSAQs();
+  };
+
+  /* ── QUESTIONS ── */
+
+  function renderQs() {
+    const el = document.getElementById("questionsContainer");
+    if (!el) return;
+    const filter = window.__qFilter || "All";
+    const topics = ["All", ...new Set(QUESTIONS.map(q => q.topic))];
+    const items = filter === "All" ? QUESTIONS : QUESTIONS.filter(q => q.topic === filter);
+    const errCount = QUESTIONS.filter(q => S.qStats[q.id]?.correct === false).length;
+
+    document.getElementById("qBankBadge").textContent =
+      `${QUESTIONS.length} questions · ${errCount} error${errCount !== 1 ? "s" : ""}`;
+
+    let html = `<div class="progress-strip" style="margin-bottom:16px">
+      <span class="small">Filter by topic:</span>
+      ${topics.map(t => `<button class="btn ${t===filter?"active":""}" onclick="filterQ('${t}')">${esc(t)}</button>`).join("")}
+    </div>`;
+
+    html += items.map(q => {
+      const st = S.qStats[q.id];
+      const picked = st?.picked ?? null;
+      const answered = picked !== null;
+      const correct = answered ? picked === q.correct : null;
+      return `<div class="qitem ${answered?"answered":""}" id="q_${q.id}">
+        <div class="qitem-top">
+          <div>
+            <div class="qitem-src">${esc(q.source)} — Q${esc(q.qNum)}</div>
+            <span class="tag"><strong>${esc(q.topic)}</strong></span>
+          </div>
+          <div>${answered ? (correct ? `<span class="goodline">Correct</span>` : `<span class="badline">Missed</span>`) : `<span class="small">Not answered</span>`}</div>
+        </div>
+        <div class="qitem-prompt">${esc(q.prompt)}</div>
+        <div class="qitem-opts">
+          ${q.options.map((opt, i) => `
+            <label>
+              <input type="radio" name="${q.id}" value="${i}" ${picked===i?"checked":""} ${answered?"disabled":""} />
+              <span>${esc(String.fromCharCode(97+i)+". "+opt)}</span>
+            </label>`).join("")}
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" ${answered?"disabled":""} onclick="submitQ('${q.id}')">Submit</button>
+          ${answered ? `<button class="btn" onclick="resetQ('${q.id}')">Reset</button>` : ""}
+        </div>
+        <div class="qitem-explain">
+          <div><strong>Correct answer:</strong> ${esc(String.fromCharCode(97+q.correct)+". "+q.options[q.correct])}</div>
+          <div style="margin-top:6px"><strong>Explanation:</strong> ${esc(q.explain)}</div>
+        </div>
+      </div>`;
+    }).join("");
+    el.innerHTML = html;
+  }
+
+  window.filterQ = t => { window.__qFilter = t; renderQs(); };
+
+  window.submitQ = qid => {
+    const q = QUESTIONS.find(x => x.id === qid);
+    if (!q) return;
+    let picked = null;
+    document.querySelectorAll(`input[name="${qid}"]`).forEach(i => { if (i.checked) picked = +i.value; });
+    if (picked === null) { alert("Pick an option first."); return; }
+    S.qStats[qid] = { picked, correct: picked === q.correct, ts: ts() };
+    save(S); renderQs();
+  };
+
+  window.resetQ = qid => { delete S.qStats[qid]; save(S); renderQs(); };
+
+  /* ── INIT ── */
+  renderFlash();
+  renderSAQs();
+  renderQs();
+})();
+</script>
+</body>
+</html>
