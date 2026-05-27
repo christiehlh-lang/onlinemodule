@@ -1,0 +1,1605 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>NEUR231/531 — 48h Interactive Pathway (Offline)</title>
+	<style>
+		:root{
+			--bg:#0b0f14;
+			--panel:#111826;
+			--panel2:#0f1623;
+			--text:#e8eef7;
+			--muted:#a9b4c4;
+			--faint:#6c7788;
+			--border:rgba(255,255,255,.08);
+			--accent:#4ea1ff;
+			--good:#31c48d;
+			--warn:#fbbf24;
+			--bad:#f87171;
+
+			--r:#ff4d4d;   /* red */
+			--o:#ff9f43;   /* orange */
+			--y:#ffd166;   /* yellow */
+			--g:#2ecc71;   /* green */
+		}
+		@media (prefers-color-scheme: light){
+			:root{
+				--bg:#f6f7fb;
+				--panel:#ffffff;
+				--panel2:#ffffff;
+				--text:#0c1220;
+				--muted:#3b465a;
+				--faint:#6b778b;
+				--border:rgba(0,0,0,.10);
+				--accent:#2563eb;
+			}
+		}
+		html,body{height:100%}
+		body{
+			margin:0;
+			font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+			background:var(--bg);
+			color:var(--text);
+			line-height:1.35;
+		}
+		a{color:var(--accent); text-decoration:none}
+		a:hover{text-decoration:underline}
+		*{box-sizing:border-box}
+		.container{
+			max-width:1200px;
+			margin:0 auto;
+			padding:84px 16px 24px;
+			display:grid;
+			grid-template-columns: 320px 1fr;
+			gap:16px;
+		}
+		@media (max-width: 980px){
+			.container{grid-template-columns:1fr; padding-top:120px}
+		}
+
+		/* Top bar */
+		.topbar{
+			position:fixed;
+			top:0; left:0; right:0;
+			background:linear-gradient(180deg, rgba(10,14,20,.98), rgba(10,14,20,.85));
+			border-bottom:1px solid var(--border);
+			backdrop-filter: blur(10px);
+			z-index:50;
+		}
+		@media (prefers-color-scheme: light){
+			.topbar{
+				background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.92));
+			}
+		}
+		.topbar-inner{
+			max-width:1200px;
+			margin:0 auto;
+			padding:10px 16px;
+			display:flex;
+			gap:12px;
+			align-items:center;
+			justify-content:space-between;
+		}
+		.brand{
+			display:flex;
+			flex-direction:column;
+			gap:2px;
+			min-width: 260px;
+		}
+		.brand .title{
+			font-weight:800;
+			letter-spacing:.2px;
+			font-size:15px;
+		}
+		.brand .sub{
+			font-size:12px;
+			color:var(--muted);
+		}
+		.topbar-right{
+			display:flex;
+			gap:10px;
+			align-items:center;
+			flex-wrap:wrap;
+			justify-content:flex-end;
+		}
+		.pill{
+			display:flex;
+			gap:8px;
+			align-items:center;
+			padding:8px 10px;
+			border:1px solid var(--border);
+			border-radius:12px;
+			background:rgba(255,255,255,.03);
+			font-size:12px;
+			color:var(--muted);
+		}
+		.pill strong{color:var(--text)}
+		.btn{
+			border:1px solid var(--border);
+			background:rgba(255,255,255,.04);
+			color:var(--text);
+			padding:8px 10px;
+			border-radius:12px;
+			cursor:pointer;
+			font-weight:650;
+			font-size:12px;
+		}
+		.btn:hover{border-color:rgba(255,255,255,.18)}
+		.btn.primary{background:rgba(78,161,255,.18); border-color:rgba(78,161,255,.35)}
+		.btn.danger{background:rgba(248,113,113,.14); border-color:rgba(248,113,113,.35)}
+		.btn:disabled{opacity:.5; cursor:not-allowed}
+
+		/* Panels */
+		.card{
+			border:1px solid var(--border);
+			border-radius:16px;
+			background:var(--panel);
+			box-shadow: 0 10px 30px rgba(0,0,0,.16);
+		}
+		.card .hd{
+			padding:14px 14px 10px;
+			border-bottom:1px solid var(--border);
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			gap:10px;
+		}
+		.card .hd h2{
+			margin:0;
+			font-size:14px;
+			letter-spacing:.2px;
+		}
+		.card .bd{padding:14px}
+		.small{font-size:12px;color:var(--muted)}
+		.kbd{
+			font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+			font-size:11px;
+			padding:2px 6px;
+			border:1px solid var(--border);
+			border-radius:8px;
+			background:rgba(255,255,255,.03);
+			color:var(--muted);
+		}
+		.row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+		.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+		@media (max-width: 780px){.grid2{grid-template-columns:1fr}}
+
+		/* Sidebar stage list */
+		.stage{
+			padding:10px 10px;
+			border:1px solid var(--border);
+			border-radius:12px;
+			background:rgba(255,255,255,.02);
+			cursor:pointer;
+			display:flex;
+			flex-direction:column;
+			gap:6px;
+			margin-bottom:10px;
+		}
+		.stage:hover{border-color:rgba(255,255,255,.16)}
+		.stage.locked{opacity:.45; cursor:not-allowed; filter:grayscale(30%)}
+		.stage.active{outline:2px solid rgba(78,161,255,.45); border-color:rgba(78,161,255,.45)}
+		.stage .top{
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			gap:10px;
+		}
+		.badge{
+			font-size:11px;
+			border:1px solid var(--border);
+			border-radius:999px;
+			padding:2px 8px;
+			color:var(--muted);
+			white-space:nowrap;
+		}
+		.badge.r{border-color:rgba(255,77,77,.4); color:rgba(255,170,170,.95)}
+		.badge.o{border-color:rgba(255,159,67,.4); color:rgba(255,200,150,.95)}
+		.badge.y{border-color:rgba(255,209,102,.4); color:rgba(255,235,180,.95)}
+		.badge.g{border-color:rgba(46,204,113,.4); color:rgba(170,255,210,.95)}
+		.stage .name{font-weight:800; font-size:13px}
+		.stage .meta{font-size:11px;color:var(--muted)}
+		.progressbar{
+			height:10px;
+			border-radius:999px;
+			background:rgba(255,255,255,.06);
+			border:1px solid var(--border);
+			overflow:hidden;
+		}
+		.progressbar > div{
+			height:100%;
+			width:0%;
+			background:linear-gradient(90deg, rgba(78,161,255,.65), rgba(49,196,141,.6));
+		}
+		.checkmap{
+			display:flex;
+			gap:6px;
+			flex-wrap:wrap;
+		}
+		.dot{
+			width:10px; height:10px; border-radius:999px;
+			border:1px solid var(--border);
+			background:rgba(255,255,255,.03);
+		}
+		.dot.done{background:rgba(49,196,141,.8); border-color:rgba(49,196,141,.8)}
+		.dot.active{background:rgba(78,161,255,.8); border-color:rgba(78,161,255,.8)}
+		.dot.locked{opacity:.3}
+
+		/* Content */
+		.h1{font-size:22px; margin:0 0 6px; letter-spacing:.2px}
+		.h2{font-size:16px; margin:18px 0 8px}
+		.callout{
+			border:1px solid var(--border);
+			border-left:4px solid rgba(78,161,255,.75);
+			border-radius:14px;
+			padding:12px;
+			background:rgba(78,161,255,.06);
+		}
+		hr{border:0; border-top:1px solid var(--border); margin:14px 0}
+		ol,ul{margin:8px 0 8px 18px; color:var(--muted)}
+		li{margin:6px 0}
+		.tag{
+			display:inline-flex; gap:6px; align-items:center;
+			padding:2px 8px;
+			border:1px solid var(--border);
+			border-radius:999px;
+			font-size:11px;
+			color:var(--muted);
+			margin-right:6px;
+			white-space:nowrap;
+		}
+		.tag strong{color:var(--text)}
+		.table{
+			width:100%;
+			border-collapse:separate;
+			border-spacing:0;
+			overflow:hidden;
+			border:1px solid var(--border);
+			border-radius:14px;
+		}
+		.table th,.table td{
+			padding:10px;
+			border-bottom:1px solid var(--border);
+			border-right:1px solid var(--border);
+			vertical-align:top;
+			font-size:12px;
+		}
+		.table th{background:rgba(255,255,255,.03); text-align:left}
+		.table tr:last-child td{border-bottom:0}
+		.table th:last-child,.table td:last-child{border-right:0}
+
+		/* Flashcards */
+		.flashwrap{display:grid; grid-template-columns: 1fr; gap:10px}
+		.flashcard{
+			border:1px solid var(--border);
+			border-radius:16px;
+			padding:12px;
+			background:var(--panel2);
+		}
+		.flashcard .q{font-weight:800; margin-bottom:8px}
+		.flashcard .a{display:none; color:var(--muted)}
+		.flashcard.revealed .a{display:block}
+		.flashcard .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+		.flashcard .actions .btn{padding:7px 10px}
+		.flashcard .tiny{font-size:11px; color:var(--faint); margin-top:6px}
+
+		/* Decision trees */
+		.tree{
+			border:1px solid var(--border);
+			border-radius:16px;
+			padding:12px;
+			background:rgba(255,255,255,.02);
+		}
+		.tree .node{
+			padding:10px;
+			border:1px solid var(--border);
+			border-radius:14px;
+			background:var(--panel2);
+			margin-bottom:10px;
+		}
+		.tree .node .prompt{font-weight:800; margin-bottom:8px}
+		.tree .opts{display:flex; gap:8px; flex-wrap:wrap}
+		.tree .result{
+			padding:10px;
+			border-radius:14px;
+			border:1px solid var(--border);
+			background:rgba(49,196,141,.06);
+		}
+		.tree .result.bad{background:rgba(248,113,113,.06)}
+		.tree .result.warn{background:rgba(251,191,36,.06)}
+
+		/* Diagram drills */
+		.diagram{
+			border:1px solid var(--border);
+			border-radius:16px;
+			padding:12px;
+			background:var(--panel2);
+		}
+		.diagram svg{width:100%; height:auto; display:block}
+		.hot{cursor:pointer}
+		.hot:hover{filter:brightness(1.15)}
+		.labelbox{
+			margin-top:10px;
+			padding:10px;
+			border:1px solid var(--border);
+			border-radius:14px;
+			background:rgba(255,255,255,.02);
+			font-size:12px;
+			color:var(--muted);
+			min-height:44px;
+		}
+
+		/* Question bank */
+		.qbank-controls{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+		.qitem{
+			border:1px solid var(--border);
+			border-radius:16px;
+			padding:12px;
+			background:var(--panel2);
+			margin-bottom:10px;
+		}
+		.qitem .qtop{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+		.qitem .qtitle{font-weight:900}
+		.qitem .opts{margin-top:8px; display:grid; gap:6px}
+		.qitem label{
+			display:flex; gap:8px; align-items:flex-start;
+			padding:8px;
+			border:1px solid var(--border);
+			border-radius:12px;
+			cursor:pointer;
+			color:var(--muted);
+			background:rgba(255,255,255,.02);
+		}
+		.qitem label:hover{border-color:rgba(255,255,255,.16)}
+		.qitem input{margin-top:2px}
+		.qitem .explain{display:none; margin-top:10px; color:var(--muted)}
+		.qitem.answered .explain{display:block}
+		.goodline{color:rgba(49,196,141,.95); font-weight:800}
+		.badline{color:rgba(248,113,113,.95); font-weight:800}
+
+		/* Print */
+		@media print{
+			.topbar{position:static}
+			.container{grid-template-columns: 1fr; padding-top:12px}
+			.btn,.pill{display:none !important}
+			.stage{break-inside:avoid}
+			.card{box-shadow:none}
+			body{background:#fff; color:#000}
+		}
+	</style>
+</head>
+<body>
+	<div class="topbar">
+		<div class="topbar-inner">
+			<div class="brand">
+				<div class="title">NEUR231/531 — 48h Offline Interactive Learning Pathway</div>
+				<div class="sub">Active recall • spaced retrieval • dual-coding • interleaving • testing effect • ADDIE</div>
+			</div>
+			<div class="topbar-right">
+				<div class="pill" title="Countdown (48 hours) and next-break reminder">
+					<span>⏳</span>
+					<strong id="countdown">--:--:--</strong>
+					<span class="small">left</span>
+				</div>
+				<div class="pill" title="Stage you should be working on right now (based on schedule + your progress)">
+					<span>📍</span>
+					<strong id="nowStage">Stage --</strong>
+					<span class="small" id="nextBreak">Next break: --</span>
+				</div>
+				<button class="btn primary" id="btnStart">Start / Resume</button>
+				<button class="btn" id="btnFocus">Focus Mode</button>
+				<button class="btn danger" id="btnReset">Reset</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="container">
+		<!-- Sidebar -->
+		<div class="card">
+			<div class="hd">
+				<h2>Checkpoint map</h2>
+				<span class="badge" id="overallBadge">0% complete</span>
+			</div>
+			<div class="bd">
+				<div class="small">Stages lock until prerequisites are checked off. You can still view locked stages, but actions are disabled.</div>
+				<div style="margin:10px 0 12px">
+					<div class="progressbar"><div id="overallBar"></div></div>
+					<div style="margin-top:10px" class="checkmap" id="checkmap"></div>
+				</div>
+				<div id="stageList"></div>
+				<hr/>
+				<div class="small">
+					<strong>Hour-40 rule:</strong> anything marked <span class="kbd">Missed</span> becomes your error-log focus block at Hour 40–44.
+				</div>
+			</div>
+		</div>
+
+		<!-- Main -->
+		<div class="card">
+			<div class="hd">
+				<h2 id="mainTitle">Welcome</h2>
+				<div class="row">
+					<span class="tag" id="mainTags"></span>
+					<button class="btn" id="btnMarkStage">Mark Stage Complete</button>
+				</div>
+			</div>
+			<div class="bd" id="main"></div>
+		</div>
+	</div>
+
+<script>
+(() => {
+	/* ---------------------------
+		State / storage
+	---------------------------- */
+	const KEY = "neur231_48h_pathway_v1";
+	const now = () => Date.now();
+
+	function loadState(){
+		try{
+			const raw = localStorage.getItem(KEY);
+			if(!raw) return null;
+			return JSON.parse(raw);
+		}catch(e){ return null; }
+	}
+	function saveState(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+
+	const DEFAULT_STATE = {
+		startedAt: null,
+		focusMode: false,
+		stageStatus: {},
+		stageChecklist: {},
+		flashStats: {},
+		qStats: {},
+		lastStageId: "s0"
+	};
+
+	let S = loadState() || structuredClone(DEFAULT_STATE);
+
+	/* ---------------------------
+		Schedule (enforced blocks)
+	---------------------------- */
+	const SCHEDULE = [
+		{h0:0,  h1:2,  label:"Orientation + foundations (RMP, AP basics, anatomical landmarks)", stageHint:"s0"},
+		{h0:2,  h1:10, label:"Highest-mark blocks (Synapse, Cerebrum, Brainstem/CN)", stageHint:"s1"},
+		{h0:10, h1:14, label:"SAQ labelling drills — round 1", stageHint:"s2"},
+		{h0:14, h1:22, label:"SLEEP", stageHint:"sleep"},
+		{h0:22, h1:30, label:"Motor control + basal ganglia + cerebellum + tracts", stageHint:"s3"},
+		{h0:30, h1:36, label:"Visual + auditory + somatic sensation", stageHint:"s4"},
+		{h0:36, h1:40, label:"Cross-cutting bridges + integrated sensorimotor loop", stageHint:"s5"},
+		{h0:40, h1:44, label:"Error log review + flashcard final pass", stageHint:"s6"},
+		{h0:44, h1:46, label:"Timed mock paper (2h15)", stageHint:"s7"},
+		{h0:46, h1:48, label:"SLEEP / light review only / exam-day strategy", stageHint:"s8"},
+	];
+
+	function elapsedHours(){
+		if(!S.startedAt) return 0;
+		return (now() - S.startedAt) / (1000*60*60);
+	}
+	function remainingMs(){
+		if(!S.startedAt) return 48*3600*1000;
+		const end = S.startedAt + 48*3600*1000;
+		return Math.max(0, end - now());
+	}
+	function formatHMS(ms){
+		const s = Math.floor(ms/1000);
+		const hh = String(Math.floor(s/3600)).padStart(2,"0");
+		const mm = String(Math.floor((s%3600)/60)).padStart(2,"0");
+		const ss = String(s%60).padStart(2,"0");
+		return `${hh}:${mm}:${ss}`;
+	}
+	function scheduleBlock(){
+		const h = elapsedHours();
+		for(const b of SCHEDULE){
+			if(h >= b.h0 && h < b.h1) return b;
+		}
+		return {label:"Window ended", stageHint:"done"};
+	}
+	function nextBreakReminder(){
+		if(!S.startedAt) return "--";
+		const mins = (now()-S.startedAt)/60000;
+		const cycle = 60;
+		const inCycle = mins % cycle;
+		const until = (inCycle < 50) ? (50 - inCycle) : 0;
+		return until <= 0.5 ? "Break now (10m)" : `~${Math.ceil(until)}m`;
+	}
+
+	/* ---------------------------
+		Stages (locked prerequisites)
+	---------------------------- */
+	const STAGES = [
+		{
+			id:"s0",
+			name:"Stage 0 — Setup + Foundations",
+			priority:"r",
+			subject:"Both",
+			feeds:"0–2h block (Foundations)",
+			marks:"High leverage",
+			prereqs:[],
+			checklist:[
+				{id:"c0_1", text:"Start timer (set your T=0)"},
+				{id:"c0_2", text:"RMP core rule: RMP near EK (K+ permeability dominates) but shifted by Na+ leak"},
+				{id:"c0_3", text:"AP phases and channel states (Na activation/inactivation; K delayed opening)"},
+				{id:"c0_4", text:"Anatomical landmark decoder: dorsal/ventral/rostral/caudal; LGN vs MGN; superior vs inferior colliculus"}
+			],
+		},
+		{
+			id:"s1",
+			name:"Stage 1 — Highest-mark blocks (Synapse + Cerebrum + Brainstem/CN)",
+			priority:"r",
+			subject:"Both",
+			feeds:"2–10h block — Neurobio synapse marks + Neuroana cerebrum + brainstem/CN SAQs",
+			marks:"Massive",
+			prereqs:["s0"],
+			checklist:[
+				{id:"c1_1", text:"7-step chemical synapse pipeline (Ca2+ to synaptotagmin to SNARE to fusion to receptors to termination to recycling)"},
+				{id:"c1_2", text:"Ionotropic vs metabotropic decision tree (fast vs slow; direct pore vs G-protein)"},
+				{id:"c1_3", text:"Inhibitory vs excitatory algorithm using E_rev vs threshold vs shunting"},
+				{id:"c1_4", text:"Cerebrum labels: lateral + midsagittal essentials + BA (4, 3/1/2, 17, 41/42, 44/45, 22, 6, 9/46)"},
+				{id:"c1_5", text:"Cranial nerves I-XII: S/M/B + major function + exit foramen"},
+				{id:"c1_6", text:"Reticular formation: what is included vs excluded; NT aerosol map (LC NA, Raphe 5-HT, PPN/LDT ACh, SN/VTA DA)"}
+			],
+		},
+		{
+			id:"s2",
+			name:"Stage 2 — SAQ Labelling Drills (Round 1)",
+			priority:"o",
+			subject:"Both",
+			feeds:"10–14h block — all diagram SAQs",
+			marks:"SAQ-heavy",
+			prereqs:["s1"],
+			checklist:[
+				{id:"c2_1", text:"Cerebrum (lateral + midsagittal) drill: can label from blank"},
+				{id:"c2_2", text:"Spinal cord cross-section + tracts drill"},
+				{id:"c2_3", text:"Brainstem cross-sections (midbrain/pons/medulla) landmarks"},
+				{id:"c2_4", text:"Basal ganglia coronal labels + internal capsule limbs"},
+				{id:"c2_5", text:"Cerebellum midsagittal labels + peduncles IO"},
+				{id:"c2_6", text:"Cochlear cross-section labels + central auditory pathway"},
+				{id:"c2_7", text:"Somatic sensation tables (receptors + fibres) from blank"},
+			],
+		},
+		{
+			id:"s3",
+			name:"Stage 3 — Motor + Tracts (Basal ganglia, Cerebellum, Asc/Desc)",
+			priority:"o",
+			subject:"Both",
+			feeds:"22–30h block",
+			marks:"High",
+			prereqs:["s2"],
+			checklist:[
+				{id:"c3_1", text:"Ascending vs descending tract decoder (spino- vs cortico-)"},
+				{id:"c3_2", text:"Corticospinal path end-to-end + pyramidal decussation"},
+				{id:"c3_3", text:"Basal ganglia direct vs indirect + dopamine (D1 excites direct, D2 inhibits indirect = pro-movement)"},
+				{id:"c3_4", text:"Cerebellar motor loop (cortex to pontine to cerebellum to VL thalamus to cortex)"},
+			],
+		},
+		{
+			id:"s4",
+			name:"Stage 4 — Visual + Auditory + Somatic sensation",
+			priority:"y",
+			subject:"Both",
+			feeds:"30–36h block",
+			marks:"Moderate-high",
+			prereqs:["s3"],
+			checklist:[
+				{id:"c4_1", text:"Visual pathway + field deficits map (optic nerve/chiasm/tract/radiations/V1)"},
+				{id:"c4_2", text:"LGN 6-layer rules + V1 layer 4 subdivisions"},
+				{id:"c4_3", text:"Auditory pathway (cochlear nuclei to superior olive to IC to MGN to A1) + ITD vs ILD"},
+				{id:"c4_4", text:"Somatic sensation: DCML vs spinothalamic + two-point discrimination"},
+			],
+		},
+		{
+			id:"s5",
+			name:"Stage 5 — Cross-cutting bridges (interactive map)",
+			priority:"y",
+			subject:"Both",
+			feeds:"36–40h block",
+			marks:"Highest ROI",
+			prereqs:["s4"],
+			checklist:[
+				{id:"c5_1", text:"Bridge: NT to brainstem nucleus to receptor family to function"},
+				{id:"c5_2", text:"Bridge: universal sensory 3-relay template across modalities"},
+				{id:"c5_3", text:"Bridge: motor hierarchy (cortex to CST) modulated by BG + cerebellum"},
+				{id:"c5_4", text:"Bridge: ionotropic vs metabotropic appears in NMJ/autonomic/retina/taste"},
+				{id:"c5_5", text:"Bridge: channel taxonomy (voltage/ligand/mech/CNG/inactivation) across disease and drugs"},
+			],
+		},
+		{
+			id:"s6",
+			name:"Stage 6 — Error log + final flash pass",
+			priority:"o",
+			subject:"Both",
+			feeds:"40–44h block",
+			marks:"Score recovery",
+			prereqs:["s5"],
+			checklist:[
+				{id:"c6_1", text:"Review all 'Missed' flashcards due now"},
+				{id:"c6_2", text:"Review error-log questions (missed or changed)"},
+				{id:"c6_3", text:"Re-run decision rules without prompts (self-test back-map)"},
+			],
+		},
+		{
+			id:"s7",
+			name:"Stage 7 — Timed mock paper mode",
+			priority:"r",
+			subject:"Both",
+			feeds:"44–46h block — 2h15",
+			marks:"Exam simulation",
+			prereqs:["s6"],
+			checklist:[
+				{id:"c7_1", text:"Run Neurobio mock (76 MCQ + 4 SAQ) under timer"},
+				{id:"c7_2", text:"Run Neuroana mock (55 MCQ + 9 SAQ) under timer"},
+			],
+		},
+		{
+			id:"s8",
+			name:"Stage 8 — Sleep + exam-day strategy",
+			priority:"g",
+			subject:"Both",
+			feeds:"46–48h block",
+			marks:"Protect performance",
+			prereqs:["s7"],
+			checklist:[
+				{id:"c8_1", text:"Light review of error log only"},
+				{id:"c8_2", text:"Pack + hydrate + sleep"},
+			],
+		},
+	];
+
+	function initStageStatus(){
+		for(const st of STAGES){
+			if(!S.stageStatus[st.id]) S.stageStatus[st.id] = "open";
+			if(!S.stageChecklist[st.id]){
+				S.stageChecklist[st.id] = {};
+				for(const item of st.checklist) S.stageChecklist[st.id][item.id] = false;
+			}
+		}
+	}
+	initStageStatus();
+
+	function isStageDone(id){ return S.stageStatus[id] === "done"; }
+	function prereqsMet(st){
+		return st.prereqs.every(p => isStageDone(p));
+	}
+	function stageLocked(st){ return !prereqsMet(st); }
+
+	/* ---------------------------
+		Flashcards
+	---------------------------- */
+	const FLASHCARDS = [
+		{ id:"fc_rmp_ek", stage:"s0", tags:["Neurobio","RMP"], q:"Why is resting membrane potential (~-65 mV) closer to EK than ENa?", a:"At rest, membrane permeability to K+ via leak channels dominates. K+ efflux drives Vm toward EK (~-90 mV). A small Na+ leak shifts Vm slightly positive to ~-65 mV. Na+/K+ ATPase maintains gradients (3 Na out, 2 K in).", refs:["Blueprint: Neurobio RMP (9 marks)"]},
+		{ id:"fc_ap_absref", stage:"s0", tags:["Neurobio","AP"], q:"Absolute refractory period: what causes it and why it enforces one-way propagation?", a:"Voltage-gated Na+ channels become inactivated (inactivation gate blocks pore). Until they deinactivate, no second AP can fire in that segment, so the wave cannot travel backward.", refs:["Quiz Neurobiology Q70","Practice MCQs"]},
+		{ id:"fc_syn_7steps", stage:"s1", tags:["Neurobio","Synapse"], q:"Chemical synapse: list the 7 steps examiners target.", a:"(1) AP arrives - VG Ca2+ open (2) Ca2+ enters - synaptotagmin binds (3) SNARE zip (synaptobrevin + syntaxin + SNAP-25) (4) Fusion/exocytosis (5) Receptor binding (iono/metabo) (6) Termination (reuptake/enzymes/diffusion) (7) Recycling (clathrin endocytosis; vesicular transporters reload).", refs:["Structured pathway Stage 4","Practice Q23/Q31/Q28"]},
+		{ id:"fc_iono_meta", stage:"s1", tags:["Neurobio","Receptors"], q:"Ionotropic vs metabotropic: the 4-feature memory hook.", a:"Structure (multi-subunit pore vs 7TM), Speed (ms vs sec), Signal (direct ion flow vs G-protein/2nd messengers), Scale (little amplification vs strong amplification).", refs:["Receptors master tables"]},
+	];
+
+	function dueFlashcards(){
+		const t = now();
+		const due = [];
+		for(const fc of FLASHCARDS){
+			const stat = S.flashStats[fc.id];
+			if(!stat || !stat.nextDue || stat.nextDue <= t) due.push(fc);
+		}
+		return due;
+	}
+
+	function rateFlashcard(cardId, rating){
+		const t = now();
+		let stat = S.flashStats[cardId] || {got:0, almost:0, missed:0, nextDue:t};
+		if(rating==="got"){
+			stat.got++;
+			stat.nextDue = t + 6*60*60*1000;
+		}else if(rating==="almost"){
+			stat.almost++;
+			stat.nextDue = t + 2*60*60*1000;
+		}else{
+			stat.missed++;
+			stat.nextDue = t + 45*60*1000;
+		}
+		S.flashStats[cardId] = stat;
+		saveState(S);
+		render();
+	}
+
+	/* ---------------------------
+		Decision trees
+	---------------------------- */
+	const TREES = {
+		landmarks:{
+			title:"Anatomical-landmark decoder",
+			root:{
+				prompt:"What kind of label is confusing you?",
+				options:[
+					{label:"Directional term (dorsal/ventral/rostral/caudal)", next:"dir"},
+					{label:"Geniculate (LGN vs MGN)", next:"genic"},
+					{label:"Colliculus (superior vs inferior)", next:"collic"},
+				]
+			},
+			nodes:{
+				dir:{
+					prompt:"Where are you applying dorsal/ventral?",
+					options:[
+						{label:"Spinal cord", result:"Dorsal horn/columns = sensory; Ventral horn/columns = motor."},
+						{label:"Brain (general)", result:"Dorsal = superior; Ventral = inferior (but watch the neuraxis bend)."},
+					]
+				},
+				genic:{
+					prompt:"Which geniculate?",
+					options:[
+						{label:"LGN", result:"Lateral geniculate nucleus = vision (retina to LGN to V1)."},
+						{label:"MGN", result:"Medial geniculate nucleus = audition (IC to MGN to A1)."},
+					]
+				},
+				collic:{
+					prompt:"Which colliculus?",
+					options:[
+						{label:"Superior colliculus", result:"Visual orienting/reflexes (eye/head movements)."},
+						{label:"Inferior colliculus", result:"Auditory relay/reflex/orienting; major midbrain auditory hub."},
+					]
+				}
+			}
+		},
+		ascdesc:{
+			title:"Ascending vs descending tract decoder",
+			root:{
+				prompt:"What does the tract name start with?",
+				options:[
+					{label:"spino-", result:"Ascending (sensory): spinal cord to brain (e.g., spinothalamic, spinocerebellar)."},
+					{label:"cortico-", result:"Descending (motor): cortex to brainstem/cord (e.g., corticospinal)."},
+					{label:"rubro-/reticulo-/vestibulo-/tecto-", result:"Descending (brainstem motor modulation) to spinal cord."},
+				]
+			},
+			nodes:{}
+		},
+		inhibExcit:{
+			title:"3-step inhibitory vs excitatory algorithm",
+			root:{
+				prompt:"Step 1: What does the receptor/channel do?",
+				options:[
+					{label:"Allows Na+/Ca2+ in OR closes K+", next:"depol"},
+					{label:"Allows Cl- in OR opens K+", next:"hyper"},
+					{label:"Metabotropic modulation / unclear ion", next:"mod"},
+				]
+			},
+			nodes:{
+				depol:{
+					prompt:"Step 2: Where is E_rev relative to threshold (~-55 mV)?",
+					options:[
+						{label:"Above threshold (e.g., ~0 mV)", result:"EPSP (excitatory): depolarises toward firing."},
+						{label:"Below/near rest", result:"Usually weak or shunting; check context."},
+					]
+				},
+				hyper:{
+					prompt:"Step 2: Where is E_rev relative to rest (~-65 mV)?",
+					options:[
+						{label:"Near rest (~-65 mV)", result:"Shunting inhibition: clamps Vm, reduces impact of EPSPs."},
+						{label:"More negative (toward EK ~-90 mV)", result:"IPSP (hyperpolarising): drives Vm away from threshold."},
+					]
+				},
+				mod:{
+					prompt:"Step 3: Fast vs slow?",
+					options:[
+						{label:"Fast (ms)", result:"Ionotropic: interpret by ion and E_rev."},
+						{label:"Slow (sec)", result:"Metabotropic: modulatory; effect depends on subtype (Gs/Gi/Gq)."},
+					]
+				}
+			}
+		},
+		ionoMeta:{
+			title:"Ionotropic vs metabotropic decision tree",
+			root:{
+				prompt:"Does the receptor itself form the ion channel pore?",
+				options:[
+					{label:"Yes", result:"Ionotropic (LGIC): fast ms; direct current (AMPA, NMDA, GABA-A, GlyR, nicotinic, 5-HT3)."},
+					{label:"No, it activates G-proteins", result:"Metabotropic (GPCR): slow; 2nd messengers or bg coupling (mGluR, muscarinic, GABA-B, DA, NA, most 5-HT, opioid)."},
+				]
+			},
+			nodes:{}
+		},
+		drugDecoder:{
+			title:"Drug/toxin effect decoder (AP + synapse)",
+			root:{
+				prompt:"Which phase/process is being targeted?",
+				options:[
+					{label:"AP rising phase fails", result:"Think Na+ channel block (TTX/STX/local anaesthetics): no depolarisation."},
+					{label:"Repolarisation prolonged", result:"Think K+ channel block: prolonged falling phase / broader AP."},
+					{label:"No NT release", result:"Think SNARE disruption (botulinum), Ca2+ entry blocked, or low extracellular Ca2+."},
+					{label:"Receptor blocked", result:"Think antagonist: curare (nAChR), atropine (mAChR), bicuculline (GABA-A), naloxone (mu-opioid)."},
+				]
+			},
+			nodes:{}
+		},
+		strokeTerritory:{
+			title:"Stroke-territory decoder (quick MCQ rule)",
+			root:{
+				prompt:"Main deficit pattern?",
+				options:[
+					{label:"Face+arm > leg with or without aphasia", result:"MCA territory (dominant side = language)."},
+					{label:"Leg > face+arm", result:"ACA territory (medial frontal/parietal)."},
+					{label:"Visual field loss", result:"PCA territory (occipital; calcarine)."},
+					{label:"Cranial nerve findings + long tract signs", result:"Brainstem / vertebrobasilar involvement."},
+				]
+			},
+			nodes:{}
+		},
+	};
+
+	function renderTree(treeKey){
+		const tree = TREES[treeKey];
+		const idBase = "tree_"+treeKey;
+
+		function nodeHTML(node, path){
+			const opts = node.options || [];
+			let html = `<div class="node"><div class="prompt">${escapeHTML(node.prompt)}</div><div class="opts">`;
+			opts.forEach((o, idx) => {
+				html += `<button class="btn" data-tree="${treeKey}" data-path="${path.join(",")}" data-idx="${idx}">${escapeHTML(o.label)}</button>`;
+			});
+			html += `</div></div>`;
+			return html;
+		}
+
+		let html = `<div class="tree"><div class="small"><strong>${escapeHTML(tree.title)}</strong></div>`;
+		html += nodeHTML(tree.root, ["root"]);
+		html += `<div class="small">Click an option to advance.</div>`;
+		html += `<div id="${idBase}_result"></div>`;
+		html += `</div>`;
+		return html;
+	}
+
+	function treeHandleClick(treeKey, idx){
+		const tree = TREES[treeKey];
+		const opt = tree.root.options[idx];
+		const out = document.getElementById("tree_"+treeKey+"_result");
+		if(!out) return;
+
+		if(opt.result){
+			out.innerHTML = `<div class="result">${escapeHTML(opt.result)}</div>`;
+			return;
+		}
+		if(opt.next){
+			const n = tree.nodes[opt.next];
+			out.innerHTML = `
+				<div class="node">
+					<div class="prompt">${escapeHTML(n.prompt)}</div>
+					<div class="opts">
+						${n.options.map((o,i)=>`<button class="btn" onclick="window.__tree2('${treeKey}','${opt.next}',${i})">${escapeHTML(o.label)}</button>`).join("")}
+					</div>
+				</div>
+			`;
+		}
+	}
+	window.__tree = treeHandleClick;
+
+	window.__tree2 = (treeKey, nodeKey, idx) => {
+		const tree = TREES[treeKey];
+		const n = tree.nodes[nodeKey];
+		const opt = n.options[idx];
+		const out = document.getElementById("tree_"+treeKey+"_result");
+		if(!out) return;
+		out.innerHTML = `<div class="result">${escapeHTML(opt.result)}</div>`;
+	};
+
+	/* ---------------------------
+		Diagram drills (SVG hotspots)
+	---------------------------- */
+	const DIAGRAMS = [
+		{
+			id:"d_sensory_fibre_table",
+			stage:"s2",
+			title:"Somatic sensation fibre table (click to reveal)",
+			help:"Click each row hotspot to reveal diameter, myelin, speed, and modality.",
+			svg: `
+<svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg">
+	<rect x="10" y="10" width="880" height="360" rx="14" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.10)"/>
+	<text x="30" y="55" fill="rgba(255,255,255,0.85)" font-size="18" font-weight="800">Primary afferent fibre table — hotspot drill</text>
+
+	<rect x="30" y="80" width="840" height="50" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+	<text x="50" y="112" fill="rgba(255,255,255,0.65)" font-size="14">Row 1 — click to reveal</text>
+	<rect class="hot" data-diagram="d_sensory_fibre_table" data-hot="Aa" x="30" y="80" width="840" height="50" rx="10" fill="transparent"/>
+
+	<rect x="30" y="140" width="840" height="50" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+	<text x="50" y="172" fill="rgba(255,255,255,0.65)" font-size="14">Row 2 — click to reveal</text>
+	<rect class="hot" data-diagram="d_sensory_fibre_table" data-hot="Ab" x="30" y="140" width="840" height="50" rx="10" fill="transparent"/>
+
+	<rect x="30" y="200" width="840" height="50" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+	<text x="50" y="232" fill="rgba(255,255,255,0.65)" font-size="14">Row 3 — click to reveal</text>
+	<rect class="hot" data-diagram="d_sensory_fibre_table" data-hot="Ad" x="30" y="200" width="840" height="50" rx="10" fill="transparent"/>
+
+	<rect x="30" y="260" width="840" height="50" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+	<text x="50" y="292" fill="rgba(255,255,255,0.65)" font-size="14">Row 4 — click to reveal</text>
+	<rect class="hot" data-diagram="d_sensory_fibre_table" data-hot="C" x="30" y="260" width="840" height="50" rx="10" fill="transparent"/>
+
+	<text x="30" y="345" fill="rgba(255,255,255,0.50)" font-size="12">Tip: build from blank; click to verify.</text>
+</svg>`,
+			hotspots:{
+				"Aa":"A-alpha: largest (13-20 um), heavily myelinated, fastest (80-120 m/s), proprioception (spindles/GTO).",
+				"Ab":"A-beta: large (6-12 um), myelinated, fast (35-75 m/s), touch/vibration (Meissner/Pacinian/Merkel/Ruffini).",
+				"Ad":"A-delta: small (1-5 um), lightly myelinated, moderate (5-30 m/s), fast/sharp pain + cold.",
+				"C":"C: smallest (0.2-1.5 um), unmyelinated, slow (0.5-2 m/s), slow/dull pain + warmth + itch."
+			}
+		}
+	];
+
+	function renderDiagram(diagramId){
+		const d = DIAGRAMS.find(x=>x.id===diagramId);
+		if(!d) return `<div class="small">Diagram not found.</div>`;
+		return `
+			<div class="diagram">
+				<div class="row" style="justify-content:space-between">
+					<div><strong>${escapeHTML(d.title)}</strong></div>
+					<div class="small">${escapeHTML(d.help || "")}</div>
+				</div>
+				<div style="margin-top:10px">${d.svg}</div>
+				<div class="labelbox" id="lbl_${d.id}">Click a hotspot to reveal the answer.</div>
+			</div>
+		`;
+	}
+
+	function diagramHotClick(diagramId, hot){
+		const d = DIAGRAMS.find(x=>x.id===diagramId);
+		if(!d) return;
+		const lbl = document.getElementById("lbl_"+diagramId);
+		if(!lbl) return;
+		lbl.innerHTML = `<strong>${escapeHTML(hot)}:</strong> ${escapeHTML(d.hotspots[hot] || "No label found.")}`;
+	}
+
+	/* ---------------------------
+		Question bank
+	---------------------------- */
+	const QUESTION_BANK = [
+		{
+			id:"p69_q1", source:"Practice MCQs", qNum:"1",
+			subject:"Neurobio", topic:"Action potential", tags:["AP","Na+"],
+			prompt:"The rising (depolarizing) phase of the action potential is due to:",
+			options:["influx of Na+ through passive Na+ channels","influx of K+ through voltage-gated K+ channels","influx of Na+ through voltage-gated Na+ channels","efflux of Na+ through voltage-gated Na+ channels","efflux of K+ through passive K+ channels"],
+			correct:2,
+			explain:"Rising phase = opening of voltage-gated Na+ channels giving Na+ influx and depolarisation.",
+			taughtIn:["s0"]
+		},
+		{
+			id:"p69_q4", source:"Practice MCQs", qNum:"4",
+			subject:"Neurobio", topic:"Action potential", tags:["TTX/STX","Na+ channels"],
+			prompt:"Saxitoxin (STX) is a potent neurotoxin that causes paralysis. It does this by:",
+			options:["blocking the Na+/K+ pump","blocking passive K+ channels","blocking voltage-gated Na+ channels","blocking neurotransmitter release","blocking voltage-gated K+ channels"],
+			correct:2,
+			explain:"STX blocks voltage-gated Na+ channels so the AP fails, causing paralysis.",
+			taughtIn:["s0"]
+		},
+		{
+			id:"p69_q19", source:"Practice MCQs", qNum:"19",
+			subject:"Neurobio", topic:"Synapses", tags:["Electrical synapse","IPSP"],
+			prompt:"Comparing electrical synapses with chemical synapses, which statement is correct?",
+			options:[
+				"Both types operate equally well either direction",
+				"Chemical synapses have shorter delays than electrical",
+				"Electrical synapses usually amplify signals",
+				"Chemical synapses always strong enough to trigger AP; electrical too weak",
+				"If neuron 1 and 2 are electrically connected and an IPSP is triggered in neuron 1, an IPSP would also be generated in neuron 2"
+			],
+			correct:4,
+			explain:"Gap junctions pass changes in Vm (including IPSPs) between coupled cells.",
+			taughtIn:["s1"]
+		},
+		{
+			id:"q72_q70", source:"Quiz Neurobiology", qNum:"70",
+			subject:"Neurobio", topic:"Action potential", tags:["Refractory","Na+ inactivation"],
+			prompt:"Why do action potentials travel in only one direction?",
+			options:[
+				"Membrane behind AP refractory due to inactivated K+ channels",
+				"Membrane behind AP refractory due to inactivated Na+ channels",
+				"Proteins destroyed and need replacement",
+				"Not enough extracellular Na+ after AP"
+			],
+			correct:1,
+			explain:"One-way propagation because the region behind the AP is in absolute refractory period (Na+ channels inactivated).",
+			taughtIn:["s0"]
+		},
+		{
+			id:"q71_set1_q2", source:"Quiz review — Neurobiology", qNum:"Set1-Q2",
+			subject:"Neurobio", topic:"RMP", tags:["Nernst"],
+			prompt:"Nernst equation: Which parameter is NOT required?",
+			options:["Valency (z)","Temperature (T)","Conductance (G)","Internal concentration","External concentration"],
+			correct:2,
+			explain:"Nernst depends on z, T, and concentrations; conductance is not required.",
+			taughtIn:["s0"]
+		}
+	];
+
+	function errorLogQuestions(){
+		const missed = [];
+		for(const q of QUESTION_BANK){
+			const st = S.qStats[q.id];
+			if(st && st.correct === false) missed.push(q);
+		}
+		return missed;
+	}
+
+	function renderQuestionBank(){
+		const topics = Array.from(new Set(QUESTION_BANK.map(q=>q.topic))).sort();
+		const sources = Array.from(new Set(QUESTION_BANK.map(q=>q.source))).sort();
+
+		const selectedTopic = window.__qTopic || "All";
+		const selectedSource = window.__qSource || "All";
+		const onlyErrors = window.__qOnlyErrors || false;
+
+		let items = QUESTION_BANK.slice();
+		if(selectedTopic !== "All") items = items.filter(q=>q.topic === selectedTopic);
+		if(selectedSource !== "All") items = items.filter(q=>q.source === selectedSource);
+		if(onlyErrors) items = items.filter(q => (S.qStats[q.id] && S.qStats[q.id].correct === false));
+
+		const head = `
+			<div class="qbank-controls">
+				<span class="tag"><strong>Bank size</strong>: ${QUESTION_BANK.length}</span>
+				<span class="tag"><strong>Errors</strong>: ${errorLogQuestions().length}</span>
+				<select class="btn" id="qTopic">
+					<option>All</option>
+					${topics.map(t=>`<option ${t===selectedTopic?"selected":""}>${escapeHTML(t)}</option>`).join("")}
+				</select>
+				<select class="btn" id="qSource">
+					<option>All</option>
+					${sources.map(s=>`<option ${s===selectedSource?"selected":""}>${escapeHTML(s)}</option>`).join("")}
+				</select>
+				<button class="btn" id="qOnlyErrors">${onlyErrors ? "Showing errors" : "Show only errors"}</button>
+			</div>
+			<div class="small" style="margin-top:10px">
+				Each question saves your choice, correctness, and timestamp. The error log auto-surfaces in Stage 6 (Hour 40–44).
+				<br><strong>To embed your full question set:</strong> append remaining questions into the <span class="kbd">QUESTION_BANK</span> array.
+			</div>
+			<hr/>
+		`;
+
+		const body = items.map(q => renderQItem(q)).join("");
+		return head + body;
+	}
+
+	function renderQItem(q){
+		const st = S.qStats[q.id];
+		const picked = st ? st.picked : null;
+		const answered = (picked !== null && picked !== undefined);
+		const correct = answered ? (picked === q.correct) : null;
+
+		const tags = [
+			`<span class="tag"><strong>${escapeHTML(q.subject)}</strong></span>`,
+			`<span class="tag"><strong>${escapeHTML(q.topic)}</strong></span>`,
+			`<span class="tag"><strong>Q</strong> ${escapeHTML(q.qNum)}</span>`,
+			`<span class="tag"><strong>Taught</strong> ${escapeHTML((q.taughtIn||[]).join(", ") || "-")}</span>`,
+		].join(" ");
+
+		return `
+			<div class="qitem ${answered ? "answered" : ""}" id="q_${q.id}">
+				<div class="qtop">
+					<div>
+						<div class="qtitle">${escapeHTML(q.source)} — Q${escapeHTML(q.qNum)}</div>
+						<div class="small">${tags}</div>
+						<div style="margin-top:10px; font-weight:800">${escapeHTML(q.prompt)}</div>
+					</div>
+					<div>
+						${answered ? (correct ? `<div class="goodline">Correct</div>` : `<div class="badline">Missed</div>`) : `<div class="small">Not answered</div>`}
+					</div>
+				</div>
+				<div class="opts">
+					${q.options.map((opt, idx) => `
+						<label>
+							<input type="radio" name="${q.id}" value="${idx}" ${picked===idx?"checked":""} ${answered?"disabled":""}/>
+							<span>${escapeHTML(String.fromCharCode(97+idx) + ". " + opt)}</span>
+						</label>
+					`).join("")}
+				</div>
+				<div class="row" style="margin-top:10px">
+					<button class="btn primary" ${answered?"disabled":""} onclick="window.__answerQ('${q.id}')">Submit</button>
+					<button class="btn" onclick="window.__jumpStage('${(q.taughtIn && q.taughtIn[0]) || "s0"}')">Go to taught stage</button>
+				</div>
+				<div class="explain">
+					<div><strong>Correct:</strong> ${escapeHTML(String.fromCharCode(97+q.correct) + ". " + q.options[q.correct])}</div>
+					<div style="margin-top:6px"><strong>Explanation:</strong> ${escapeHTML(q.explain)}</div>
+				</div>
+			</div>
+		`;
+	}
+	window.__answerQ = (qid) => {
+		const q = QUESTION_BANK.find(x=>x.id===qid);
+		if(!q) return;
+		const inputs = document.querySelectorAll(`input[name="${qid}"]`);
+		let picked = null;
+		inputs.forEach(i => { if(i.checked) picked = parseInt(i.value,10); });
+		if(picked === null) return alert("Pick an option first.");
+		const correct = picked === q.correct;
+		S.qStats[qid] = {picked, correct, ts: now()};
+		saveState(S);
+		render();
+	};
+
+	/* ---------------------------
+		Timed mock mode
+	---------------------------- */
+	function renderMock(){
+		return `
+			<div class="callout">
+				<strong>Timed mock paper mode (offline)</strong><br/>
+				This mode draws from the embedded <span class="kbd">QUESTION_BANK</span>. Append your full question sets to get a complete mock.
+			</div>
+
+			<div class="grid2" style="margin-top:12px">
+				<div class="card" style="box-shadow:none">
+					<div class="hd"><h2>Neurobiology mock</h2><span class="badge r">76 MCQ + 4 SAQ</span></div>
+					<div class="bd">
+						<div class="small">Timer: 2h15. Draws from questions tagged Neurobio.</div>
+						<div class="row" style="margin-top:10px">
+							<button class="btn primary" onclick="window.__startMock('neurobio')">Start</button>
+						</div>
+					</div>
+				</div>
+				<div class="card" style="box-shadow:none">
+					<div class="hd"><h2>Neuroanatomy mock</h2><span class="badge o">55 MCQ + 9 SAQ</span></div>
+					<div class="bd">
+						<div class="small">Timer: 2h15. Draws from questions tagged Neuroana.</div>
+						<div class="row" style="margin-top:10px">
+							<button class="btn primary" onclick="window.__startMock('neuroana')">Start</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="mockArea" style="margin-top:12px"></div>
+		`;
+	}
+
+	let mockTimer = null;
+	window.__startMock = (which) => {
+		const ms = 2*60*60*1000 + 15*60*1000;
+		const end = now() + ms;
+		const pool = QUESTION_BANK.filter(q => which==="neurobio" ? q.subject==="Neurobio" : q.subject==="Neuroana");
+		const selected = shuffle(pool).slice(0, Math.min(pool.length, which==="neurobio"?76:55));
+		const area = document.getElementById("mockArea");
+		if(!area) return;
+
+		area.innerHTML = `
+			<div class="card" style="box-shadow:none">
+				<div class="hd">
+					<h2>${which==="neurobio"?"Neurobiology":"Neuroanatomy"} mock</h2>
+					<span class="badge">${selected.length} MCQ loaded</span>
+				</div>
+				<div class="bd">
+					<div class="pill"><strong id="mockClock">${formatHMS(ms)}</strong><span class="small">remaining</span></div>
+					<hr/>
+					<div>${selected.map(q=>renderQItem({...q, id: q.id+"_mock"})).join("")}</div>
+					<div class="small">Note: mock items do not write back into your main error log.</div>
+				</div>
+			</div>
+		`;
+
+		if(mockTimer) clearInterval(mockTimer);
+		mockTimer = setInterval(() => {
+			const left = Math.max(0, end - now());
+			const el = document.getElementById("mockClock");
+			if(el) el.textContent = formatHMS(left);
+			if(left<=0){
+				clearInterval(mockTimer);
+				alert("Time is up. Stop. Mark rapidly. Add misses to error log.");
+			}
+		}, 250);
+	};
+
+	/* ---------------------------
+		Render stage content
+	---------------------------- */
+	function stageTags(st){
+		const pri = st.priority;
+		const priTxt = pri==="r"?"Critical":pri==="o"?"High":pri==="y"?"Medium":"Lower";
+		return `
+			<span class="tag"><strong>${escapeHTML(priTxt)}</strong></span>
+			<span class="tag"><strong>${escapeHTML(st.subject)}</strong></span>
+			<span class="tag"><strong>Feeds</strong> ${escapeHTML(st.feeds)}</span>
+			<span class="tag"><strong>Marks</strong> ${escapeHTML(st.marks)}</span>
+		`;
+	}
+
+	function checklistHTML(stage){
+		const map = S.stageChecklist[stage.id] || {};
+		return `
+			<div class="h2">Checklist (locks the next stage)</div>
+			<ul>
+				${stage.checklist.map(item => `
+					<li>
+						<label style="cursor:pointer; color:var(--muted)">
+							<input type="checkbox" ${map[item.id]?"checked":""} onchange="window.__toggleCheck('${stage.id}','${item.id}',this.checked)" />
+							<span>${escapeHTML(item.text)}</span>
+						</label>
+					</li>
+				`).join("")}
+			</ul>
+		`;
+	}
+	window.__toggleCheck = (sid, cid, val) => {
+		S.stageChecklist[sid][cid] = val;
+		saveState(S);
+		render();
+	};
+
+	function stageCompleteIfChecklistDone(stage){
+		const map = S.stageChecklist[stage.id] || {};
+		const all = stage.checklist.every(it => map[it.id]);
+		if(all) S.stageStatus[stage.id] = "done";
+		saveState(S);
+	}
+
+	function renderStage(stageId){
+		const st = STAGES.find(x=>x.id===stageId) || STAGES[0];
+		const locked = stageLocked(st);
+
+		document.getElementById("mainTitle").textContent = st.name;
+		document.getElementById("mainTags").innerHTML = stageTags(st);
+		document.getElementById("btnMarkStage").disabled = locked;
+
+		stageCompleteIfChecklistDone(st);
+
+		let html = `
+			<div class="callout">
+				<strong>What you do here:</strong> complete the checklist, then run the interaction modules (flashcards / trees / drills / question bank as appropriate).
+				<br/><span class="small">${locked ? "Locked until prerequisites are complete." : "Unlocked."}</span>
+			</div>
+		`;
+
+		if(st.id==="s0"){
+			html += `
+				<div class="h2">48-hour schedule (enforced)</div>
+				<table class="table">
+					<tr><th>Hours</th><th>Block</th><th>What done means</th></tr>
+					${SCHEDULE.map(b => `
+						<tr>
+							<td><strong>${b.h0}–${b.h1}</strong></td>
+							<td>${escapeHTML(b.label)}</td>
+							<td class="small">${b.stageHint==="sleep"?"Sleep protected.":b.stageHint==="done"?"Wrap + sleep.":"Checklist + drills + quiz set coverage."}</td>
+						</tr>
+					`).join("")}
+				</table>
+
+				<div class="h2">Decision rules (click-through)</div>
+				<div class="grid2">
+					${renderTree("landmarks")}
+					${renderTree("drugDecoder")}
+				</div>
+
+				<div class="h2">Flashcards due now</div>
+				${renderFlashcards()}
+			`;
+		}
+		if(st.id==="s1"){
+			html += `
+				<div class="h2">Decision rules (core exam engines)</div>
+				<div class="grid2">
+					${renderTree("ionoMeta")}
+					${renderTree("inhibExcit")}
+				</div>
+
+				<div class="h2">Flashcards due now</div>
+				${renderFlashcards()}
+
+				<div class="h2">Question bank (answer to generate error log)</div>
+				${renderQuestionBank()}
+			`;
+		}
+		if(st.id==="s2"){
+			html += `
+				<div class="h2">Blank-diagram drills (hotspot reveal)</div>
+				<div class="small">SVG hotspot interaction. Add more diagrams by appending into the <span class="kbd">DIAGRAMS</span> array.</div>
+				<div style="margin-top:12px">${renderDiagram("d_sensory_fibre_table")}</div>
+			`;
+		}
+		if(st.id==="s3"){
+			html += `
+				<div class="h2">Decision rules</div>
+				<div class="grid2">
+					${renderTree("ascdesc")}
+					${renderTree("strokeTerritory")}
+				</div>
+				<div class="h2">Flashcards due now</div>
+				${renderFlashcards()}
+			`;
+		}
+		if(st.id==="s4"){
+			html += `
+				<div class="callout" style="border-left-color: rgba(251,191,36,.75); background: rgba(251,191,36,.06)">
+					<strong>Visual + Auditory + Somatic sensation</strong><br/>
+					This stage is diagram-heavy and pathway-heavy. Extend diagrams and add question coverage in <span class="kbd">DIAGRAMS</span> and <span class="kbd">QUESTION_BANK</span>.
+				</div>
+				<div class="h2">Flashcards due now</div>
+				${renderFlashcards()}
+				<div class="h2">Question bank</div>
+				${renderQuestionBank()}
+			`;
+		}
+		if(st.id==="s5"){
+			html += `
+				<div class="h2">Cross-cutting bridges (interactive)</div>
+				<div class="diagram">
+					<div class="row" style="justify-content:space-between">
+						<strong>Bridge map (hover or click nodes)</strong>
+						<span class="small">Lightweight offline interactive diagram.</span>
+					</div>
+					<div style="margin-top:10px" id="bridgeMap"></div>
+					<div class="labelbox" id="bridgeLbl">Hover or click a node.</div>
+				</div>
+			`;
+		}
+		if(st.id==="s6"){
+			const errs = errorLogQuestions();
+			html += `
+				<div class="h2">Error log (auto)</div>
+				<div class="callout" style="border-left-color: rgba(248,113,113,.8); background: rgba(248,113,113,.06)">
+					<strong>Rule:</strong> at Hour 40, stop learning new things. Only score-recover: errors + misses + decision rules.
+				</div>
+				<div class="small">Errors found: <strong>${errs.length}</strong></div>
+				<div style="margin-top:12px">${errs.map(q=>renderQItem(q)).join("") || `<div class="small">No errors logged yet. Answer more questions earlier to generate a real error log.</div>`}</div>
+
+				<div class="h2">Flashcards due now</div>
+				${renderFlashcards()}
+			`;
+		}
+		if(st.id==="s7"){
+			html += renderMock();
+		}
+		if(st.id==="s8"){
+			html += `
+				<div class="h2">Exam-day strategy</div>
+				<ul>
+					<li><strong>Sleep protects marks.</strong> Do not trade sleep for new content.</li>
+					<li>Review <strong>error log only</strong> + 1 pass of decision rules.</li>
+					<li>MCQs: form your answer first, then look at the options. Do not change unless 100% certain.</li>
+					<li>SAQs: easy questions first; label everything even if uncertain (partial credit applies).</li>
+				</ul>
+			`;
+		}
+
+		html += checklistHTML(st);
+
+		if(locked){
+			html += `
+				<hr/>
+				<div class="callout" style="border-left-color: rgba(248,113,113,.75); background: rgba(248,113,113,.06)">
+					<strong>Locked.</strong> Finish prerequisites: ${st.prereqs.map(p=>STAGES.find(x=>x.id===p)?.name || p).join(", ")}.
+				</div>
+			`;
+		}
+
+		return html;
+	}
+
+	/* ---------------------------
+		Bridge map
+	---------------------------- */
+	function renderBridgeMap(){
+		const el = document.getElementById("bridgeMap");
+		if(!el) return;
+
+		const nodes = [
+			{id:"nt_bs", label:"NT to Brainstem nuclei", detail:"LC(NA), Raphe(5-HT), PPN/LDT(ACh), SN/VTA(DA) to receptor families to function"},
+			{id:"sens_template", label:"Universal sensory template", detail:"Receptor to 1st order to 2nd order (cross) to 3rd order (thalamus) to cortex"},
+			{id:"motor_hierarchy", label:"Motor hierarchy", detail:"M1 to IC to peduncle to pyramids to decussate to CST to alpha-MN to NMJ; modulated by BG + cerebellum"},
+			{id:"iono_meta_everywhere", label:"Ionotropic vs metabotropic everywhere", detail:"NMJ/autonomic/retina/taste; speed + mechanism cues answer many MCQs"},
+			{id:"channel_taxonomy", label:"Channel taxonomy", detail:"Voltage/Ligand/Mech/CNG/Inactivation across AP, sensors, drugs, disease"},
+		];
+
+		el.innerHTML = `
+			<div class="row">
+				${nodes.map(n => `<button class="btn" data-bridge="${n.id}">${escapeHTML(n.label)}</button>`).join("")}
+			</div>
+		`;
+
+		el.querySelectorAll("[data-bridge]").forEach(btn=>{
+			btn.addEventListener("mouseenter", () => show(btn.dataset.bridge));
+			btn.addEventListener("click", () => show(btn.dataset.bridge));
+		});
+
+		function show(id){
+			const n = nodes.find(x=>x.id===id);
+			const lbl = document.getElementById("bridgeLbl");
+			if(lbl) lbl.innerHTML = `<strong>${escapeHTML(n.label)}:</strong> ${escapeHTML(n.detail)}`;
+		}
+	}
+
+	/* ---------------------------
+		Flashcards renderer
+	---------------------------- */
+	function renderFlashcards(){
+		const due = dueFlashcards();
+		if(due.length===0){
+			return `<div class="small">No flashcards due right now. Keep moving.</div>`;
+		}
+		return `
+			<div class="flashwrap">
+				${due.map(fc => `
+					<div class="flashcard" id="fc_${fc.id}">
+						<div class="row" style="justify-content:space-between">
+							<div class="q">${escapeHTML(fc.q)}</div>
+							<div class="small">${(fc.tags||[]).map(t=>`<span class="tag"><strong>${escapeHTML(t)}</strong></span>`).join("")}</div>
+						</div>
+						<button class="btn" onclick="window.__reveal('${fc.id}')">Flip / Reveal</button>
+						<div class="a">${escapeHTML(fc.a)}</div>
+						<div class="actions">
+							<button class="btn" onclick="window.__rate('${fc.id}','got')">Got it</button>
+							<button class="btn" onclick="window.__rate('${fc.id}','almost')">Almost</button>
+							<button class="btn danger" onclick="window.__rate('${fc.id}','missed')">Missed</button>
+						</div>
+						<div class="tiny">Refs: ${(fc.refs||[]).map(escapeHTML).join(" • ")}</div>
+					</div>
+				`).join("")}
+			</div>
+		`;
+	}
+	window.__reveal = (id) => {
+		const el = document.getElementById("fc_"+id);
+		if(!el) return;
+		el.classList.toggle("revealed");
+	};
+	window.__rate = (id, r) => rateFlashcard(id, r);
+
+	/* ---------------------------
+		UI helpers
+	---------------------------- */
+	function escapeHTML(s){
+		return String(s)
+			.replaceAll("&","&amp;")
+			.replaceAll("<","&lt;")
+			.replaceAll(">","&gt;")
+			.replaceAll('"',"&quot;")
+			.replaceAll("'","&#039;");
+	}
+	function shuffle(arr){
+		const a = arr.slice();
+		for(let i=a.length-1;i>0;i--){
+			const j = Math.floor(Math.random()*(i+1));
+			[a[i],a[j]] = [a[j],a[i]];
+		}
+		return a;
+	}
+
+	/* ---------------------------
+		Render shell (sidebar + topbar)
+	---------------------------- */
+	function computeOverall(){
+		const total = STAGES.length;
+		const done = STAGES.filter(s => isStageDone(s.id)).length;
+		return {done, total, pct: Math.round((done/total)*100)};
+	}
+
+	function renderSidebar(){
+		const cm = document.getElementById("checkmap");
+		cm.innerHTML = STAGES.map(st=>{
+			const locked = stageLocked(st);
+			let cls = "dot";
+			if(locked) cls += " locked";
+			if(isStageDone(st.id)) cls += " done";
+			if(S.lastStageId === st.id) cls += " active";
+			return `<div class="${cls}" title="${escapeHTML(st.name)}"></div>`;
+		}).join("");
+
+		const o = computeOverall();
+		document.getElementById("overallBadge").textContent = `${o.pct}% complete`;
+		document.getElementById("overallBar").style.width = `${o.pct}%`;
+
+		const list = document.getElementById("stageList");
+		list.innerHTML = STAGES.map(st=>{
+			const locked = stageLocked(st);
+			const active = S.lastStageId === st.id;
+			const status = isStageDone(st.id) ? "done" : (locked ? "locked" : "open");
+			const cls = ["stage", locked?"locked":"", active?"active":""].join(" ").trim();
+			const priBadge = `<span class="badge ${st.priority}">${st.priority==="r"?"Critical":st.priority==="o"?"High":st.priority==="y"?"Medium":"Lower"} — ${escapeHTML(st.subject)}</span>`;
+			const meta = `${escapeHTML(st.feeds)} — ${escapeHTML(st.marks)}`;
+			return `
+				<div class="${cls}" data-stage="${st.id}">
+					<div class="top">
+						<div class="name">${escapeHTML(st.name)}</div>
+						${priBadge}
+					</div>
+					<div class="meta">${escapeHTML(meta)}</div>
+					<div class="small">Status: <strong>${status}</strong>${locked ? " — prereqs incomplete" : ""}</div>
+				</div>
+			`;
+		}).join("");
+
+		list.querySelectorAll("[data-stage]").forEach(el=>{
+			el.addEventListener("click", ()=>{
+				const id = el.dataset.stage;
+				S.lastStageId = id;
+				saveState(S);
+				render();
+			});
+		});
+	}
+
+	function updateTopbar(){
+		document.getElementById("countdown").textContent = formatHMS(remainingMs());
+		const blk = scheduleBlock();
+		document.getElementById("nowStage").textContent = blk.stageHint==="sleep" ? "Sleep block" : (blk.stageHint==="done" ? "Wrap" : `Suggested: ${blk.stageHint}`);
+		document.getElementById("nextBreak").textContent = "Next break: " + nextBreakReminder();
+	}
+
+	function wireControls(){
+		document.getElementById("btnStart").onclick = () => {
+			if(!S.startedAt) S.startedAt = now();
+			saveState(S);
+			render();
+		};
+		document.getElementById("btnReset").onclick = () => {
+			if(!confirm("Reset everything (timer + progress + logs)?")) return;
+			S = structuredClone(DEFAULT_STATE);
+			initStageStatus();
+			saveState(S);
+			render();
+		};
+		document.getElementById("btnFocus").onclick = () => {
+			S.focusMode = !S.focusMode;
+			saveState(S);
+			document.body.style.filter = S.focusMode ? "contrast(1.05) saturate(1.05)" : "none";
+			alert(S.focusMode ? "Focus mode on" : "Focus mode off");
+		};
+		document.getElementById("btnMarkStage").onclick = () => {
+			const st = STAGES.find(x=>x.id===S.lastStageId);
+			if(stageLocked(st)) return;
+			S.stageStatus[st.id] = "done";
+			saveState(S);
+			render();
+		};
+	}
+	window.__jumpStage = (sid) => {
+		S.lastStageId = sid;
+		saveState(S);
+		render();
+	};
+
+	function wireQbankControls(){
+		const qTopic = document.getElementById("qTopic");
+		const qSource = document.getElementById("qSource");
+		const qOnlyErrors = document.getElementById("qOnlyErrors");
+		if(qTopic) qTopic.onchange = () => { window.__qTopic = qTopic.value; render(); };
+		if(qSource) qSource.onchange = () => { window.__qSource = qSource.value; render(); };
+		if(qOnlyErrors) qOnlyErrors.onclick = () => { window.__qOnlyErrors = !window.__qOnlyErrors; render(); };
+	}
+
+	function wireTreeButtons(){
+		document.querySelectorAll("[data-tree]").forEach(btn=>{
+			btn.addEventListener("click", ()=>{
+				const treeKey = btn.dataset.tree;
+				const idx = parseInt(btn.dataset.idx,10);
+				window.__tree(treeKey, idx);
+			});
+		});
+	}
+
+	function wireDiagramHotspots(){
+		document.querySelectorAll(".hot").forEach(h=>{
+			h.addEventListener("click", ()=>{
+				const did = h.dataset.diagram;
+				const hot = h.dataset.hot;
+				diagramHotClick(did, hot);
+			});
+		});
+	}
+
+	function render(){
+		updateTopbar();
+		renderSidebar();
+
+		const st = STAGES.find(x=>x.id===S.lastStageId) || STAGES[0];
+		document.getElementById("main").innerHTML = renderStage(st.id);
+
+		wireQbankControls();
+		wireTreeButtons();
+		wireDiagramHotspots();
+
+		if(st.id==="s5") renderBridgeMap();
+
+		const o = computeOverall();
+		document.getElementById("overallBadge").textContent = `${o.pct}% complete`;
+		document.getElementById("overallBar").style.width = `${o.pct}%`;
+	}
+
+	wireControls();
+	setInterval(updateTopbar, 250);
+	render();
+})();
+</script>
+</body>
+</html>
