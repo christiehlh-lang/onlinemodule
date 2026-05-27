@@ -358,6 +358,53 @@
 		.goodline{color:rgba(49,196,141,.95); font-weight:800}
 		.badline{color:rgba(248,113,113,.95); font-weight:800}
 
+		/* Help modal */
+		.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:60px 16px 24px;overflow-y:auto}
+		.modal-overlay.open{display:flex}
+		.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:24px;max-width:680px;width:100%;position:relative}
+		.modal-box h2{margin:0 0 14px;font-size:16px}
+		.modal-close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;padding:4px 10px;font-size:12px}
+		.help-step{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
+		.help-step:last-child{border-bottom:0}
+		.help-num{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:rgba(78,161,255,.18);border:1px solid rgba(78,161,255,.35);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--accent)}
+		.help-step p{margin:0;font-size:12px;color:var(--muted)}
+		.help-step strong{color:var(--text)}
+
+		/* SAQ practice sections */
+		.saq-card{border:1px solid var(--border);border-radius:16px;padding:12px;background:var(--panel2);margin-bottom:12px}
+		.saq-card-title{font-weight:800;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+		.saq-stage-row{margin-bottom:6px}
+		.saq-toggle-btn{width:100%;text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.02);cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:12px;font-weight:650}
+		.saq-toggle-btn:hover{border-color:rgba(255,255,255,.18)}
+		.saq-toggle-btn.done-stage{border-color:rgba(49,196,141,.4);background:rgba(49,196,141,.05)}
+		.saq-body{display:none;padding:10px 4px 4px;font-size:12px;color:var(--muted)}
+		.saq-body.open{display:block}
+		.saq-body ul,.saq-body ol{margin:6px 0 6px 16px}
+		.saq-body li{margin:4px 0}
+		.saq-body p{margin:6px 0}
+		.saq-body strong{color:var(--text)}
+		.saq-done-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+		.pass-chip{display:inline-flex;gap:6px;align-items:center;font-size:11px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;cursor:pointer;color:var(--muted)}
+		.pass-chip.done{border-color:rgba(49,196,141,.5);color:rgba(49,196,141,.95);background:rgba(49,196,141,.07)}
+		.tracker-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+		.tracker-table th,.tracker-table td{padding:8px 10px;border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+		.tracker-table th{background:rgba(255,255,255,.03);text-align:left}
+		.tracker-table tr:last-child td{border-bottom:0}
+		.tracker-table th:last-child,.tracker-table td:last-child{border-right:0}
+
+		/* LO checklists */
+		.lo-block{border:1px solid rgba(78,161,255,.18);border-radius:14px;padding:12px;background:rgba(78,161,255,.04);margin-bottom:10px}
+		.lo-block h3{margin:0 0 8px;font-size:12px;color:var(--accent)}
+		.lo-item{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:12px;color:var(--muted)}
+		.lo-item input{margin-top:2px;flex-shrink:0}
+
+		/* Priority table */
+		.pri-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+		.pri-table th,.pri-table td{padding:8px 10px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);vertical-align:top}
+		.pri-table th{background:rgba(255,255,255,.03);text-align:left;font-size:11px}
+		.pri-table tr:last-child td{border-bottom:0}
+		.pri-table th:last-child,.pri-table td:last-child{border-right:0}
+
 		/* Print */
 		@media print{
 			.topbar{position:static}
@@ -370,7 +417,28 @@
 	</style>
 </head>
 <body>
-	<div class="topbar">
+
+<!-- Help modal -->
+<div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+	<div class="modal-box">
+		<button class="modal-close" id="closeHelp" aria-label="Close help">Close</button>
+		<h2 id="helpTitle">How to use this tool</h2>
+		<div class="help-step"><div class="help-num">1</div><p><strong>Start the timer.</strong> Click "Start / Resume" in the top bar to begin your 48-hour countdown. Progress saves automatically in your browser's local storage, so you can close the tab and return later.</p></div>
+		<div class="help-step"><div class="help-num">2</div><p><strong>Navigate stages.</strong> Click any stage in the left sidebar. Stages are locked until you complete their prerequisites. You can view locked stages but cannot mark them done.</p></div>
+		<div class="help-step"><div class="help-num">3</div><p><strong>Complete checklists.</strong> Each stage has a checklist of key concepts. Tick each item only when you can explain it without notes. Completing all items marks the stage done and unlocks the next stage.</p></div>
+		<div class="help-step"><div class="help-num">4</div><p><strong>SAQ practice.</strong> In relevant stages you will find SAQ practice cards with five steps: Predict, Blurt, Check, Traps, and Variants. Always attempt to write the answer on paper before expanding the model answer. Mark each pass done using the chips at the bottom of each SAQ card.</p></div>
+		<div class="help-step"><div class="help-num">5</div><p><strong>Flashcards.</strong> Click "Flip / Reveal" to see the answer. Rate yourself: "Got it" schedules the card back in 6 hours, "Almost" in 2 hours, "Missed" in 45 minutes. Missed cards resurface quickly for more repetition.</p></div>
+		<div class="help-step"><div class="help-num">6</div><p><strong>Question bank.</strong> Answer MCQs and the tool tracks your choices automatically. Wrong answers feed the error log in Stage 6 (Hour 40-44). Use the topic and source filters to focus on weak areas. Click "Go to taught stage" to revisit the concept.</p></div>
+		<div class="help-step"><div class="help-num">7</div><p><strong>Decision trees.</strong> Click an option to follow the branch. These are quick concept-check tools, not exhaustive references.</p></div>
+		<div class="help-step"><div class="help-num">8</div><p><strong>Diagram hotspots.</strong> In Stage 2, click the rows in the SVG diagram to reveal the answer. Build the table from blank on paper first, then use hotspots to verify.</p></div>
+		<div class="help-step"><div class="help-num">9</div><p><strong>Mock exam (Stage 7).</strong> Click Start to begin a 2h15 timed session. Questions are drawn from the embedded question bank. Mock answers do not affect your main error log.</p></div>
+		<div class="help-step"><div class="help-num">10</div><p><strong>Focus mode.</strong> Applies a subtle contrast boost. Use it to reduce visual distraction during active recall blocks.</p></div>
+		<div class="help-step"><div class="help-num">11</div><p><strong>Reset.</strong> Clears all progress, the timer, and the error log. Use only to start completely fresh.</p></div>
+		<div class="help-step"><div class="help-num">12</div><p><strong>Extend the tool.</strong> All content lives in three JavaScript arrays near the top of the script block: <span class="kbd">FLASHCARDS</span>, <span class="kbd">QUESTION_BANK</span>, and <span class="kbd">SAQS</span>. Append to these arrays to add more cards, questions, and SAQ practice content.</p></div>
+	</div>
+</div>
+
+<div class="topbar">
 		<div class="topbar-inner">
 			<div class="brand">
 				<div class="title">NEUR231/531 — 48h Offline Interactive Learning Pathway</div>
@@ -387,6 +455,7 @@
 					<strong id="nowStage">Stage --</strong>
 					<span class="small" id="nextBreak">Next break: --</span>
 				</div>
+				<button class="btn" id="btnHelp" aria-label="How to use this tool">? Help</button>
 				<button class="btn primary" id="btnStart">Start / Resume</button>
 				<button class="btn" id="btnFocus">Focus Mode</button>
 				<button class="btn danger" id="btnReset">Reset</button>
@@ -452,6 +521,7 @@
 		stageChecklist: {},
 		flashStats: {},
 		qStats: {},
+		saqProgress: {},   // {saqId+"_pass1": true, saqId+"_pass2": true}
 		lastStageId: "s0"
 	};
 
@@ -668,10 +738,91 @@
 		Flashcards
 	---------------------------- */
 	const FLASHCARDS = [
-		{ id:"fc_rmp_ek", stage:"s0", tags:["Neurobio","RMP"], q:"Why is resting membrane potential (~-65 mV) closer to EK than ENa?", a:"At rest, membrane permeability to K+ via leak channels dominates. K+ efflux drives Vm toward EK (~-90 mV). A small Na+ leak shifts Vm slightly positive to ~-65 mV. Na+/K+ ATPase maintains gradients (3 Na out, 2 K in).", refs:["Blueprint: Neurobio RMP (9 marks)"]},
-		{ id:"fc_ap_absref", stage:"s0", tags:["Neurobio","AP"], q:"Absolute refractory period: what causes it and why it enforces one-way propagation?", a:"Voltage-gated Na+ channels become inactivated (inactivation gate blocks pore). Until they deinactivate, no second AP can fire in that segment, so the wave cannot travel backward.", refs:["Quiz Neurobiology Q70","Practice MCQs"]},
-		{ id:"fc_syn_7steps", stage:"s1", tags:["Neurobio","Synapse"], q:"Chemical synapse: list the 7 steps examiners target.", a:"(1) AP arrives - VG Ca2+ open (2) Ca2+ enters - synaptotagmin binds (3) SNARE zip (synaptobrevin + syntaxin + SNAP-25) (4) Fusion/exocytosis (5) Receptor binding (iono/metabo) (6) Termination (reuptake/enzymes/diffusion) (7) Recycling (clathrin endocytosis; vesicular transporters reload).", refs:["Structured pathway Stage 4","Practice Q23/Q31/Q28"]},
-		{ id:"fc_iono_meta", stage:"s1", tags:["Neurobio","Receptors"], q:"Ionotropic vs metabotropic: the 4-feature memory hook.", a:"Structure (multi-subunit pore vs 7TM), Speed (ms vs sec), Signal (direct ion flow vs G-protein/2nd messengers), Scale (little amplification vs strong amplification).", refs:["Receptors master tables"]},
+		// RMP + AP
+		{ id:"fc_rmp_ek", stage:"s0", tags:["Neurobio","RMP"],
+		  q:"Why is resting membrane potential (~-65 mV) closer to EK than ENa?",
+		  a:"At rest, membrane permeability to K+ via leak channels dominates. K+ efflux drives Vm toward EK (~-90 mV). A small Na+ leak shifts Vm slightly positive to ~-65 mV. Na+/K+ ATPase maintains gradients (3 Na out, 2 K in).",
+		  refs:["Blueprint: Neurobio RMP (9 marks)"]},
+		{ id:"fc_ap_absref", stage:"s0", tags:["Neurobio","AP"],
+		  q:"Absolute refractory period: what causes it and why does it enforce one-way propagation?",
+		  a:"Voltage-gated Na+ channels become inactivated (inactivation gate blocks pore). Until they deinactivate, no second AP can fire in that segment regardless of stimulus strength. The segment behind the AP is always refractory, so propagation can only move forward.",
+		  refs:["SAQ 1 Variant B","Quiz Neurobiology Q70"]},
+		{ id:"fc_ap_threshold", stage:"s0", tags:["Neurobio","AP"],
+		  q:"What is threshold potential and what makes the AP all-or-nothing?",
+		  a:"Threshold ~-55 mV. Once reached, positive feedback fires: depolarisation opens more VG Na+ channels, more Na+ enters, more depolarisation. This regenerative loop drives the AP to full amplitude regardless of stimulus size. Below threshold = no AP. At or above threshold = full AP. Stimulus strength controls firing frequency, not amplitude.",
+		  refs:["SAQ 1","Week 2 LOs"]},
+		{ id:"fc_ap_channels", stage:"s0", tags:["Neurobio","AP"],
+		  q:"Na+ channel inactivation: what is the key exam distinction from 'closing'?",
+		  a:"Inactivation (ball-and-chain gate): channel is physically open but non-conducting because the inactivation gate blocks the pore. This is different from the channel simply closing. Critical distinction flagged by Adam for the exam. Deinactivation requires repolarisation to reset the gate back to closed-available.",
+		  refs:["SAQ 1 Stage 4 trap","Week 2 LOs"]},
+		// Synapse
+		{ id:"fc_syn_7steps", stage:"s1", tags:["Neurobio","Synapse"],
+		  q:"Chemical synapse: list the 7 steps examiners target.",
+		  a:"(1) AP arrives - VG Ca2+ channels open (2) Ca2+ enters - synaptotagmin binds Ca2+ (3) SNARE complex zips: synaptobrevin (vesicle) + syntaxin + SNAP-25 (membrane) (4) Vesicle fuses with presynaptic membrane (5) NT released by exocytosis, example: glutamate (6) Termination: reuptake/enzymes/diffusion (7) Recycling: clathrin-mediated endocytosis refills vesicles.",
+		  refs:["SAQ 2 model answer","Module 1"]},
+		{ id:"fc_snare_proteins", stage:"s1", tags:["Neurobio","Synapse"],
+		  q:"SNARE proteins: which is on the vesicle vs the membrane, and what do toxins do?",
+		  a:"Synaptobrevin (VAMP) = on the VESICLE (v-SNARE). Syntaxin + SNAP-25 = on the presynaptic membrane (t-SNAREs). Memory: V is for Vesicle. Botulinum toxin cleaves SNAREs at peripheral cholinergic terminals causing flaccid paralysis. Tetanus toxin cleaves synaptobrevin at inhibitory CNS synapses causing spastic paralysis.",
+		  refs:["SAQ 2 model answer","Module 1"]},
+		// Receptors
+		{ id:"fc_iono_meta", stage:"s1", tags:["Neurobio","Receptors"],
+		  q:"Ionotropic vs metabotropic: the 4-feature comparison.",
+		  a:"Structure: multi-subunit pore vs 7TM GPCR. Speed: milliseconds vs seconds. Signal: direct ion flow vs G-protein/second messengers. Scale: little amplification vs strong amplification. Examples ionotropic: AMPA, NMDA, GABA-A, nicotinic. Examples metabotropic: mGluR, muscarinic, GABA-B, dopamine D1/D2.",
+		  refs:["Module 3","Week 3 LOs"]},
+		{ id:"fc_ampa_nmda", stage:"s1", tags:["Neurobio","Receptors"],
+		  q:"AMPA vs NMDA: the 4 key differences.",
+		  a:"(1) Gating: AMPA = ligand only; NMDA = ligand AND voltage (Mg2+ block) plus glycine co-agonist. (2) Permeability: AMPA = Na+; NMDA = Na+ and Ca2+. (3) Mg2+ block: at rest the NMDA pore is blocked by Mg2+, expelled by postsynaptic depolarisation. (4) Role: AMPA = fast excitation; NMDA = plasticity and LTP via Ca2+ entry. Mnemonic: NMDA Needs Mg2+ kicked out.",
+		  refs:["Module 3","Week 3 LOs"]},
+		{ id:"fc_gaba_a", stage:"s1", tags:["Neurobio","Receptors"],
+		  q:"GABA-A: type, ion, inhibition mechanism, and drugs.",
+		  a:"Ionotropic Cl- channel. Cl- influx causes hyperpolarisation and/or shunting inhibition. Shunting: Cl- reversal ~-70 mV (near rest), so conductance increase short-circuits EPSPs without large voltage change. Drugs enhancing GABA-A: benzodiazepines (increase channel opening frequency), barbiturates (increase duration), alcohol. GABA-B is metabotropic, opens K+ channels.",
+		  refs:["Module 5","Week 3 LOs"]},
+		// Basal ganglia
+		{ id:"fc_bg_direct", stage:"s3", tags:["Neuroana","Basal ganglia"],
+		  q:"Direct pathway: trace it and explain how it promotes movement.",
+		  a:"Cortex -> striatum D1 MSNs (excited by dopamine via Gs) -> GPi inhibited -> thalamus disinhibited -> motor cortex excited = movement facilitated. Key concept: GPi is tonically active at rest, suppressing the thalamus. Direct pathway removes this brake. Mnemonic: D1 = Direct = Drive forward.",
+		  refs:["Module 8","Neuroana corpus striatum checklist"]},
+		{ id:"fc_bg_indirect", stage:"s3", tags:["Neuroana","Basal ganglia"],
+		  q:"Indirect pathway: trace it and explain how it suppresses movement.",
+		  a:"Cortex -> striatum D2 MSNs (inhibited by dopamine via Gi) -> GPe inhibited -> STN disinhibited -> GPi excited -> thalamus more inhibited = movement suppressed. Dopamine from SNc both excites D1 (direct) and inhibits D2 (indirect) = double promotion of movement. Loss of SNc = Parkinson's hypokinesia.",
+		  refs:["Module 8","Neuroana corpus striatum checklist"]},
+		// Tracts
+		{ id:"fc_dcml_cross", stage:"s3", tags:["Neuroana","Tracts"],
+		  q:"DCML vs spinothalamic: where does each pathway cross?",
+		  a:"DCML: 1st-order neuron ascends ipsilaterally in dorsal columns all the way to gracile/cuneate nuclei in the caudal medulla, THEN crosses as internal arcuate fibres forming the medial lemniscus. Spinothalamic: crosses within 1-2 segments of spinal cord entry (anterior white commissure). Clinical: Brown-Sequard = ipsilateral DCML loss + contralateral spinothalamic loss below the lesion.",
+		  refs:["Brainstem pathway notes","LO ascending pathways"]},
+		// Auditory
+		{ id:"fc_auditory_pathway", stage:"s4", tags:["Neurobio","Auditory"],
+		  q:"Central auditory pathway from cochlea to A1: all stations.",
+		  a:"Inner hair cells -> cochlear nuclei (dorsal + ventral, medulla) -> superior olivary nucleus (bilateral, pons; processes ITD/ILD for localisation) -> lateral lemniscus -> inferior colliculus (midbrain; reflex/orientation centre, not just a relay) -> medial geniculate nucleus MGN (thalamus) -> primary auditory cortex A1 (Brodmann 41/42, temporal lobe).",
+		  refs:["SAQ 3 Diagram C","Week 9 LOs"]},
+		{ id:"fc_hair_cell_k", stage:"s4", tags:["Neurobio","Auditory"],
+		  q:"Why does K+ ENTER hair cells? What did Adam flag as the 'weird' exam feature?",
+		  a:"Endolymph (scala media) is unusually HIGH in K+, opposite to normal ECF. So K+ flows DOWN its gradient into the hair cell when stereocilia tip-links pull open MET channels. K+ entry depolarises the cell -> Ca2+ channels open -> glutamate release onto spiral ganglion neurons. Hair cells do NOT fire APs. Spiral ganglion neurons do. Outer hair cells amplify via electromotility (prestin protein).",
+		  refs:["SAQ 3 Bonus","Week 9 LOs - Adam flagged this explicitly"]},
+		// Somatic sensation
+		{ id:"fc_somatic_2x2", stage:"s4", tags:["Neurobio","Somatic"],
+		  q:"The 2x2 mechanoreceptor matrix: small/large RF x rapid/slow.",
+		  a:"Small RF + Rapid = Meissner (flutter ~50 Hz, light touch, superficial). Small RF + Slow = Merkel (sustained pressure, texture, fine form, superficial). Large RF + Rapid = Pacinian (vibration ~250 Hz, deep dermis). Large RF + Slow = Ruffini (skin stretch, joint position, deep dermis). Mnemonic: My Most Precious Receptors. Capsule = mechanical high-pass filter = rapid adaptation.",
+		  refs:["SAQ 4 model answer","Week 10 LOs - very strong exam signal"]},
+		// Visual
+		{ id:"fc_visual_deficits", stage:"s4", tags:["Neuroana","Visual"],
+		  q:"Visual field deficits at each lesion site (5 sites in order).",
+		  a:"(1) Optic nerve: monocular blindness (one eye). (2) Optic chiasm midline: bitemporal hemianopia (nasal fibres cross, temporal fibres do not). (3) Optic tract: homonymous hemianopia (opposite visual field). (4) Optic radiations: quadrantanopia (upper radiation damage = lower visual field loss). (5) V1: homonymous hemianopia, often with macular sparing.",
+		  refs:["Neuroana visual system checklist","LGN and V1 notes"]},
+		// CNs and RAS
+		{ id:"fc_cn_smb", stage:"s1", tags:["Neuroana","Cranial nerves"],
+		  q:"Cranial nerves I-XII: S/M/B classification and one key function each.",
+		  a:"I Olfactory S smell. II Optic S vision. III Oculomotor M+PS eye movement + pupil. IV Trochlear M superior oblique. V Trigeminal B face sensation + mastication. VI Abducens M lateral rectus. VII Facial B facial expression + taste anterior 2/3. VIII Vestibulocochlear S hearing + balance. IX Glossopharyngeal B taste posterior 1/3 + swallowing. X Vagus B HR + breathing + digestion. XI Accessory M SCM + trapezius. XII Hypoglossal M tongue. Mnemonic: Some Say Marry Money But My Brother Says Big Brains Matter More.",
+		  refs:["Brainstem lecture notes","CN table fill-in drill"]},
+		{ id:"fc_ras_map", stage:"s1", tags:["Neuroana","Brainstem"],
+		  q:"RAS nucleus to neurotransmitter aerosol map (4 key pairs).",
+		  a:"Locus coeruleus (pons) = Noradrenaline. Raphe nuclei (midline all levels) = Serotonin. Pedunculopontine + laterodorsal tegmental (pons/midbrain) = Acetylcholine. Substantia nigra pars compacta + VTA (midbrain) = Dopamine. These ~100-200k neurons per nucleus project widely, shifting membrane potentials to control arousal, mood, attention, and autonomic tone.",
+		  refs:["Brainstem lecture","RAS table"]},
+		{ id:"fc_catecholamines", stage:"s1", tags:["Neurobio","NT"],
+		  q:"Catecholamine synthesis pathway and marker enzyme.",
+		  a:"Tyrosine -> L-DOPA -> Dopamine -> Noradrenaline -> Adrenaline. Rate-limiting enzyme = Tyrosine Hydroxylase (TH), also the immunocytochemistry marker for ALL catecholaminergic neurons. Serotonin: Tryptophan -> Tryptophan Hydroxylase. GABA: Glutamate -> GAD (glutamic acid decarboxylase). ACh: Choline + Acetyl-CoA -> ChAT. Mnemonic: Tyrants Drink Dark Naughty Ale.",
+		  refs:["Module 2","Neurobio marker enzymes table"]},
 	];
 
 	function dueFlashcards(){
@@ -1003,8 +1154,401 @@
 			correct:2,
 			explain:"Nernst depends on z, T, and concentrations; conductance is not required.",
 			taughtIn:["s0"]
+		},
+		// Synapse + receptors
+		{
+			id:"syn_ca_sensor", source:"Module 1 — Synaptic transmission", qNum:"M1-1",
+			subject:"Neurobio", topic:"Synapse", tags:["Ca2+ sensor","SNARE"],
+			prompt:"Which protein is the calcium sensor on synaptic vesicles that triggers SNARE-mediated fusion?",
+			options:["Syntaxin","SNAP-25","Synaptobrevin","Synaptotagmin","Complexin"],
+			correct:3,
+			explain:"Synaptotagmin sits on the vesicle membrane. It binds Ca2+ and drives the conformational change in the SNARE complex that forces vesicle-membrane fusion. Botulinum and tetanus toxins cleave SNARE proteins but do not block Ca2+ entry or synaptotagmin directly.",
+			taughtIn:["s1"]
+		},
+		{
+			id:"syn_toxins", source:"Module 1 — Synaptic transmission", qNum:"M1-2",
+			subject:"Neurobio", topic:"Synapse", tags:["Botulinum","Tetanus","SNARE"],
+			prompt:"Botulinum toxin causes flaccid paralysis; tetanus toxin causes spastic paralysis. What explains this difference given both cleave SNARE proteins?",
+			options:[
+				"Botulinum cleaves SNAREs at inhibitory CNS synapses; tetanus at motor nerve terminals",
+				"Botulinum cleaves SNAREs at peripheral cholinergic motor terminals; tetanus at inhibitory CNS synapses",
+				"Botulinum blocks Ca2+ channels; tetanus cleaves SNAREs",
+				"Botulinum increases NT release; tetanus reduces it",
+				"They target different SNARE proteins at the same synapse type"
+			],
+			correct:1,
+			explain:"Both are SNARE proteases. Botulinum acts peripherally at cholinergic (motor) terminals, preventing ACh release and causing flaccid paralysis. Tetanus travels retrogradely to inhibitory CNS synapses, cleaves synaptobrevin there, removes inhibition, and causes spastic paralysis.",
+			taughtIn:["s1"]
+		},
+		{
+			id:"syn_mini", source:"Module 1 — Synaptic transmission", qNum:"M1-3",
+			subject:"Neurobio", topic:"Synapse", tags:["Quantal","mEPP"],
+			prompt:"Miniature end-plate potentials (mEPPs) recorded at rest with no presynaptic AP represent:",
+			options:[
+				"Spontaneous firing of postsynaptic action potentials",
+				"Spontaneous release of a single vesicle (one quantum) of neurotransmitter",
+				"Leakage of neurotransmitter through damaged vesicle membranes",
+				"Background activity of voltage-gated Ca2+ channels",
+				"Spontaneous opening of postsynaptic Na+ channels"
+			],
+			correct:1,
+			explain:"A quantum equals the NT content of one vesicle. mEPPs (minis) are spontaneous single-vesicle release events recorded without a presynaptic AP. They are evidence that NT release is packaged in discrete units, supporting quantal theory.",
+			taughtIn:["s1"]
+		},
+		{
+			id:"rx_nmda_block", source:"Module 3 — Receptors", qNum:"M3-1",
+			subject:"Neurobio", topic:"Receptors", tags:["NMDA","Mg2+"],
+			prompt:"What blocks the NMDA receptor channel pore at resting membrane potential?",
+			options:["Na+","Cl-","Mg2+","Ca2+","Zn2+"],
+			correct:2,
+			explain:"Mg2+ sits in the NMDA channel pore at resting potential, physically blocking ion flow even when glutamate is bound. Postsynaptic depolarisation (e.g. from AMPA receptor activation) expels the Mg2+ block, allowing Ca2+ and Na+ to enter. This is why NMDA is both ligand-gated and voltage-dependent.",
+			taughtIn:["s1"]
+		},
+		{
+			id:"rx_nmda_coag", source:"Module 3 — Receptors", qNum:"M3-2",
+			subject:"Neurobio", topic:"Receptors", tags:["NMDA","Glycine"],
+			prompt:"In addition to glutamate binding and membrane depolarisation, NMDA receptor activation requires:",
+			options:["GABA","Dopamine","Glycine as co-agonist","Substance P","Acetylcholine"],
+			correct:2,
+			explain:"NMDA receptors require simultaneous binding of glutamate at the glutamate site AND glycine at the glycine/NR1 co-agonist site. Both must be occupied for the channel to open (provided Mg2+ block is also relieved by depolarisation).",
+			taughtIn:["s1"]
+		},
+		{
+			id:"rx_ampa_perm", source:"Module 3 — Receptors", qNum:"M3-3",
+			subject:"Neurobio", topic:"Receptors", tags:["AMPA","Na+"],
+			prompt:"Standard AMPA receptors (without GluA2 subunit editing) are primarily permeable to which ion?",
+			options:["Ca2+","K+ only","Na+ (and K+)","Cl-","Mg2+"],
+			correct:2,
+			explain:"Most AMPA receptors containing the edited GluA2 subunit are permeable to Na+ (and K+) but not Ca2+. NMDA receptors are the main Ca2+-permeable glutamate channels. Ca2+ entry through NMDA triggers LTP.",
+			taughtIn:["s1"]
+		},
+		{
+			id:"rx_ionoVmeta", source:"Module 3 — Receptors", qNum:"M3-4",
+			subject:"Neurobio", topic:"Receptors", tags:["Ionotropic","Metabotropic","Speed"],
+			prompt:"A researcher records a postsynaptic current that peaks within 2 ms of presynaptic stimulation. This speed most strongly indicates activation of:",
+			options:[
+				"A Gi-coupled metabotropic receptor",
+				"A Gq-coupled metabotropic receptor",
+				"An ionotropic (ligand-gated ion channel) receptor",
+				"A G-protein-coupled receptor linked to adenylyl cyclase",
+				"A second-messenger cascade involving PKA"
+			],
+			correct:2,
+			explain:"Ionotropic (ligand-gated) receptors produce postsynaptic currents within milliseconds because NT binding directly opens the channel pore. Metabotropic/GPCR responses are slower (hundreds of ms to seconds) due to intermediate G-protein and second-messenger steps.",
+			taughtIn:["s1"]
+		},
+		// Basal ganglia
+		{
+			id:"bg_caudate_putamen", source:"Module 7 — Basal ganglia anatomy", qNum:"M7-1",
+			subject:"Neuroana", topic:"Basal ganglia", tags:["Striatum","Internal capsule"],
+			prompt:"What structure separates the caudate nucleus from the putamen?",
+			options:["External capsule","Globus pallidus","Internal capsule (anterior limb)","Subthalamic nucleus","Corpus callosum"],
+			correct:2,
+			explain:"The anterior limb of the internal capsule passes between caudate and putamen. The head of the caudate bulges into the frontal horn of the lateral ventricle. Caudate + putamen together form the striatum and share the same embryological origin.",
+			taughtIn:["s3"]
+		},
+		{
+			id:"bg_cortex_target", source:"Module 7 — Basal ganglia anatomy", qNum:"M7-2",
+			subject:"Neuroana", topic:"Basal ganglia", tags:["Putamen","Caudate","Accumbens"],
+			prompt:"Motor and somatosensory cortex project primarily to which striatal structure?",
+			options:["Caudate nucleus","Nucleus accumbens","Putamen","Globus pallidus externa","Subthalamic nucleus"],
+			correct:2,
+			explain:"Motor/somatosensory cortex -> Putamen. Association cortex -> Caudate. Limbic cortex -> Nucleus accumbens (ventral striatum). Mnemonic: PutaMotor. This topographic organisation preserves functional channels through the basal ganglia.",
+			taughtIn:["s3"]
+		},
+		{
+			id:"bg_direct_vs_indirect", source:"Module 8 — Basal ganglia circuits", qNum:"M8-1",
+			subject:"Neuroana", topic:"Basal ganglia", tags:["Direct","Indirect","Dopamine"],
+			prompt:"How does dopamine from the substantia nigra pars compacta (SNc) act on D1 vs D2 medium spiny neurons?",
+			options:[
+				"Inhibits both D1 and D2 MSNs equally",
+				"Excites D1 MSNs (direct pathway) and inhibits D2 MSNs (indirect pathway)",
+				"Excites D2 MSNs (indirect) and inhibits D1 MSNs (direct)",
+				"Only acts on D2 MSNs; D1 requires cortical glutamate",
+				"Excites both equally, promoting both pathways simultaneously"
+			],
+			correct:1,
+			explain:"D1 MSNs couple to Gs/Gq: dopamine excites them, boosting the direct pathway (promotes movement). D2 MSNs couple to Gi: dopamine inhibits them, reducing the indirect pathway (also promotes movement). Both effects together = double promotion of desired movement. Loss of SNc dopamine in Parkinson's disease tips both pathways toward movement suppression.",
+			taughtIn:["s3"]
+		},
+		{
+			id:"bg_stn_lesion", source:"Module 8 — Basal ganglia circuits", qNum:"M8-2",
+			subject:"Neuroana", topic:"Basal ganglia", tags:["STN","Hemiballismus"],
+			prompt:"A 65-year-old develops sudden wild flinging movements of the left arm and leg. Imaging shows a lesion in the right hemisphere. Which structure is most likely damaged?",
+			options:["Right caudate nucleus","Right globus pallidus interna","Right subthalamic nucleus","Left subthalamic nucleus","Right thalamus"],
+			correct:2,
+			explain:"STN lesion causes hemiballismus (wild proximal flinging) contralaterally. The right STN normally excites the right GPi, which suppresses the thalamus. Without STN drive, GPi activity drops, the motor thalamus is disinhibited, and uncontrolled movement results on the LEFT side.",
+			taughtIn:["s3"]
+		},
+		// Auditory
+		{
+			id:"aud_hair_cell_type", source:"SAQ 3 — Auditory system", qNum:"A1",
+			subject:"Neurobio", topic:"Auditory", tags:["Hair cells","Transduction"],
+			prompt:"Which cochlear cells are the primary sensory transducers that synapse directly with spiral ganglion neurons (CN VIII)?",
+			options:["Outer hair cells (3 rows)","Inner hair cells (1 row)","Pillar cells (rods of Corti)","Supporting cells","Spiral ganglion neurons themselves"],
+			correct:1,
+			explain:"Inner hair cells (1 row) are the actual sensory transducers; ~95% of auditory nerve afferents contact them. Outer hair cells (3 rows) are motor amplifiers; they use prestin-based electromotility to amplify basilar membrane vibration by up to 1000x but they do not transmit the primary sensory signal to the brain.",
+			taughtIn:["s4"]
+		},
+		{
+			id:"aud_tonotopy", source:"SAQ 3 — Auditory system", qNum:"A2",
+			subject:"Neurobio", topic:"Auditory", tags:["Basilar membrane","Tonotopy"],
+			prompt:"The base of the basilar membrane responds best to high frequencies. Why?",
+			options:[
+				"It is closest to the oval window so sound reaches it last",
+				"It is wide and floppy, maximising resonance at high frequencies",
+				"It is narrow and stiff, giving it a high resonant frequency",
+				"It contains more outer hair cells than the apex",
+				"High-frequency hair cells are taller at the base"
+			],
+			correct:2,
+			explain:"Base = narrow + stiff = high resonant frequency = high frequency tuning. Apex = wide + floppy = low resonant frequency = low frequency tuning. This gradient is maintained tonotopically all the way to primary auditory cortex A1.",
+			taughtIn:["s4"]
+		},
+		{
+			id:"aud_itd_ild", source:"SAQ 3 — Auditory system Variant A", qNum:"A3",
+			subject:"Neurobio", topic:"Auditory", tags:["ITD","ILD","Localisation"],
+			prompt:"Interaural time differences (ITD) and interaural level differences (ILD) are processed by which respective nuclei of the superior olive?",
+			options:[
+				"ITD: lateral superior olive; ILD: medial superior olive",
+				"Both are processed in the medial superior olive",
+				"ITD: medial superior olive; ILD: lateral superior olive",
+				"Both are processed in the inferior colliculus only",
+				"ITD: cochlear nucleus; ILD: inferior colliculus"
+			],
+			correct:2,
+			explain:"ITD (interaural time difference) = medial superior olive. Uses coincidence detection of binaural timing differences; best for low frequencies. ILD (interaural level difference) = lateral superior olive. Uses head-shadow effects; best for high frequencies (above ~2000 Hz).",
+			taughtIn:["s4"]
+		},
+		// Visual
+		{
+			id:"vis_chiasm", source:"Neuroana visual system", qNum:"V1",
+			subject:"Neuroana", topic:"Visual", tags:["Optic chiasm","Visual field"],
+			prompt:"A patient has bitemporal hemianopia (cannot see either temporal visual field). Where is the lesion?",
+			options:["Right optic nerve","Left optic nerve","Optic chiasm","Right optic tract","Left visual cortex V1"],
+			correct:2,
+			explain:"At the optic chiasm, nasal fibres from each retina (carrying temporal visual field information) cross to the contralateral side. A midline chiasm lesion (e.g. pituitary adenoma pressing from below) disrupts both sets of crossing nasal fibres, causing bitemporal hemianopia.",
+			taughtIn:["s4"]
+		},
+		{
+			id:"vis_ganglion_ap", source:"Neuroana visual system", qNum:"V2",
+			subject:"Neuroana", topic:"Visual", tags:["Retina","Action potential","Ganglion cells"],
+			prompt:"Which retinal cells are the ONLY ones that generate conventional action potentials?",
+			options:["Rods","Cones","Bipolar cells","Ganglion cells","Horizontal cells"],
+			correct:3,
+			explain:"Rods, cones, horizontal, bipolar, and amacrine cells all use graded potentials. Ganglion cells are the only retinal neurons that fire action potentials. Their axons form the optic nerve.",
+			taughtIn:["s4"]
+		},
+		{
+			id:"vis_dark_current", source:"Neuroana visual system", qNum:"V3",
+			subject:"Neuroana", topic:"Visual", tags:["Dark current","cGMP","Phototransduction"],
+			prompt:"What maintains the photoreceptor 'dark current' in the absence of light?",
+			options:[
+				"High intracellular Na+ keeping channels closed",
+				"High intracellular cGMP keeping cGMP-gated channels open",
+				"Continuous activation of transducin by opsin",
+				"K+ leak channels in the outer segment",
+				"Constitutive activation of phosphodiesterase"
+			],
+			correct:1,
+			explain:"In darkness, guanylyl cyclase maintains high intracellular cGMP. cGMP keeps cGMP-gated Na+/Ca2+ channels open in the outer segment, producing an inward depolarising current (the dark current). The photoreceptor is depolarised (~-40 mV) and tonically releases glutamate. Light activates transducin -> phosphodiesterase -> breaks down cGMP -> channels close -> hyperpolarisation -> reduced glutamate release.",
+			taughtIn:["s4"]
+		},
+		// Brainstem tracts
+		{
+			id:"tracts_lemniscus_cross", source:"Brainstem pathway notes", qNum:"B1",
+			subject:"Neuroana", topic:"Ascending tracts", tags:["Medial lemniscus","Decussation"],
+			prompt:"Where do second-order neurons of the DCML pathway decussate to form the medial lemniscus?",
+			options:[
+				"At the level of spinal cord entry",
+				"In the mid-pons",
+				"In the caudal medulla (as internal arcuate fibres)",
+				"In the midbrain tegmentum",
+				"At the thalamus"
+			],
+			correct:2,
+			explain:"First-order DCML neurons ascend ipsilaterally in the dorsal columns to the gracile or cuneate nucleus in the caudal (closed) medulla. Second-order neurons then cross as internal arcuate fibres to form the contralateral medial lemniscus, which ascends through the brainstem to the VPL thalamus.",
+			taughtIn:["s3"]
+		},
+		{
+			id:"tracts_cst_decuss", source:"Brainstem pathway notes", qNum:"B2",
+			subject:"Neuroana", topic:"Descending tracts", tags:["Corticospinal","Pyramidal decussation"],
+			prompt:"Approximately what percentage of corticospinal tract fibres decussate at the pyramidal decussation in the caudal medulla?",
+			options:["25%","50%","75%","85%","100%"],
+			correct:3,
+			explain:"~85% of CST fibres decussate at the pyramidal decussation in the caudal medulla to form the lateral corticospinal tract. The remaining ~15% descend uncrossed as the ventral corticospinal tract. Lesions above the decussation cause contralateral weakness; lesions below cause ipsilateral weakness.",
+			taughtIn:["s3"]
+		},
+		{
+			id:"tracts_brownsq", source:"Brainstem pathway notes", qNum:"B3",
+			subject:"Neuroana", topic:"Ascending tracts", tags:["Brown-Sequard","Hemisection"],
+			prompt:"A right-sided spinal cord hemisection at T8 produces which combination of deficits below the lesion?",
+			options:[
+				"Bilateral loss of all modalities",
+				"Right-sided loss of pain/temperature; left-sided loss of fine touch and proprioception",
+				"Right-sided loss of fine touch and proprioception; left-sided loss of pain and temperature",
+				"Right-sided loss of all modalities; left side normal",
+				"Left-sided loss of all modalities; right side normal"
+			],
+			correct:2,
+			explain:"Brown-Sequard syndrome: DCML fibres travel ipsilaterally in the dorsal columns then cross in the medulla, so a right-sided cord lesion cuts the right DCML causing ipsilateral (right) fine touch and proprioception loss. Spinothalamic fibres cross within 1-2 segments in the cord, so right-side pain/temp fibres have already crossed to the left; cutting the right cord eliminates left-side pain/temp input from below the lesion.",
+			taughtIn:["s3"]
+		},
+		// Somatic sensation
+		{
+			id:"soma_meissmer_merkel", source:"SAQ 4 — Somatic sensation", qNum:"SS1",
+			subject:"Neurobio", topic:"Somatic sensation", tags:["Meissner","Merkel","Adaptation"],
+			prompt:"Both Meissner corpuscles and Merkel disks are found superficially with small receptive fields. What is the key functional difference?",
+			options:[
+				"Meissner detects vibration at ~250 Hz; Merkel detects flutter at ~50 Hz",
+				"Meissner is slowly adapting and detects sustained pressure; Merkel is rapidly adapting and detects flutter",
+				"Meissner is rapidly adapting and detects flutter (~50 Hz); Merkel is slowly adapting and detects sustained pressure and fine form",
+				"Meissner is encapsulated; Merkel is not encapsulated and is found in hairy skin only",
+				"There is no functional difference; both detect light touch equally"
+			],
+			correct:2,
+			explain:"Meissner corpuscle = rapidly adapting (capsule filters sustained pressure), small RF, detects flutter and light moving touch (~50 Hz), found in hairless skin. Merkel disk = slowly adapting, small RF, detects sustained pressure, fine texture and form discrimination. Swapping these is a very common exam error.",
+			taughtIn:["s4"]
+		},
+		{
+			id:"soma_dcml_vs_sth", source:"SAQ 4 Variant A", qNum:"SS2",
+			subject:"Neurobio", topic:"Somatic sensation", tags:["DCML","Spinothalamic","Pathways"],
+			prompt:"Which pair correctly matches each pathway to its modality and level of decussation?",
+			options:[
+				"DCML: pain/temp, crosses in spinal cord; Spinothalamic: fine touch, crosses in medulla",
+				"DCML: fine touch/vibration/proprioception, crosses in caudal medulla; Spinothalamic: pain/temperature, crosses in spinal cord",
+				"Both pathways carry all modalities and cross in the medulla",
+				"DCML crosses in the pons; spinothalamic crosses in the midbrain",
+				"DCML ends in VPm thalamus; spinothalamic ends in VPL thalamus"
+			],
+			correct:1,
+			explain:"DCML carries discriminative touch, vibration, and proprioception; 1st-order neuron ascends ipsilaterally, then crosses in the caudal medulla (medial lemniscus) to reach VPL. Spinothalamic carries pain, temperature, and crude touch; 2nd-order neuron crosses in the spinal cord (anterior white commissure) within 1-2 segments of entry, then ascends as spinal lemniscus to VPL.",
+			taughtIn:["s4"]
 		}
 	];
+
+	/* ---------------------------
+		SAQ practice sections
+	---------------------------- */
+	const SAQS = [
+		{
+			id:"saq_ap", stageId:"s0", title:"SAQ 1 — Action Potential (diagram labelling, 5 marks)", marks:5,
+			stages:[
+				{label:"Stage 1: Predict the question",
+				 html:`<p>Most likely format: a blank voltage-vs-time trace with 5 numbered points to label. Variant: identify the absolute refractory period on the trace, or label ionic events at each phase.</p>`},
+				{label:"Stage 2: Blurt (attempt before reading on)",
+				 html:`<p>On blank paper, draw the AP trace from memory. Label:</p><ul><li>5 phases + threshold + resting membrane potential</li><li>Ion movements at each phase</li><li>Channel states (activation gate and inactivation gate)</li></ul><p>Set a 5-minute timer. Do not peek.</p>`},
+				{label:"Stage 3: Check model answer",
+				 html:`<ol><li><strong>Resting membrane potential (~-65 to -80 mV):</strong> Na+/K+ ATPase maintaining gradients, K+ leak channels dominant.</li><li><strong>Threshold (~-55 mV):</strong> voltage-gated Na+ channels begin to open; all-or-nothing point.</li><li><strong>Overshoot/peak (~+30 to +40 mV):</strong> membrane potential becomes positive due to mass Na+ influx through voltage-gated Na+ channels.</li><li><strong>Repolarisation:</strong> Na+ channel inactivation (ball-and-chain blocks pore) plus K+ efflux through voltage-gated K+ channels.</li><li><strong>Hyperpolarisation/undershoot:</strong> K+ channels slow to close; membrane dips below RMP (E_K ~-80 mV) before returning to rest.</li></ol><table class="table" style="margin-top:10px"><tr><th>Phase</th><th>Na+ channel</th><th>K+ channel</th><th>Net ion movement</th></tr><tr><td>Rest</td><td>Closed</td><td>Closed</td><td>K+ leak out</td></tr><tr><td>Threshold</td><td>Opening</td><td>Closed</td><td>Na+ in</td></tr><tr><td>Peak</td><td>Inactivating</td><td>Opening</td><td>Na+ slowing, K+ starting</td></tr><tr><td>Repolarisation</td><td>Inactivated</td><td>Open</td><td>K+ out</td></tr><tr><td>Hyperpolarisation</td><td>De-inactivating (closed)</td><td>Slowly closing</td><td>K+ still out</td></tr></table>`},
+				{label:"Stage 4: Common traps",
+				 html:`<ul><li>Writing "Na+ channel closes" at the peak. It inactivates (open but non-conducting). Adam flagged this explicitly as a common exam error.</li><li>Forgetting absolute vs relative refractory: absolute = inactivation gate shut; relative = after-hyperpolarisation phase.</li><li>Confusing E_K (~-80 mV) with RMP (~-65 mV). The difference is why we dip during hyperpolarisation.</li></ul>`},
+				{label:"Stage 5: Variant questions",
+				 html:`<div class="callout" style="margin-bottom:8px"><strong>Variant A: Identify the absolute refractory period on the trace.</strong><br>Shade from the start of depolarisation through to the end of repolarisation (while Na+ channels are open or inactivated). No AP possible regardless of stimulus strength during this window.</div><div class="callout" style="margin-bottom:8px"><strong>Variant B: Why is propagation unidirectional?</strong><br>The membrane segment behind the AP is in absolute refractory period (Na+ channels inactivated), so the AP can only propagate forward into resting membrane.</div><div class="callout"><strong>Variant C: How does myelin change the trace?</strong><br>It does not change the trace shape but APs only regenerate at nodes of Ranvier (saltatory conduction), giving faster propagation velocity. Conduction velocity increases with diameter and myelination.</div>`}
+			]
+		},
+		{
+			id:"saq_synapse", stageId:"s1", title:"SAQ 2 — The Synapse (written text, 5 marks)", marks:5,
+			stages:[
+				{label:"Stage 1: Predict the question",
+				 html:`<p><strong>Strongest signal of any SAQ.</strong> Lecturer said in tutorial: "I think this is quite a common exam question to understand the processes involved in neurotransmitter release." Expect: "Describe the sequence of events leading to neurotransmitter release at a chemical synapse."</p>`},
+				{label:"Stage 2: Blurt (attempt before reading on)",
+				 html:`<p>Write the full sequence from memory in 5-7 numbered steps. Include named proteins. Nominate an example transmitter (glutamate or GABA). Aim for ~150 words. Set a 6-minute timer.</p>`},
+				{label:"Stage 3: Check model answer",
+				 html:`<p>When an action potential reaches the presynaptic terminal, it depolarises the membrane and opens <strong>voltage-gated Ca2+ channels</strong> at the active zone. <strong>Ca2+ influx</strong> raises local intracellular Ca2+, and Ca2+ binds to <strong>synaptotagmin</strong> (the calcium sensor on the synaptic vesicle). This triggers the <strong>SNARE complex</strong> to zip: synaptobrevin (v-SNARE on vesicle) pairs with syntaxin and SNAP-25 (t-SNAREs on presynaptic membrane), pulling the vesicle into the membrane. <strong>Fusion and exocytosis</strong> release the neurotransmitter (e.g. <strong>glutamate</strong>) into the synaptic cleft. NT diffuses and binds postsynaptic receptors. The vesicle membrane is recovered by <strong>clathrin-mediated endocytosis</strong> and refilled for reuse.</p><table class="table" style="margin-top:10px"><tr><th>Mark</th><th>What examiners count</th></tr><tr><td>1</td><td>AP arrives at terminal / depolarisation</td></tr><tr><td>2</td><td>Voltage-gated Ca2+ channels open, Ca2+ influx</td></tr><tr><td>3</td><td>Ca2+ binds synaptotagmin (Ca2+ sensor on vesicle)</td></tr><tr><td>4</td><td>SNARE complex (named: synaptobrevin / syntaxin / SNAP-25) drives vesicle fusion</td></tr><tr><td>5</td><td>Exocytosis of NT + named example (glutamate/GABA) + vesicle recycling via clathrin endocytosis</td></tr></table>`},
+				{label:"Stage 4: Common traps",
+				 html:`<ul><li>Saying "calcium enters and the vesicle fuses" without naming synaptotagmin or SNARE proteins. That is 2 marks lost.</li><li>Forgetting to nominate an example transmitter. Tutorial advised it "makes the markers very happy."</li><li>Omitting vesicle recycling (endocytosis). Easy 5th mark most students miss.</li><li>Confusing Na+ influx (AP propagation) with Ca2+ influx (NT release). Two different ions, two different channel types.</li></ul>`},
+				{label:"Stage 5: Variant questions",
+				 html:`<div class="callout" style="margin-bottom:8px"><strong>Variant A: Compare EPSPs and IPSPs.</strong><br>EPSP: depolarising, brings membrane toward threshold. Na+/Ca2+ influx via ionotropic receptors (AMPA, NMDA). NT: glutamate.<br>IPSP: hyperpolarising, drives membrane away from threshold. Cl- influx (GABA-A) or K+ efflux (GABA-B). NT: GABA, glycine. Both summate at the axon hillock.</div><div class="callout" style="margin-bottom:8px"><strong>Variant B: Quantal theory of NT release.</strong><br>NT is released in discrete quanta (= content of one vesicle). Discovered by Katz at the NMJ via mEPPs. A single AP releases multiple quanta probabilistically; response = sum of quanta released.</div><div class="callout"><strong>Variant C: Spatial vs temporal summation.</strong><br>Spatial: multiple inputs at different locations fire simultaneously, EPSPs summate at axon hillock.<br>Temporal: same synapse fires rapidly so successive EPSPs overlap before decaying. Combined depolarisation at hillock determines whether AP fires.</div>`}
+			]
+		},
+		{
+			id:"saq_auditory", stageId:"s4", title:"SAQ 3 — Auditory System (diagram labelling, 9 marks)", marks:9,
+			stages:[
+				{label:"Stage 1: Predict the question",
+				 html:`<p>Three plausible diagram types: (A) whole ear cross-section, (B) organ of Corti close-up, or (C) combined. Be fluent in all three. Vestibular content (especially VOR) may appear in MCQs.</p>`},
+				{label:"Stage 2: Blurt (all three diagrams)",
+				 html:`<ul><li>Diagram A: sketch the whole ear and label 9 structures.</li><li>Diagram B: sketch the organ of Corti and label 9-10 structures.</li><li>Diagram C: sketch the central auditory pathway from cochlea to A1.</li></ul>`},
+				{label:"Stage 3: Check model answers",
+				 html:`<p><strong>Diagram A — Whole ear (9 labels):</strong></p><ol><li>Pinna (funnels sound)</li><li>Auditory canal (external acoustic meatus)</li><li>Tympanic membrane (eardrum)</li><li>Malleus (hammer, 1st ossicle)</li><li>Incus (anvil, 2nd ossicle)</li><li>Stapes (stirrup, 3rd ossicle, hits oval window)</li><li>Oval window (impedance matching, small area / large force)</li><li>Eustachian tube (pressure equalisation with nasopharynx)</li><li>Cochlea + vestibulocochlear nerve (CN VIII)</li></ol><p><strong>Diagram B — Organ of Corti (10 labels):</strong></p><ol><li>Basilar membrane (tonotopic: base = high freq, apex = low freq)</li><li>Tectorial membrane (overlies hair cells; outer HC stereocilia embedded)</li><li>Reticular lamina (tight-junction layer separating endolymph from perilymph)</li><li>Outer hair cells (~3 rows; amplify via electromotility, prestin protein)</li><li>Inner hair cells (1 row; actual sensory transducers, synapse with spiral ganglion)</li><li>Stereocilia (tip links open K+ channels on deflection)</li><li>Rods of Corti / pillar cells (structural support, form tunnel of Corti)</li><li>Spiral ganglion (cell bodies of CN VIII auditory afferents)</li><li>Auditory nerve fibres (CN VIII)</li><li>Modiolus (central bony core of cochlea)</li></ol><p><strong>Diagram C — Central auditory pathway:</strong></p><p>Cochlea (inner hair cells) → cochlear nuclei (dorsal + ventral, medulla) → superior olivary nucleus (bilateral input, pons; ITD/ILD for localisation) → lateral lemniscus → inferior colliculus (midbrain; reflex/orientation centre) → medial geniculate nucleus MGN (thalamus) → primary auditory cortex A1 (Brodmann 41/42, temporal lobe)</p><div class="callout" style="margin-top:10px"><strong>Bonus — Unique hair cell physiology (exam trap):</strong><br>Endolymph in scala media is HIGH in K+ (opposite to normal ECF). Stereocilia deflection opens MET channels, K+ enters down its gradient → depolarisation → Ca2+ channels open → glutamate release onto spiral ganglion. Hair cells do NOT fire APs. Spiral ganglion neurons do. Outer hair cells amplify via prestin/electromotility.</div>`},
+				{label:"Stage 4: Common traps",
+				 html:`<ul><li>Labelling outer hair cells as the primary sensory cells. They amplify. Inner hair cells transduce.</li><li>Forgetting the inferior colliculus is a reflex/orientation centre, not just a relay.</li><li>Saying hair cells fire action potentials. They do not. Spiral ganglion neurons do.</li><li>Mixing up scala vestibuli (perilymph), scala media (endolymph, high K+), and scala tympani (perilymph).</li></ul>`},
+				{label:"Stage 5: Variant questions",
+				 html:`<div class="callout" style="margin-bottom:8px"><strong>Variant A: How is sound localised?</strong><br>ITD (interaural time difference): low frequencies; sound reaches near ear first. Processed in medial superior olive.<br>ILD (interaural level difference): high frequencies; head creates sound shadow. Processed in lateral superior olive.</div><div class="callout" style="margin-bottom:8px"><strong>Variant B: Basilar membrane tonotopy.</strong><br>Base = stiff and narrow = high frequencies. Apex = floppy and wide = low frequencies. Tonotopic map preserved all the way to A1.</div><div class="callout"><strong>Variant C: Vestibulo-ocular reflex (VOR).</strong><br>Head rotation → endolymph in semicircular canals lags → cupula deflects → hair cells depolarise → vestibular nerve fires → vestibular nuclei → CN III/IV/VI nuclei → extraocular muscles move eyes in the opposite direction to head at equal velocity → image stays stable on retina.</div>`}
+			]
+		},
+		{
+			id:"saq_somatic", stageId:"s4", title:"SAQ 4 — Somatic Sensation (fill in table, 5 marks)", marks:5,
+			stages:[
+				{label:"Stage 1: Predict the question",
+				 html:`<p><strong>Very strong exam signal.</strong> Lecturer said: "from today's lecture, I would really take in that table. I can't say it strongly enough." Expect a partially blank mechanoreceptor table to fill. Could be 4 rows x 2 columns (RF size + adaptation) or expanded to 5 rows x multiple columns.</p>`},
+				{label:"Stage 2: Blurt (attempt before reading on)",
+				 html:`<p>On blank paper, reproduce the full mechanoreceptor table from memory. Include: receptor, location, RF size, adaptation, modality, and encapsulated? Add a 5th row for free nerve endings. Set a 4-minute timer.</p>`},
+				{label:"Stage 3: Check model answer",
+				 html:`<table class="table"><tr><th>Receptor</th><th>Location</th><th>RF size</th><th>Adaptation</th><th>Modality</th><th>Encapsulated?</th></tr><tr><td>Meissner corpuscle</td><td>Dermal papillae (superficial)</td><td>Small</td><td>Rapid</td><td>Light touch, flutter (~50 Hz)</td><td>Yes</td></tr><tr><td>Merkel disk</td><td>Basal epidermis (superficial)</td><td>Small</td><td>Slow</td><td>Sustained pressure, texture, fine form</td><td>No (specialised)</td></tr><tr><td>Pacinian corpuscle</td><td>Deep dermis / subcutaneous</td><td>Large</td><td>Rapid</td><td>Vibration (~250 Hz), deep pressure</td><td>Yes (onion-like capsule)</td></tr><tr><td>Ruffini ending</td><td>Deep dermis</td><td>Large</td><td>Slow</td><td>Skin stretch, joint position</td><td>Yes</td></tr><tr><td>Free nerve ending</td><td>Throughout skin</td><td>Variable</td><td>Poor</td><td>Pain (nociception), temperature, itch</td><td>No</td></tr></table><p style="margin-top:10px"><strong>2x2 memory matrix (My Most Precious Receptors):</strong></p><table class="table"><tr><th></th><th>Small RF</th><th>Large RF</th></tr><tr><td><strong>Rapid adapt</strong></td><td>Meissner</td><td>Pacinian</td></tr><tr><td><strong>Slow adapt</strong></td><td>Merkel</td><td>Ruffini</td></tr></table><p style="margin-top:10px"><strong>Fibre types (often paired with this table):</strong></p><table class="table"><tr><th>Fibre</th><th>Diameter</th><th>Myelin</th><th>Speed</th><th>Modality</th></tr><tr><td>A-beta</td><td>Large</td><td>Heavy</td><td>~50 m/s</td><td>Touch, proprioception (all 4 mechanoreceptors above)</td></tr><tr><td>A-delta</td><td>Medium</td><td>Thin</td><td>~15 m/s</td><td>Sharp/fast pain, cold</td></tr><tr><td>C</td><td>Small</td><td>None</td><td>~1 m/s</td><td>Dull/slow pain, warmth, itch</td></tr></table>`},
+				{label:"Stage 4: Common traps",
+				 html:`<ul><li>Swapping Meissner and Merkel (both small RF, both superficial). Meissner = rapid (flutter), Merkel = slow (sustained).</li><li>Saying free nerve endings are encapsulated. They are not. The capsule is what creates rapid adaptation by acting as a mechanical filter.</li><li>Mixing up modalities: Pacinian = vibration (not pressure alone), Ruffini = stretch (not vibration).</li><li>Lecturer flagged: "Why we have encapsulated and not encapsulated nerve endings" as likely exam content.</li></ul>`},
+				{label:"Stage 5: Variant questions",
+				 html:`<div class="callout" style="margin-bottom:8px"><strong>Variant A: Compare DCML and spinothalamic pathways.</strong><br>DCML: discriminative touch, vibration, proprioception. Decussates in the caudal medulla (medial lemniscus) → VPL thalamus → S1.<br>Spinothalamic: pain, temperature, crude touch. Decussates at spinal level (1-2 segments of entry) → VPL → S1.<br>Brown-Sequard: ipsilateral DCML loss + contralateral spinothalamic loss below lesion.</div><div class="callout" style="margin-bottom:8px"><strong>Variant B: Why does adaptation differ between receptors?</strong><br>The capsule acts as a mechanical high-pass filter, absorbing sustained pressure so the nerve ending only fires at onset/offset (rapid adaptation). Non-encapsulated endings lack this filter and respond throughout the stimulus (slow or poor adaptation).</div><div class="callout"><strong>Variant C: What determines two-point discrimination?</strong><br>RF size and receptor density. Fingertips: small RFs, high density (~2 mm discrimination). Back: large RFs, low density (~40 mm).</div>`}
+			]
+		}
+	];
+
+	function renderSAQsForStage(stageId){
+		const matching = SAQS.filter(s => s.stageId === stageId);
+		if(matching.length === 0) return "";
+		return `<div class="h2">SAQ practice (${matching.map(s=>s.marks+"m").join(", ")} marks)</div>
+			${matching.map(saq => renderSAQCard(saq)).join("")}`;
+	}
+
+	function renderSAQCard(saq){
+		const prog = S.saqProgress || {};
+		const p1 = prog[saq.id+"_pass1"];
+		const p2 = prog[saq.id+"_pass2"];
+		const stagesHTML = saq.stages.map((st, idx) => `
+			<div class="saq-stage-row">
+				<button class="saq-toggle-btn" onclick="window.__toggleSAQBody('${saq.id}',${idx})" aria-expanded="false" id="${saq.id}_btn_${idx}">
+					<span>${escapeHTML(st.label)}</span>
+					<span aria-hidden="true" id="${saq.id}_ind_${idx}">+</span>
+				</button>
+				<div class="saq-body" id="${saq.id}_body_${idx}">${st.html}</div>
+			</div>`).join("");
+		return `
+			<div class="saq-card" id="saqcard_${saq.id}">
+				<div class="saq-card-title">
+					<span>${escapeHTML(saq.title)}</span>
+					<span class="badge">${saq.marks} marks</span>
+				</div>
+				${stagesHTML}
+				<div class="saq-done-row">
+					<span class="small">Track passes:</span>
+					<button class="pass-chip ${p1?"done":""}" onclick="window.__toggleSAQPass('${saq.id}','pass1')">
+						Pass 1 (with notes)
+					</button>
+					<button class="pass-chip ${p2?"done":""}" onclick="window.__toggleSAQPass('${saq.id}','pass2')">
+						Pass 2 (no notes, timed)
+					</button>
+				</div>
+			</div>`;
+	}
+
+	window.__toggleSAQBody = (saqId, idx) => {
+		const body = document.getElementById(`${saqId}_body_${idx}`);
+		const ind = document.getElementById(`${saqId}_ind_${idx}`);
+		const btn = document.getElementById(`${saqId}_btn_${idx}`);
+		if(!body) return;
+		const isOpen = body.classList.contains("open");
+		body.classList.toggle("open", !isOpen);
+		if(ind) ind.textContent = isOpen ? "+" : "-";
+		if(btn) btn.setAttribute("aria-expanded", String(!isOpen));
+	};
+
+	window.__toggleSAQPass = (saqId, pass) => {
+		if(!S.saqProgress) S.saqProgress = {};
+		const key = saqId+"_"+pass;
+		S.saqProgress[key] = !S.saqProgress[key];
+		saveState(S);
+		render();
+	};
 
 	function errorLogQuestions(){
 		const missed = [];
@@ -1255,11 +1799,47 @@
 					`).join("")}
 				</table>
 
+				<div class="h2">Exam-day strategy (from tutorials)</div>
+				<div class="callout" style="border-left-color:rgba(251,191,36,.75);background:rgba(251,191,36,.06)">
+					<strong>MCQ technique:</strong> Read every question carefully. Watch for "not", "except", "isn't". Form your answer in your head before looking at options. Never change an answer unless 100% certain. Flag hard ones and return; easy first.<br><br>
+					<strong>SAQ technique:</strong> Triage: easy ones first. Abbreviations are fine (LGN, MGN, BLA). Attempt every label even if uncertain; partial credit adds up.<br><br>
+					<strong>Mental prep:</strong> Sleep beats cramming. Eat, hydrate, toilet before the exam. Flip the frame: "what do I know about the brain?" not "I have to do this exam."
+				</div>
+
+				<div class="h2">Neurobiology exam: priority by marks</div>
+				<table class="pri-table">
+					<tr><th>Topic</th><th>MCQ</th><th>SAQ</th><th>Total</th><th>Priority</th></tr>
+					<tr><td>Synapse (incl. NT)</td><td>24</td><td>5</td><td><strong>29</strong></td><td><span class="badge r">Critical</span></td></tr>
+					<tr><td>Action potential</td><td>13</td><td>5</td><td><strong>18</strong></td><td><span class="badge r">Critical</span></td></tr>
+					<tr><td>Spinal + brain movement control</td><td>14</td><td>0</td><td><strong>14</strong></td><td><span class="badge o">High</span></td></tr>
+					<tr><td>Auditory + vestibular</td><td>2</td><td>9</td><td><strong>11</strong></td><td><span class="badge o">High (SAQ-heavy)</span></td></tr>
+					<tr><td>Resting membrane potential</td><td>9</td><td>0</td><td><strong>9</strong></td><td><span class="badge y">Medium</span></td></tr>
+					<tr><td>Somatic sensation</td><td>2</td><td>5</td><td><strong>7</strong></td><td><span class="badge y">Medium (SAQ)</span></td></tr>
+					<tr><td>Chemical sensors</td><td>7</td><td>0</td><td><strong>7</strong></td><td><span class="badge y">Medium</span></td></tr>
+					<tr><td>Visual processing</td><td>5</td><td>0</td><td><strong>5</strong></td><td><span class="badge g">Lower</span></td></tr>
+				</table>
+
+				<div class="h2">Neuroanatomy exam: priority by marks</div>
+				<table class="pri-table">
+					<tr><th>Topic</th><th>MCQ</th><th>SAQ</th><th>Total</th><th>Priority</th></tr>
+					<tr><td>Cerebrum</td><td>10</td><td>label 2 diagrams</td><td><strong>20</strong></td><td><span class="badge r">Critical</span></td></tr>
+					<tr><td>Brainstem / cranial nerves / RF</td><td>3</td><td>fill in blanks</td><td><strong>13</strong></td><td><span class="badge r">Critical</span></td></tr>
+					<tr><td>Visual system</td><td>11</td><td>0</td><td><strong>11</strong></td><td><span class="badge o">High</span></td></tr>
+					<tr><td>Corpus striatum</td><td>4</td><td>label diagram</td><td><strong>10</strong></td><td><span class="badge o">High</span></td></tr>
+					<tr><td>Neurons and glia</td><td>6</td><td>label diagram</td><td><strong>11</strong></td><td><span class="badge o">High</span></td></tr>
+					<tr><td>Development</td><td>4</td><td>label diagram</td><td><strong>7</strong></td><td><span class="badge y">Medium</span></td></tr>
+					<tr><td>Cerebellum</td><td>3</td><td>label diagram</td><td><strong>6</strong></td><td><span class="badge y">Medium</span></td></tr>
+					<tr><td>Peripheral NS + spinal cord</td><td>3</td><td>fill in blanks</td><td><strong>8</strong></td><td><span class="badge y">Medium</span></td></tr>
+					<tr><td>Neuroscience history + limbic + diencephalon</td><td>10</td><td>0</td><td><strong>10</strong></td><td><span class="badge g">Lower</span></td></tr>
+				</table>
+
 				<div class="h2">Decision rules (click-through)</div>
 				<div class="grid2">
 					${renderTree("landmarks")}
 					${renderTree("drugDecoder")}
 				</div>
+
+				${renderSAQsForStage("s0")}
 
 				<div class="h2">Flashcards due now</div>
 				${renderFlashcards()}
@@ -1267,11 +1847,61 @@
 		}
 		if(st.id==="s1"){
 			html += `
+				<div class="callout" style="border-left-color:rgba(255,77,77,.75);background:rgba(255,77,77,.06)">
+					<strong>Synapse (29 marks) + Action potential (18 marks) = 47/100 Neurobio marks.</strong> These two topics must be automatic before you move on.
+				</div>
+
+				<div class="h2">Synapse key facts</div>
+				<div class="callout">
+					<strong>SNARE proteins:</strong> Synaptobrevin (VAMP) = vesicle. Syntaxin + SNAP-25 = presynaptic membrane.<br>
+					<strong>Ca2+ sensor:</strong> Synaptotagmin (on vesicle, binds Ca2+ to trigger fusion).<br>
+					<strong>Toxins:</strong> Botulinum cleaves SNAREs at peripheral cholinergic terminals (flaccid). Tetanus cleaves at inhibitory CNS synapses (spastic).<br>
+					<strong>Recycling:</strong> Clathrin-mediated endocytosis after exocytosis. Easy 5th mark on SAQ 2.
+				</div>
+
+				<div class="h2">Neurotransmitter marker enzymes</div>
+				<table class="table">
+					<tr><th>Neuron type</th><th>Marker enzyme</th><th>Precursor</th></tr>
+					<tr><td>Catecholaminergic (DA/NA/Adrenaline)</td><td>Tyrosine hydroxylase (TH)</td><td>Tyrosine</td></tr>
+					<tr><td>Serotonergic</td><td>Tryptophan hydroxylase</td><td>Tryptophan</td></tr>
+					<tr><td>GABAergic</td><td>GAD (glutamic acid decarboxylase)</td><td>Glutamate</td></tr>
+					<tr><td>Cholinergic</td><td>ChAT (choline acetyltransferase)</td><td>Choline + acetyl-CoA</td></tr>
+				</table>
+
+				<div class="h2">Brainstem RAS: nucleus to NT map</div>
+				<table class="table">
+					<tr><th>Nucleus</th><th>Location</th><th>Neurotransmitter</th></tr>
+					<tr><td>Locus coeruleus</td><td>Pons</td><td>Noradrenaline</td></tr>
+					<tr><td>Raphe nuclei</td><td>Midline, all levels</td><td>Serotonin</td></tr>
+					<tr><td>Pedunculopontine + laterodorsal tegmental</td><td>Pons/midbrain</td><td>Acetylcholine</td></tr>
+					<tr><td>Substantia nigra pars compacta + VTA</td><td>Midbrain</td><td>Dopamine</td></tr>
+				</table>
+
+				<div class="h2">Cranial nerves I-XII quick reference</div>
+				<table class="table">
+					<tr><th>CN</th><th>Name</th><th>S/M/B</th><th>Key function</th></tr>
+					<tr><td>I</td><td>Olfactory</td><td>S</td><td>Smell (bypasses thalamus)</td></tr>
+					<tr><td>II</td><td>Optic</td><td>S</td><td>Vision</td></tr>
+					<tr><td>III</td><td>Oculomotor</td><td>M + PS</td><td>Eye movement, pupil constriction (EW nucleus)</td></tr>
+					<tr><td>IV</td><td>Trochlear</td><td>M</td><td>Superior oblique (only CN to exit dorsally)</td></tr>
+					<tr><td>V</td><td>Trigeminal</td><td>B</td><td>Face sensation + mastication</td></tr>
+					<tr><td>VI</td><td>Abducens</td><td>M</td><td>Lateral rectus</td></tr>
+					<tr><td>VII</td><td>Facial</td><td>B</td><td>Facial expression, taste anterior 2/3</td></tr>
+					<tr><td>VIII</td><td>Vestibulocochlear</td><td>S</td><td>Hearing + balance</td></tr>
+					<tr><td>IX</td><td>Glossopharyngeal</td><td>B</td><td>Taste posterior 1/3, swallowing, carotid sinus</td></tr>
+					<tr><td>X</td><td>Vagus</td><td>B</td><td>HR, breathing, digestion, throat sensation</td></tr>
+					<tr><td>XI</td><td>Accessory</td><td>M</td><td>SCM + trapezius</td></tr>
+					<tr><td>XII</td><td>Hypoglossal</td><td>M</td><td>Tongue movement</td></tr>
+				</table>
+				<div class="small" style="margin-top:6px">Mnemonic S/M/B: Some Say Marry Money But My Brother Says Big Brains Matter More.</div>
+
 				<div class="h2">Decision rules (core exam engines)</div>
 				<div class="grid2">
 					${renderTree("ionoMeta")}
 					${renderTree("inhibExcit")}
 				</div>
+
+				${renderSAQsForStage("s1")}
 
 				<div class="h2">Flashcards due now</div>
 				${renderFlashcards()}
@@ -1289,23 +1919,86 @@
 		}
 		if(st.id==="s3"){
 			html += `
+				<div class="h2">Ascending vs descending tracts: quick reference</div>
+				<table class="table">
+					<tr><th>Tract</th><th>Modality</th><th>Where it crosses</th><th>Final destination</th></tr>
+					<tr><td>DCML (medial lemniscus)</td><td>Fine touch, vibration, proprioception</td><td>Caudal medulla (internal arcuate fibres)</td><td>VPL thalamus → S1</td></tr>
+					<tr><td>Spinothalamic</td><td>Pain, temperature, crude touch</td><td>Spinal cord (within 1-2 segments)</td><td>VPL thalamus → S1</td></tr>
+					<tr><td>Spinocerebellar (dorsal)</td><td>Proprioception (lower limb)</td><td>Uncrossed</td><td>Cerebellum via inferior peduncle</td></tr>
+					<tr><td>Corticospinal (lateral)</td><td>Voluntary movement</td><td>Pyramidal decussation (~85%, caudal medulla)</td><td>Ventral horn motor neurons</td></tr>
+				</table>
+
+				<div class="h2">Basal ganglia circuit summary</div>
+				<div class="callout">
+					<strong>Baseline:</strong> GPi is tonically active, inhibiting the thalamus and suppressing movement by default.<br><br>
+					<strong>Direct pathway (GO):</strong> Cortex → striatum D1 MSNs → GPi inhibited → thalamus disinhibited → motor cortex excited = movement promoted.<br><br>
+					<strong>Indirect pathway (STOP):</strong> Cortex → striatum D2 MSNs → GPe inhibited → STN disinhibited → GPi excited → thalamus more inhibited = movement suppressed.<br><br>
+					<strong>Dopamine (from SNc):</strong> Excites D1 (boosts GO) + inhibits D2 (reduces STOP) = double promotion of movement.<br><br>
+					<strong>Parkinson's:</strong> SNc degeneration → less dopamine → less GO + more STOP = hypokinesia, rigidity, tremor.<br>
+					<strong>Hemiballismus:</strong> STN lesion → less GPi drive → less thalamic inhibition = wild proximal movements contralaterally.
+				</div>
+
+				<div class="h2">Corpus striatum anatomy</div>
+				<table class="table">
+					<tr><th>Term</th><th>Includes</th></tr>
+					<tr><td>Corpus striatum</td><td>Caudate + lentiform nucleus</td></tr>
+					<tr><td>Lentiform nucleus</td><td>Putamen + globus pallidus</td></tr>
+					<tr><td>Striatum</td><td>Caudate + putamen (+ nucleus accumbens = ventral striatum)</td></tr>
+					<tr><td>Basal ganglia (clinical)</td><td>Corpus striatum + subthalamic nucleus + substantia nigra</td></tr>
+				</table>
+				<div class="callout" style="margin-top:10px">
+					Motor cortex → <strong>Putamen</strong> | Association cortex → <strong>Caudate</strong> | Limbic cortex → <strong>Nucleus accumbens</strong><br>
+					Caudate separated from putamen by <strong>internal capsule anterior limb</strong>. Head of caudate bulges into frontal horn of lateral ventricle.
+				</div>
+
 				<div class="h2">Decision rules</div>
 				<div class="grid2">
 					${renderTree("ascdesc")}
 					${renderTree("strokeTerritory")}
 				</div>
+
 				<div class="h2">Flashcards due now</div>
 				${renderFlashcards()}
+
+				<div class="h2">Question bank</div>
+				${renderQuestionBank()}
 			`;
 		}
 		if(st.id==="s4"){
 			html += `
-				<div class="callout" style="border-left-color: rgba(251,191,36,.75); background: rgba(251,191,36,.06)">
-					<strong>Visual + Auditory + Somatic sensation</strong><br/>
-					This stage is diagram-heavy and pathway-heavy. Extend diagrams and add question coverage in <span class="kbd">DIAGRAMS</span> and <span class="kbd">QUESTION_BANK</span>.
+				<div class="h2">Visual pathway: lesion map</div>
+				<table class="table">
+					<tr><th>Lesion site</th><th>Visual field deficit</th></tr>
+					<tr><td>Optic nerve</td><td>Monocular blindness (one eye)</td></tr>
+					<tr><td>Optic chiasm (midline)</td><td>Bitemporal hemianopia (nasal fibres cross; temporal fields lost)</td></tr>
+					<tr><td>Optic tract</td><td>Homonymous hemianopia (contralateral field)</td></tr>
+					<tr><td>Upper optic radiation</td><td>Inferior quadrantanopia contralateral</td></tr>
+					<tr><td>Lower optic radiation</td><td>Superior quadrantanopia contralateral</td></tr>
+					<tr><td>V1 (calcarine cortex)</td><td>Homonymous hemianopia, often with macular sparing</td></tr>
+				</table>
+				<div class="callout" style="margin-top:10px">
+					<strong>LGN layers:</strong> 1-2 = magnocellular (motion, contrast). 3-6 = parvocellular (colour, detail).<br>
+					<strong>V1 (Brodmann 17):</strong> Layer 4C receives thalamic input. 4C-alpha = magno. 4C-beta = parvo.<br>
+					<strong>Dorsal stream (V1 → parietal):</strong> "where/how" pathway. <strong>Ventral stream (V1 → temporal):</strong> "what" pathway.<br>
+					<strong>Dark current:</strong> high cGMP in darkness holds cGMP-gated channels open → cell depolarised (~-40 mV) → tonic glutamate release. Light → transducin → PDE → cGMP breakdown → channels close → hyperpolarisation → less glutamate.
 				</div>
+
+				<div class="h2">Somatic sensation: DCML vs spinothalamic</div>
+				<table class="table">
+					<tr><th>Feature</th><th>DCML (medial lemniscus)</th><th>Spinothalamic</th></tr>
+					<tr><td>Modality</td><td>Fine touch, vibration, proprioception</td><td>Pain, temperature, crude touch</td></tr>
+					<tr><td>Fibres</td><td>A-beta (large, myelinated)</td><td>A-delta (fast pain) + C (slow pain)</td></tr>
+					<tr><td>1st-order ascent</td><td>Ipsilateral in dorsal columns</td><td>Enters dorsal horn, synapses immediately</td></tr>
+					<tr><td>Decussation</td><td>Caudal medulla (internal arcuate fibres)</td><td>Spinal cord (anterior white commissure, 1-2 segments)</td></tr>
+					<tr><td>Thalamic target</td><td>VPL</td><td>VPL (+ intralaminar for diffuse pain)</td></tr>
+					<tr><td>Cortical target</td><td>S1</td><td>S1</td></tr>
+				</table>
+
+				${renderSAQsForStage("s4")}
+
 				<div class="h2">Flashcards due now</div>
 				${renderFlashcards()}
+
 				<div class="h2">Question bank</div>
 				${renderQuestionBank()}
 			`;
@@ -1517,6 +2210,12 @@
 	}
 
 	function wireControls(){
+		// Help modal
+		const helpModal = document.getElementById("helpModal");
+		document.getElementById("btnHelp").onclick = () => { helpModal.classList.add("open"); };
+		document.getElementById("closeHelp").onclick = () => { helpModal.classList.remove("open"); };
+		helpModal.addEventListener("click", (e) => { if(e.target === helpModal) helpModal.classList.remove("open"); });
+
 		document.getElementById("btnStart").onclick = () => {
 			if(!S.startedAt) S.startedAt = now();
 			saveState(S);
