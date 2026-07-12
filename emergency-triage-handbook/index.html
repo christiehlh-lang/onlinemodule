@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Triage Handbook — Rapid Reference</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --danger-border: #fecaca;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --success: #059669;
+    --success-light: #ecfdf5;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+}
+
+.header {
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+    color: white;
+    padding: 20px 16px 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.4px; }
+.header p { margin-top: 2px; opacity: 0.85; font-size: 0.83rem; }
+
+/* Sticky nav + search */
+.toolbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    padding: 8px 12px;
+}
+.search-row { display: flex; gap: 8px; margin-bottom: 8px; }
+#search {
+    flex: 1; padding: 9px 14px; border: 1px solid var(--border); border-radius: 99px;
+    font-size: 16px; background: var(--bg);
+}
+#search:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); background: #fff; }
+#clear-search {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
+    border-radius: 99px; padding: 0 14px; font-size: 0.85rem; cursor: pointer; display: none;
+}
+.nav-tabs { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab {
+    flex-shrink: 0; padding: 6px 13px; border-radius: 99px; font-size: 0.82rem; font-weight: 600;
+    color: var(--text-muted); background: var(--bg); border: 1px solid var(--border);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.nav-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.nav-tab.rf.active { background: var(--danger); border-color: var(--danger); }
+
+.container { max-width: 860px; margin: 0 auto; padding: 16px 12px 60px; }
+
+section.chapter { display: none; }
+section.chapter.visible { display: block; }
+.chapter-title { font-size: 1.05rem; font-weight: 700; margin: 6px 4px 12px; color: var(--primary); }
+.chapter-title small { display: block; font-weight: 500; font-size: 0.78rem; color: var(--text-muted); }
+
+/* Cards */
+.card {
+    background: var(--card); border-radius: 12px; border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); overflow: hidden; margin-bottom: 12px;
+}
+.card-header {
+    padding: 12px 16px; font-weight: 600; font-size: 0.92rem;
+    display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+}
+.card-header .toggle { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); transition: transform 0.2s; }
+.card.open .card-header .toggle { transform: rotate(180deg); }
+.card-body { display: none; padding: 4px 16px 16px; font-size: 0.88rem; border-top: 1px solid var(--border); padding-top: 12px; }
+.card.open .card-body { display: block; }
+
+.card.redflag { border-color: var(--danger-border); }
+.card.redflag .card-header { color: var(--danger); }
+.card.keypoint { border-color: #bfdbfe; }
+.card.keypoint .card-header { color: var(--primary); }
+
+ul { padding-left: 20px; margin: 6px 0; }
+li { margin-bottom: 4px; }
+p { margin: 6px 0; }
+.card-body h4 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 12px 0 4px; }
+.card-body h4:first-child { margin-top: 2px; }
+
+.callout {
+    border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 0.86rem;
+}
+.callout.red { background: var(--danger-light); border: 1px solid var(--danger-border); }
+.callout.red strong { color: var(--danger); }
+.callout.blue { background: var(--primary-light); border: 1px solid #bfdbfe; }
+.callout.blue strong { color: var(--primary); }
+.callout.amber { background: var(--warning-light); border: 1px solid #fed7aa; }
+.callout.amber strong { color: var(--warning); }
+.callout.green { background: var(--success-light); border: 1px solid #a7f3d0; }
+.callout.green strong { color: var(--success); }
+
+/* Tables */
+.table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 8px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th, td { padding: 7px 9px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: var(--bg); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+td ul { padding-left: 16px; margin: 0; }
+
+.cat { display: inline-block; font-weight: 700; border-radius: 6px; padding: 1px 7px; font-size: 0.78rem; white-space: nowrap; }
+.cat1 { background: #fee2e2; color: #b91c1c; }
+.cat2 { background: #ffedd5; color: #c2410c; }
+.cat3 { background: #fef9c3; color: #a16207; }
+.cat4 { background: #dcfce7; color: #15803d; }
+.cat5 { background: #dbeafe; color: #1d4ed8; }
+
+.pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.pill { background: var(--bg); border: 1px solid var(--border); border-radius: 99px; padding: 3px 11px; font-size: 0.8rem; }
+.pill.red { background: var(--danger-light); border-color: var(--danger-border); color: var(--danger); font-weight: 600; }
+
+/* ABCDE grid for primary survey */
+.abcde-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 4px; }
+.abcde-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.abcde-item h3 { font-size: 0.85rem; margin-bottom: 4px; }
+.abcde-item h3 span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: var(--danger); color: #fff; border-radius: 6px; font-size: 0.8rem; margin-right: 7px; }
+.abcde-item ul { font-size: 0.82rem; padding-left: 18px; }
+
+.no-results { text-align: center; color: var(--text-muted); padding: 30px 10px; font-size: 0.9rem; display: none; }
+
+.disclaimer {
+    font-size: 0.75rem; color: var(--text-muted); margin-top: 24px; padding: 12px 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+}
+
+.expand-controls { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 10px; }
+.expand-controls button {
+    border: 1px solid var(--border); background: var(--card); color: var(--text-muted);
+    border-radius: 8px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer;
+}
+.expand-controls button:hover { color: var(--primary); border-color: var(--primary); }
+
+@media (max-width: 480px) {
+    th, td { padding: 6px 7px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Emergency Triage Handbook</h1>
+    <p>Rapid reference — ETEK 2nd ed (Ch 3–8) &amp; CENA primary survey red flags</p>
+</div>
+
+<div class="toolbar">
+    <div class="search-row">
+        <input type="search" id="search" placeholder="Search e.g. ectopic, delirium, dehydration…" autocomplete="off">
+        <button id="clear-search">Clear</button>
+    </div>
+    <nav class="nav-tabs" id="tabs">
+        <a class="nav-tab rf active" data-target="primary">🚩 Primary survey</a>
+        <a class="nav-tab" data-target="comm">Communication</a>
+        <a class="nav-tab" data-target="decisions">Decisions</a>
+        <a class="nav-tab" data-target="mh">Mental health</a>
+        <a class="nav-tab" data-target="preg">Pregnancy</a>
+        <a class="nav-tab" data-target="paeds">Paeds</a>
+        <a class="nav-tab" data-target="older">Older people</a>
+    </nav>
+</div>
+
+<div class="container">
+<div class="expand-controls">
+    <button id="expand-all">Expand all</button>
+    <button id="collapse-all">Collapse all</button>
+</div>
+
+<!-- ============ PRIMARY SURVEY RED FLAGS ============ -->
+<section class="chapter visible" id="primary">
+    <div class="chapter-title">Primary Survey — Variations &amp; Red Flags<small>CENA, Feb 2022 · quick assessment to identify actual/potential life threats needing immediate intervention &amp; escalation</small></div>
+
+    <div class="card redflag open">
+        <div class="card-header">🚩 Red flags by step (D-R-A-B-C-D-E)</div>
+        <div class="card-body">
+            <div class="abcde-grid">
+                <div class="abcde-item"><h3><span>1</span>Danger &amp; Response</h3><ul>
+                    <li>Infection prevention &amp; control risks</li>
+                    <li>Spills / chemicals / bodily fluid</li>
+                    <li>Fire / smoke, equipment, people</li>
+                    <li>Toys / books / items in the way</li>
+                    <li><strong>Abnormal or no response (AVPUC)</strong></li>
+                </ul></div>
+                <div class="abcde-item"><h3><span>2</span>Airway</h3><ul>
+                    <li>Unable to talk / swallow</li>
+                    <li>Can't protect airway; drooling</li>
+                    <li>Abnormal / absent airway sounds</li>
+                    <li>Tracheal deviation</li>
+                    <li>Soot / singed facial &amp; nasal hair</li>
+                </ul></div>
+                <div class="abcde-item"><h3><span>3</span>Breathing</h3><ul>
+                    <li>Brady- / tachypnoea</li>
+                    <li>Irregular breathing / chest wall movement</li>
+                    <li>Accessory muscle use, retraction, nasal flare</li>
+                    <li>Abnormal / absent breath sounds</li>
+                    <li>Central cyanosis</li>
+                </ul></div>
+                <div class="abcde-item"><h3><span>4</span>Circulation</h3><ul>
+                    <li>Brady- / tachycardia</li>
+                    <li>Cool, pale, mottled, clammy skin/limbs</li>
+                    <li>Absent, bounding or diminished pulses</li>
+                    <li>Delayed capillary refill</li>
+                    <li>Haemorrhage</li>
+                </ul></div>
+                <div class="abcde-item"><h3><span>5</span>Disability</h3><ul>
+                    <li>Altered conscious state (AVPUC)</li>
+                    <li>Hypo- / hyperglycaemia</li>
+                    <li>Abnormal body movements / weakness</li>
+                    <li>Severe headache; abnormal pupils</li>
+                    <li>Dysarthria</li>
+                </ul></div>
+                <div class="abcde-item"><h3><span>6</span>Exposure</h3><ul>
+                    <li>Hypo- / hyperthermia</li>
+                    <li>Abnormalities to skin</li>
+                </ul></div>
+            </div>
+            <div class="callout red"><strong>Don't forget "S"</strong> — Send for help when abnormalities are found at any stage, particularly if the patient is unresponsive.</div>
+        </div>
+    </div>
+
+    <div class="card keypoint">
+        <div class="card-header">💡 When to use the primary survey</div>
+        <div class="card-body">
+            <ul>
+                <li>Meeting every new patient</li>
+                <li>When a patient's status changes or deteriorates</li>
+                <li>To prioritise urgent care requirements</li>
+                <li>To know when to send for help</li>
+            </ul>
+            <p>Adaptations exist that include vital signs and presentation-specific versions (e.g. trauma).</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">📋 Triage red flag categories (ETEK Ch 2 framework)</div>
+        <div class="card-body">
+            <ul>
+                <li><strong>Environmental</strong> — hazards around the patient or triage area</li>
+                <li><strong>Clinical</strong> — concerning signs on general appearance and A–E</li>
+                <li><strong>Physiological</strong> — abnormal vital signs / track-and-trigger breaches</li>
+                <li><strong>Historical</strong> — high-risk history (mechanism, comorbidity, re-presentation)</li>
+            </ul>
+            <div class="callout blue"><strong>Always</strong> follow the ATS, do a primary survey (ABCDE) + targeted observations, use evidence-based pathways (e.g. sepsis), and ask: "Have I justified my triage category?" If in doubt, ask someone.</div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CH 3 COMMUNICATION ============ -->
+<section class="chapter" id="comm">
+    <div class="chapter-title">Ch 3 — Communication for Triage</div>
+
+    <div class="card open">
+        <div class="card-header">🗣️ The 3 triage communication steps</div>
+        <div class="card-body">
+            <ul>
+                <li><strong>1. Introduce yourself &amp; explain your role</strong> — avoid the word "triage": <em>"Hi, I'm ___, one of the nurses. My job is to ask you some questions and find out why you've come in today."</em> Avoid "What's your emergency?" / "Why didn't you go to your GP?"</li>
+                <li><strong>2. Obtain the history</strong> — open-ended first ("How can I help you?", "Can you tell me how this happened?"), then focused questions to include/exclude signs and symptoms.</li>
+                <li><strong>3. Conclude &amp; explain what happens next</strong> — give specific return triggers: a time to report back after medication, the symptom change that should bring them back (think red flags), and ask them to see you first if they want to leave.</li>
+            </ul>
+            <div class="callout blue"><strong>Refocusing tip:</strong> "What has changed in the last day or two to make you come in?" / "What are you worried about today?"</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">🤝 Principles for communicating at triage</div>
+        <div class="card-body">
+            <ul>
+                <li><strong>Respect &amp; empathy</strong> — ask what they like to be called; acknowledge pain/distress; never use stigmatising labels ("frequent flyer", "drug-seeking", "difficult"…)</li>
+                <li><strong>Safety &amp; trust</strong> — consider confidentiality; explain next steps; don't make promises you can't keep; ask permission before touching; don't invade personal space</li>
+                <li><strong>Plain language</strong> — short sentences, no jargon; ask them to repeat information back in their own words</li>
+                <li><strong>Non-threatening body language</strong> — smile, friendly tone, same level as patient, arms uncrossed, follow their lead on eye contact</li>
+            </ul>
+            <p>Person-centred + trauma-informed care: trust, collaboration, safety, choice, empowerment. Trauma can make annoyance escalate quickly and heighten sensitivity to negative non-verbal signals — provide trauma-informed care to everyone.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⏳ Explaining waits &amp; practical comforts</div>
+        <div class="card-body">
+            <p>Anxiety, uncertainty, lack of explanation and perceived unfairness all make waits feel longer. Explain the process, apologise for the wait, give estimated (not promised) times, and update people.</p>
+            <ul>
+                <li>"You're in the right place and we'll get to you as soon as we can — let us know if things change."</li>
+                <li>"We may have people who need life-saving treatment ahead of you — thank you for being patient."</li>
+            </ul>
+            <p><strong>Offer:</strong> blanket, quiet place, ear plugs (noise sensitivity), directions to food/drinks/toilets, parking advice.</p>
+            <div class="callout amber"><strong>Remember:</strong> annoyance is magnified when staff don't seem concerned or apologetic about the wait.</div>
+        </div>
+    </div>
+
+    <div class="card redflag">
+        <div class="card-header">🚩 Warning signs of aggression</div>
+        <div class="card-body">
+            <div class="pill-list">
+                <span class="pill red">Alcohol / drugs (esp. psychostimulants)</span>
+                <span class="pill red">Slurred speech, abusive / threatening</span>
+                <span class="pill red">Invading personal space, defiant</span>
+                <span class="pill red">Hostile expression, prolonged eye contact</span>
+                <span class="pill red">Restlessness, pacing, clenched fists/jaw</span>
+            </div>
+            <h4>Reduce the risk</h4>
+            <ul>
+                <li>Don't question the validity of the presentation; show empathy</li>
+                <li>Explain the process and reasons for the wait; give updates</li>
+            </ul>
+            <h4>Verbal de-escalation (3 steps)</h4>
+            <ul>
+                <li><strong>Get started</strong> — assess need for back-up, tell a team member, create a safe space, introduce yourself, invite conversation</li>
+                <li><strong>Listen &amp; identify the problem</strong> — clear simple words, short sentences, open questions, repeat/paraphrase, answer questions</li>
+                <li><strong>Find solutions</strong> — compromise, offer realistic choices, explain reasons for rules. "What can I do to help you feel safe here?"</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">🌏 Specific populations</div>
+        <div class="card-body">
+            <h4>First Nations people</h4>
+            <ul>
+                <li>Conversational / yarning approach; let the person tell their story — direct questioning may create inaccuracies</li>
+                <li>Quieter tone (loudness can be seen as aggressive); allow silence; be guided on eye contact; a nod may be acknowledgment, not agreement</li>
+                <li>Involve liaison officers / First Nations health workers; interpreter if English isn't primary language</li>
+            </ul>
+            <h4>Culturally &amp; linguistically diverse backgrounds</h4>
+            <ul>
+                <li>Stress can cause reversion to first language; use accredited interpreters — support person only as a last resort</li>
+                <li>Speak clearly at measured pace, face the patient, no slang; avoid yes/no questions — ask "What medicines have you had today?" not "Did you take your medicine?"</li>
+                <li>Symptoms may be expressed in spiritual, somatic or behavioural ways; never assume similarity within a culture</li>
+                <li>No interpreter available? Follow local policy, document how you interpreted, re-triage when one is available</li>
+            </ul>
+            <h4>Children &amp; parents</h4>
+            <ul>
+                <li>Younger: toys, bubbles, video distraction. Older: explain directly in age-appropriate language. Adolescents: may want privacy / to speak alone</li>
+                <li>Listen to caregiver concerns without interrupting</li>
+            </ul>
+            <h4>LGBTIQ+ patients</h4>
+            <ul>
+                <li>Don't assume heterosexuality; allow people to identify their gender; ask pronouns respectfully if uncertain</li>
+                <li>Use "partner" and "parent" if unsure; mirror the patient's own terms</li>
+            </ul>
+            <h4>Cognitive issues &amp; neurodiversity</h4>
+            <ul>
+                <li>Talk directly to the patient, normal tone; short sentences, concrete language, one question at a time; explain/show before doing</li>
+                <li>Allow processing time; check understanding regularly; never talk about the patient as if absent</li>
+                <li>Comfort: minimise noise/light/scents, avoid surprises or unexpected touch, keep support person nearby</li>
+                <li>Support people know what "normal" is — don't dismiss their concerns</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card keypoint">
+        <div class="card-header">💡 Speaking up &amp; handover</div>
+        <div class="card-body">
+            <p><strong>Graded assertiveness</strong> when concerned about safety:</p>
+            <ul>
+                <li><strong>PACE</strong> — Probe, Alert, Challenge, Emergency</li>
+                <li><strong>CUSS</strong> — Concern, Uncomfortable, unSafe, Stop</li>
+            </ul>
+            <p><strong>Pre-hospital handover:</strong> let the provider finish their structured handover before asking questions; record all pre-hospital treatment, including medications given.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CH 4 DECISION-MAKING ============ -->
+<section class="chapter" id="decisions">
+    <div class="chapter-title">Ch 4 — Decision-Making</div>
+
+    <div class="card open">
+        <div class="card-header">🧠 Fast &amp; slow thinking</div>
+        <div class="card-body">
+            <ul>
+                <li><strong>System 1 (fast)</strong> — intuitive pattern recognition (e.g. instantly spotting severe work of breathing). Efficient, but risks cognitive bias; limited with atypical presentations.</li>
+                <li><strong>System 2 (slow)</strong> — deliberate, systematic analysis. Use when no pattern fits or the picture is uncertain. More reliable, takes longer.</li>
+            </ul>
+            <div class="callout blue"><strong>Create space for system 2:</strong> take a full set of obs — counting RR and feeling a manual pulse gives you a quiet minute to think. Before allocating a category, stop and read your documentation; check for gaps and assumptions.</div>
+            <h4>Minimise errors when thinking fast</h4>
+            <ul>
+                <li>Focus on the patient in front of you; minimise distractions</li>
+                <li>Touch the patient — skin colour, temperature, perfusion</li>
+                <li>Don't assume — always check whether a feature is present or not</li>
+                <li>Use focused observations; verbalise key points so the patient can confirm</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⚖️ Common cognitive biases at triage</div>
+        <div class="card-body">
+            <div class="table-wrapper"><table>
+                <tr><th>Bias</th><th>What it looks like at triage</th></tr>
+                <tr><td><strong>Premature closure</strong></td><td>Concluding before a full assessment — e.g. "bad migraine" without asking if this one differs from their usual pattern</td></tr>
+                <tr><td><strong>Confirmation</strong></td><td>Febrile, tachycardic, lethargic child assumed viral — sepsis never considered</td></tr>
+                <tr><td><strong>Anchoring</strong></td><td>Fixating on the first piece of information ("the ham sandwich") and fitting everything to it</td></tr>
+                <tr><td><strong>Availability</strong></td><td>Frequent attender = "same as always"; or over-calling a rare disease you saw recently</td></tr>
+                <tr><td><strong>Inherited thinking</strong></td><td>Accepting someone else's assessment of urgency without your own</td></tr>
+                <tr><td><strong>Framing</strong></td><td>"You're not that sick, it'll be a long wait…" — nudges the patient to leave without safety-netting</td></tr>
+                <tr><td><strong>Overconfidence</strong></td><td>"They shouldn't have that much pain" — assuming reaction is behavioural</td></tr>
+                <tr><td><strong>Attribution error</strong></td><td>Blaming the patient (e.g. the smoker with COPD) — not relevant to urgency</td></tr>
+                <tr><td><strong>Cloven hoof</strong></td><td>Generalising one negative trait (dishevelled → "non-compliant")</td></tr>
+                <tr><td><strong>Gender bias</strong></td><td>Missing right shoulder/arm pain as possible ACS in women</td></tr>
+            </table></div>
+            <h4>Minimise the impact of bias</h4>
+            <ul>
+                <li>Everyone experiences situations differently — stick to the ATS framework</li>
+                <li>Previous presentations by the same patient can bias your judgement</li>
+                <li>Avoid assumptions; use memory tools and structure; minimise interruptions</li>
+            </ul>
+            <div class="callout amber"><strong>Non-clinical risk factors for bias:</strong> high volume, overcrowding, interruptions, hunger, stress, fatigue. Pressure and stress = mistakes — ask for help when you have a queue.</div>
+        </div>
+    </div>
+
+    <div class="card keypoint">
+        <div class="card-header">💡 Beginner tips from triage nurses</div>
+        <div class="card-body">
+            <ul>
+                <li>Always follow the ATS guideline; do a primary survey (ABCDE) and targeted observations</li>
+                <li>Use evidence-based algorithms for specific presentations (e.g. sepsis pathways)</li>
+                <li>Don't let location or departmental resources influence the category</li>
+                <li>Take your time to get it right — you will get quicker</li>
+                <li>Ask yourself: "Have I justified my triage category?" If in doubt, ask</li>
+                <li>Look after yourself: take breaks, seek support, self-monitor overload and fatigue</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CH 5 MENTAL HEALTH ============ -->
+<section class="chapter" id="mh">
+    <div class="chapter-title">Ch 5 — Psychological Distress &amp; Behavioural Disturbance</div>
+
+    <div class="card open">
+        <div class="card-header">📊 Mental Health Triage Tool — summary</div>
+        <div class="card-body">
+            <div class="table-wrapper"><table>
+                <tr><th>Cat</th><th>Description</th><th>Typical features</th></tr>
+                <tr><td><span class="cat cat1">1</span></td><td><strong>Definite danger to life</strong> (self or others)</td><td>Violent behaviour; possession of a weapon; major self-harm in ED; extreme agitation; bizarre/disoriented behaviour; command hallucinations the person can't resist; recent violent behaviour</td></tr>
+                <tr><td><span class="cat cat2">2</span></td><td><strong>Probable risk of danger</strong>; restrained; severe behavioural disturbance</td><td>Extreme agitation; physical/verbal aggression; confused, unable to cooperate; hallucinations/delusions/paranoia; needs restraint; high absconding risk; unable to wait safely; attempt or threat of self-harm; threat of harm to others</td></tr>
+                <tr><td><span class="cat cat3">3</span></td><td><strong>Possible danger</strong>; moderate behavioural disturbance; severe distress</td><td>Agitation/restlessness; intrusive behaviour; confusion; ambivalence about treatment; unlikely to wait; hallucinations/delusions; thought disorder; severe depression symptoms; withdrawn; suicidal ideation; situational crisis</td></tr>
+                <tr><td><span class="cat cat4">4</span></td><td><strong>Moderate distress</strong></td><td>No agitation; irritable without aggression; cooperative; coherent history; pre-existing MH disorder; anxiety/depression symptoms without suicidal ideation; willing to wait</td></tr>
+                <tr><td><span class="cat cat5">5</span></td><td><strong>No danger</strong></td><td>Cooperative, communicative, able to engage in a plan; known chronic symptoms; medication request or minor side effect; financial/social/accommodation/relationship problems</td></tr>
+            </table></div>
+            <div class="callout red"><strong>Command hallucinations the person can't resist → category 1. Threat of harm to others → category 2.</strong></div>
+        </div>
+    </div>
+
+    <div class="card redflag">
+        <div class="card-header">🚩 Suicide risk factors</div>
+        <div class="card-body">
+            <h4>All ages</h4>
+            <div class="pill-list">
+                <span class="pill">Mood disorder</span><span class="pill">Suicidal ideation</span><span class="pill">Relationship problems</span>
+                <span class="pill">Alcohol / drugs, intoxication</span><span class="pill">History of self-harm</span><span class="pill">Anxiety / stress disorders</span>
+                <span class="pill">Bereavement</span><span class="pill">Legal / employment problems</span><span class="pill">Male gender</span>
+                <span class="pill red">Access to means</span><span class="pill">Regional / remote</span><span class="pill">Racism &amp; trauma (First Nations)</span>
+                <span class="pill">Disability limiting activities</span><span class="pill">Pain</span><span class="pill">Hopelessness / helplessness</span>
+            </div>
+            <h4>Adolescents</h4>
+            <div class="pill-list">
+                <span class="pill">Hostility, impulsivity</span><span class="pill">Sexuality / gender identity stressors</span>
+                <span class="pill">Recent start of antidepressants</span><span class="pill">Friends who died by suicide</span>
+            </div>
+            <h4>Older people</h4>
+            <div class="pill-list">
+                <span class="pill">Social isolation</span><span class="pill">Fear of being a burden</span>
+                <span class="pill">Tension with caregivers</span><span class="pill">Recent accommodation change</span>
+            </div>
+            <div class="callout blue"><strong>Ask directly about suicidal thoughts</strong> — it does not increase risk. Sensitively framed, direct questions are best: thoughts now? plan? access to means? tried today?</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">❓ Useful assessment questions</div>
+        <div class="card-body">
+            <ul>
+                <li>"Things seem difficult at the moment — can you tell me more?" / "I can see you're feeling angry/anxious — can you tell me why?" (if silence persists, it may itself indicate serious illness — never force)</li>
+                <li>"Has anything happened today or recently that made you need help from us?" (stressors ↑ risk)</li>
+                <li>"Do you have any thoughts of suicide now? … Any plans? … Access to what you'd need? … Have you tried to take your life today?" (any yes ↑ risk)</li>
+                <li>"Have you tried, or wanted, to hurt yourself? Is this to release emotions?" (self-harm to release emotion has different intent to suicide)</li>
+                <li>"Do you have thoughts of harming someone else? A specific person?" (→ cat 2)</li>
+                <li>"Do you hear voices when no one is around? Are they telling you to do things you must obey?" (→ cat 1; don't press)</li>
+                <li>"Did someone bring you here?" (brought by police/paramedics = may not identify own needs; alone = greater risk of leaving)</li>
+                <li>Medications — prescribed &amp; taken? has any with them? (consider taking them into safekeeping) Drugs/alcohol today? (intoxication ↑ risk, ↓ capacity)</li>
+                <li>Past self-harm, mental illness, suicide attempts, medical conditions</li>
+                <li>"Do you feel safe to stay? Safe to tell me if anything changes?" (informs waiting location)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card keypoint">
+        <div class="card-header">💡 Must-dos &amp; behavioural disturbance</div>
+        <div class="card-body">
+            <ul>
+                <li><strong>Physical assessment first:</strong> primary survey A–E before the psychological assessment — don't assume distress is the only problem. Obs at the earliest time the person consents.</li>
+                <li><strong>Behavioural disturbance causes:</strong> medical (head trauma, thyroid, delirium, hypoglycaemia, encephalitis, toxins, pain — esp. intellectual disability), situational crisis, mental illness, intoxication/withdrawal.</li>
+                <li><strong>Always obtain (when safe):</strong> detailed history, physical exam, vital signs incl. conscious state, <strong>BGL</strong>.</li>
+                <li><strong>Reassess regularly</strong> — the clinical condition can change quickly.</li>
+                <li><strong>Psychostimulants</strong> (meth/ice/speed) can mimic paranoid psychosis: persecutory delusions, hallucinations, violent outbursts.</li>
+                <li><strong>Capacity check:</strong> can the person make an informed decision not to wait? Know local policy if not and absconding risk is high.</li>
+            </ul>
+            <h4>Where should they wait? Consider:</h4>
+            <ul>
+                <li>Severe distress? Likely to wait? Likely to ask for help if things change?</li>
+                <li>Under mental health service care or involuntary order? Responsible for young children? Danger to self/others?</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">👥 Group-specific considerations</div>
+        <div class="card-body">
+            <ul>
+                <li><strong>Thought disorder:</strong> message of safety; short sentences; repeat yourself; suggestions not orders; follow through on commitments; let them control disclosure.</li>
+                <li><strong>Culture:</strong> distress may present as spiritual, somatic or behavioural symptoms; suicide may be stigmatised — preface questions gently but still ask.</li>
+                <li><strong>First Nations:</strong> consider community norms before labelling hallucinations/delusions; shyness ≠ sadness; silence has many meanings; involve First Nations staff with permission; "social and emotional wellbeing" framing.</li>
+                <li><strong>Refugee backgrounds:</strong> assume possible trauma; specific questions about torture/trauma generally not advisable at triage.</li>
+                <li><strong>Young people:</strong> take suicidal thinking seriously always; see them alone for part of the assessment; depression may look like irritability, withdrawal, declining school performance; anger may mask shame or fear.</li>
+                <li><strong>Older people:</strong> think <strong>delirium</strong> with acute behaviour change; agitation may be depression; withdrawal may be hypoactive delirium; men &gt;80 have the highest suicide rate per capita; somatic complaints (insomnia, weight loss, pain) may mask depression.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CH 6 PREGNANCY ============ -->
+<section class="chapter" id="preg">
+    <div class="chapter-title">Ch 6 — Pregnancy (and up to 6 weeks postpartum)</div>
+
+    <div class="card redflag open">
+        <div class="card-header">🚩 Pregnancy red flags — high alert</div>
+        <div class="card-body">
+            <ul>
+                <li>Tachycardia + increased RR, with or without hypotension</li>
+                <li>PV bleeding + abdominal pain + amenorrhoea ± <strong>shoulder tip pain</strong></li>
+                <li>Severe pain — abdominal, chest or headache</li>
+                <li>Pre-eclampsia signs: hypertension, visual disturbance, persistent headache, RUQ pain</li>
+                <li>Reduced or absent foetal movements</li>
+                <li>Hypertension (≥140/90 mmHg)</li>
+                <li>Fever (maternity-adjusted threshold)</li>
+                <li>Breathlessness at rest or lying flat</li>
+                <li>Bright red blood loss more than 4 days postpartum</li>
+            </ul>
+            <div class="callout red"><strong>"A tachycardic patient is hypovolaemic until proved otherwise. Tachypnoea has a cardiorespiratory cause until proved otherwise. Attributing them to anxiety is naïve and dangerous."</strong></div>
+            <div class="callout amber"><strong>Compensation warning:</strong> pregnant women who are sick often look well for longer. Vital signs may stay stable even after losing a third of blood volume. Use maternal observation (track-and-trigger) charts. Full vitals on every pregnant woman.</div>
+        </div>
+    </div>
+
+    <div class="card redflag">
+        <div class="card-header">🚩 Ectopic pregnancy</div>
+        <div class="card-body">
+            <p><strong>Suspect ectopic in ALL women of child-bearing age with abdominal pain</strong> — many don't know (or don't say) they're pregnant. Have high suspicion of pregnancy in all women of child-bearing age.</p>
+            <ul>
+                <li>Lower abdominal unilateral pain</li>
+                <li>Light PV bleeding (often brown) after amenorrhoea</li>
+                <li>Shoulder tip pain</li>
+                <li>Shock</li>
+                <li>Less specific: generalised abdominal pain, diarrhoea, vomiting</li>
+                <li><strong>Syncope in early pregnancy may indicate ectopic</strong></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">🤰 Common presentations by stage</div>
+        <div class="card-body">
+            <h4>Under 20 weeks</h4>
+            <ul>
+                <li><strong>PV bleeding</strong> (most common) — miscarriage (threatened / inevitable / complete / incomplete / septic), ectopic</li>
+                <li><strong>Nausea &amp; vomiting</strong> — hyperemesis gravidarum: severe fluid/electrolyte disturbance, VTE risk</li>
+                <li><strong>Abdominal pain</strong> — miscarriage, ectopic, implantation, infection</li>
+            </ul>
+            <h4>Over 20 weeks</h4>
+            <ul>
+                <li><strong>PV bleeding</strong> — pre-term rupture of membranes / labour; antepartum haemorrhage (&gt;15 mL from 20 wks): placenta praevia (visible, usually painless), placental abruption</li>
+                <li><strong>Abdominal pain</strong> — placental abruption (tense, hard abdomen; blood loss may be concealed); pre-term/term labour</li>
+                <li><strong>Hypertension ≥140/90</strong> — pre-eclampsia; HELLP (haemolysis, elevated liver enzymes, low platelets). Also: headache, vision changes, epigastric/RUQ pain, non-dependent oedema, ↓foetal movements</li>
+            </ul>
+            <h4>Up to 6 weeks postpartum</h4>
+            <ul>
+                <li><strong>PPH</strong> — ≥500 mL from genital tract. Primary: &lt;24 h; secondary: 24 h–6 wks. Retained products → infection &amp; PPH risk</li>
+                <li><strong>Pain</strong> — wound infection (Caesarean/episiotomy), mastitis, retained products</li>
+                <li><strong>Hypertension</strong> — eclampsia / pre-eclampsia (seizure possible up to 2 weeks postpartum)</li>
+                <li><strong>Neuro symptoms</strong> — seizure (eclampsia), stroke (cerebral venous thrombosis more common postpartum)</li>
+                <li><strong>Psychological</strong> — postnatal depression, postpartum psychosis</li>
+                <li><strong>Palpitations / SOB</strong> — postpartum cardiomyopathy, amniotic fluid embolus, PE, heart failure</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">🩺 A–E: what pregnancy changes</div>
+        <div class="card-body">
+            <div class="table-wrapper"><table>
+                <tr><th></th><th>Physiology</th><th>Watch for</th></tr>
+                <tr><td><strong>A</strong></td><td>↑ airway vascularisation &amp; mucosal oedema</td><td>Airway injury/swelling → higher risk of compromise</td></tr>
+                <tr><td><strong>B</strong></td><td>↑ tidal volume (RR unchanged); O₂ consumption ↑20%; SpO₂ normally &gt;95%</td><td>Small maternal SpO₂ drops severely affect the foetus; asthma worsens in ⅓; ↑PE risk (breathlessness + tachycardia); breathlessness at rest / needing multiple pillows = possible cardiac failure or PE</td></tr>
+                <tr><td><strong>C</strong></td><td>HR ↑10–15 bpm; vasodilatation; blood volume ↑40–50%; diastolic BP lowest 2nd trimester; CO ↑30–50%</td><td>HTN &gt;140/90 = pre-eclampsia risk (ICH can occur at relatively mild HTN); spontaneous arterial dissection; ↑DVT risk; concealed haemorrhage (abruption) may not change HR/BP initially; new arrhythmias (e.g. SVT); unmasked cardiac disease</td></tr>
+                <tr><td><strong>D</strong></td><td>Circulatory changes as above</td><td>↑ risk of cerebral haemorrhage (esp. SAH); hypoglycaemia in insulin-dependent diabetes (early pregnancy)</td></tr>
+                <tr><td><strong>E</strong></td><td>Febrile response ↓; joints/ligaments lax; organ position shifts with gestation</td><td>↑ infection &amp; sepsis risk — a raised temperature is concerning even though infection can occur without it; hard, tender abdomen is a concerning sign; shoulder tip pain = possible ruptured ectopic</td></tr>
+            </table></div>
+            <div class="callout blue"><strong>Listen to the woman's intuition</strong> — be alert if she says something isn't right, even if she can't describe the specific problem.</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">🔍 Focused assessment &amp; other considerations</div>
+        <div class="card-body">
+            <h4>Focused questions</h4>
+            <ul>
+                <li>Pregnancy status, gestation, ultrasound this pregnancy?</li>
+                <li>Previous ectopics, STIs, gynae surgery, IVF, contraception (incl. IUD)</li>
+                <li>Previous births &amp; delivery types</li>
+                <li>PV loss: volume (pad count helps categorise) &amp; colour — bright red = active; brownish = old</li>
+                <li>Foetal movements reduced/absent?</li>
+            </ul>
+            <h4>Sepsis</h4>
+            <ul><li>↑ risk in pregnancy, presents differently — use maternal obs charts and the local sepsis pathway; borderline obs across several parameters warrant a location with regular review</li></ul>
+            <h4>Imminent birth</h4>
+            <ul>
+                <li>Strong regular contractions, low back pain, vaginal/rectal pressure, urge to push or involuntary pushing with grunting</li>
+                <li><strong>Cord on show:</strong> position the woman kneeling, head down, hips high to reduce cord pressure</li>
+            </ul>
+            <h4>Trauma</h4>
+            <ul><li>Even minor injuries are linked to abruption, pre-term labour, foeto-maternal haemorrhage, uterine rupture, foetal loss. Apply usual trauma criteria + uterus/placenta/foetus. After 20 wks ask: baby moving since? PV bleeding? abdominal pain?</li></ul>
+            <h4>Domestic &amp; family violence</h4>
+            <ul><li>More common and severe in pregnancy. High alert when: depression/anxiety/self-harm/somatic symptoms; story doesn't match symptoms; repeated attendances; reluctant to speak in front of partner. Follow local escalation.</li></ul>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CH 7 PAEDIATRICS ============ -->
+<section class="chapter" id="paeds">
+    <div class="chapter-title">Ch 7 — Paediatrics<small>child &lt;18 y · infant &lt;1 y · neonate &lt;4 wks</small></div>
+
+    <div class="card redflag open">
+        <div class="card-header">🚩 Paediatric red flags — serious illness / rapid deterioration</div>
+        <div class="card-body">
+            <div class="pill-list">
+                <span class="pill red">Respiratory distress</span>
+                <span class="pill red">Acute pallor</span>
+                <span class="pill red">Decreased activity / drowsiness</span>
+                <span class="pill red">Floppiness</span>
+                <span class="pill red">Inconsolable distress</span>
+                <span class="pill red">Intake &lt;½ usual in 24 h</span>
+                <span class="pill red">&lt;4 wet nappies / 24 h</span>
+                <span class="pill red">Looks unwell</span>
+                <span class="pill red">Parental concern</span>
+                <span class="pill red">Re-presentation</span>
+                <span class="pill red">&lt;3 months + fever or temp &lt;36 °C</span>
+            </div>
+            <div class="callout amber"><strong>Normal vital signs can be falsely reassuring</strong> — seriously ill children may initially appear stable then deteriorate rapidly. Elevated RR predicts deterioration better than HR or BP. Hypotension is a very late sign. Grunting = significant respiratory disease.</div>
+        </div>
+    </div>
+
+    <div class="card redflag">
+        <div class="card-header">🚩 Low-frequency, HIGH-RISK paediatric presentations</div>
+        <div class="card-body">
+            <div class="table-wrapper"><table>
+                <tr><th>Feature</th><th>Think of</th></tr>
+                <tr><td>Pale, floppy episode in an infant</td><td>Anaphylaxis, intussusception</td></tr>
+                <tr><td>Sudden-onset abdominal pain</td><td>Testicular or ovarian torsion — urgent surgery. Ask about the genitals; torsion may present as abdominal pain only. Also consider DKA in non-specific abdominal pain</td></tr>
+                <tr><td>Tachycardia, especially afebrile</td><td>Sepsis</td></tr>
+                <tr><td>Bilious (green) vomiting</td><td>Bowel obstruction</td></tr>
+                <tr><td>Exercise-induced collapse</td><td>Cardiac cause</td></tr>
+                <tr><td>Sudden neuro symptoms in a well child</td><td>Stroke (often missed — focal signs, poor coordination, headache, new seizures + neuro signs)</td></tr>
+                <tr><td>Magnets &amp; button batteries</td><td>Urgent removal</td></tr>
+                <tr><td>Non-blanching rash</td><td>Meningococcal disease</td></tr>
+                <tr><td>Severe mechanism</td><td>Fall &gt;2 m, MVC &gt;60 km/h, ejection/rollover, extrication &gt;30 min, same-car death, pedestrian, bike/motorbike &gt;30 km/h</td></tr>
+                <tr><td>Intent to harm self/others</td><td>Suggests category 2</td></tr>
+                <tr><td>Delayed presentation / inconsistent history</td><td>Child at risk of harm</td></tr>
+            </table></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">📊 Primary survey findings → triage category (children)</div>
+        <div class="card-body">
+            <div class="table-wrapper"><table>
+                <tr><th></th><th><span class="cat cat1">1</span></th><th><span class="cat cat2">2</span></th><th><span class="cat cat3">3</span></th><th><span class="cat cat4">4</span>/<span class="cat cat5">5</span></th></tr>
+                <tr><td><strong>Airway</strong></td><td>Obstruction; partial obstruction (stridor, drooling) with severe distress; immediate risk</td><td>Partial obstruction with moderate distress; imminent risk</td><td>Stridor only with activity, no drooling, minimal distress</td><td>No signs of obstruction</td></tr>
+                <tr><td><strong>Breathing</strong></td><td>Respiratory arrest; hypoventilation; severe accessory muscle use / retraction; acute cyanosis</td><td>Moderate accessory muscle use / retraction; tachypnoea; pallor</td><td>Mild accessory muscle use / retraction; normal perfusion</td><td>No respiratory distress</td></tr>
+                <tr><td><strong>Circulation</strong></td><td>Arrest; severe bradycardia (HR &lt;60 in infant); absent peripheral pulses; cold/clammy/mottled; severe tachycardia; CRT &gt;4 s; uncontrolled bleeding</td><td>Weak/thready pulses; pale, cool; moderate tachycardia; CRT 3–4 s; severe dehydration (&gt;5 signs); severe blood loss</td><td>Palpable pulses; pale, warm; mild tachycardia; CRT 2 s; moderate dehydration (3–5 signs)</td><td>No haemodynamic compromise; &lt;3 dehydration signs</td></tr>
+                <tr><td><strong>Disability</strong></td><td>Unresponsive / pain only; ongoing seizure</td><td>GCS &lt;13; lethargic (returns to sleep, no eye contact); ↓tone; focal signs; severe pain; <strong>BGL &lt;3 mmol/L</strong></td><td>Head injury with brief LOC, now alert; tired-looking, eye contact when disturbed; moderately severe pain</td><td>Normal GCS; quiet but interacting → smiling/playing; mild/no pain</td></tr>
+                <tr><td><strong>Exposure</strong></td><td></td><td>Fever with lethargy</td><td></td><td></td></tr>
+                <tr><td><strong>Other</strong></td><td></td><td>Major fracture; (partial) amputation; suspected sepsis (unstable); suspected testicular torsion; overdose/toxic ingestion</td><td>Parietal/occipital/temporal haematoma after fall in &lt;2 y; limb with altered sensation or acutely absent pulse; stable neonate; sepsis (stable); child at risk of abuse / suspected NAI</td><td></td></tr>
+            </table></div>
+            <p><strong>Dehydration signs (count them):</strong> ↓tissue turgor, ↓CRT, sunken eyes, absent tears, dry mucous membranes, ↓urine/wet nappies, tachycardia, weak pulse, reduced activity, looks unwell. Severity = number of signs, not any single sign.</p>
+            <p><strong>ATS paediatric-specific descriptors:</strong> severely shocked child/infant = <span class="cat cat1">1</span> · stable neonate = <span class="cat cat3">3</span> · child at risk of abuse / suspected NAI = <span class="cat cat3">3</span></p>
+        </div>
+    </div>
+
+    <div class="card redflag">
+        <div class="card-header">🚩 Head injury — red flags for serious brain injury</div>
+        <div class="card-body">
+            <div class="table-wrapper"><table>
+                <tr><th>Age</th><th>Feature</th></tr>
+                <tr><td><strong>All</strong></td><td>GCS ≤14 or altered mental status; severe mechanism; post-traumatic seizures; abnormal neuro exam</td></tr>
+                <tr><td><strong>&lt;2 years</strong></td><td>Palpable skull fracture; occipital/parietal/temporal scalp haematoma; LOC ≥5 s; not acting normally per parent</td></tr>
+                <tr><td><strong>≥2 years</strong></td><td>Base of skull signs (haemotympanum, raccoon eyes, CSF otorrhoea/rhinorrhoea, Battle's sign); LOC; vomiting (with other risk factors); severe headache</td></tr>
+            </table></div>
+        </div>
+    </div>
+
+    <div class="card keypoint">
+        <div class="card-header">💡 Assessment pearls</div>
+        <div class="card-body">
+            <ul>
+                <li><strong>Observe before touching</strong> — general appearance from a distance: perfusion, respiratory effort, alertness, behaviour, tone, interest in surroundings. "Looks sick" is a predictor of significant illness.</li>
+                <li><strong>PAT</strong> (Paediatric Assessment Triangle): appearance, work of breathing, circulation to skin.</li>
+                <li><strong>Airway:</strong> small swelling or foreign body can compromise; stridor volume/pitch does NOT indicate severity — assess work of breathing instead. Keep cervical spine suspicion mechanism-based.</li>
+                <li><strong>Breathing:</strong> look for nasal flaring, head bobbing; expose the chest for retractions; count RR. In infants, ask about feeding — reduced feeding can signal respiratory distress and severe disease.</li>
+                <li><strong>Circulation:</strong> darker skin — pallor/mottling/CRT hard to see; use warmth, pulse volume/rate, nail beds, conjunctiva, palmar creases.</li>
+                <li><strong>Disability:</strong> rely on parents for what's normal; low BGL can present as neuro changes — check early.</li>
+                <li><strong>Exposure:</strong> immature immunity → sepsis without classic signs; <strong>hypothermia in an infant is particularly concerning</strong>. View all rashes — identify non-blanching, and infectious rashes needing isolation.</li>
+                <li><strong>Pain:</strong> use parental assessment when the child can't report; stoic children may deny pain; don't assume pain/distress explains abnormal vitals.</li>
+                <li><strong>Ingestion:</strong> assume the largest possible dose; if more than one child involved, treat each as having taken the total dose (and triage the sibling too).</li>
+                <li><strong>Parents:</strong> crucial for detecting deterioration — take their concerns seriously and address them early; anxiety unaddressed becomes anger.</li>
+            </ul>
+            <h4>Also consider</h4>
+            <ul>
+                <li><strong>Unaccompanied minors</strong> — limited history, consent issues, safety while waiting</li>
+                <li><strong>Child protection risk factors</strong> — injuries in a non-ambulant infant, patterns of inflicted injury, inconsistent/changing history, delayed presentation, parental distress inconsistent with presentation. Mandatory reporting — follow local policy</li>
+                <li><strong>Communicable diseases</strong> — consider waiting-room placement/isolation</li>
+                <li><strong>Chronic illness &amp; Addison's:</strong> reduced stress response — normal vitals are NOT reassuring; know your local pathway for urgent IM hydrocortisone</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CH 8 OLDER PEOPLE ============ -->
+<section class="chapter" id="older">
+    <div class="chapter-title">Ch 8 — Older People<small>≥65 years, or ≥50 for First Nations people</small></div>
+
+    <div class="card redflag open">
+        <div class="card-header">🚩 Why red flags are harder to spot — under-triage risk</div>
+        <div class="card-body">
+            <ul>
+                <li><strong>Vague, atypical, hidden symptoms</strong> — may be the only sign of urgent illness; ~half of non-specific presentations have an acute serious condition. Appendicitis, diverticulitis, cholecystitis can occur without pain or exam findings.</li>
+                <li><strong>Confusion</strong> — never assume it's usual for them; consider delirium early.</li>
+                <li><strong>Vital signs deceive:</strong> shock without tachycardia; "normal" BP that is actually low for a chronically hypertensive person (e.g. 120/60 may be hypotensive for them); blunted or absent fever with infection.</li>
+                <li><strong>Medications blunt compensation</strong> — beta blockers, antihypertensives, polypharmacy; reduced absorption/clearance.</li>
+                <li><strong>Never label "acopia"</strong> — it's ageist and these patients have high rates of acute illness and mortality.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">🧠 Delirium</div>
+        <div class="card-body">
+            <ul>
+                <li>Common; markedly increases mortality and institutionalisation — identify early at triage</li>
+                <li>Subtypes: hypoactive, hyperactive, mixed. <strong>Hypoactive + mixed are ≥3× more common than hyperactive</strong> — the quiet, sleepy patient is easy to miss</li>
+                <li>Dementia increases delirium risk — establish whether confusion is new or long-standing (baseline from family/carer)</li>
+                <li>Delirium is a common cause of aggression and behaviour change in older people</li>
+            </ul>
+            <div class="callout blue"><strong>Screening question for the carer (SQiD):</strong> "Do you think [name] has been more confused lately?"</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">🩺 A–E: what ageing changes</div>
+        <div class="card-body">
+            <div class="table-wrapper"><table>
+                <tr><th></th><th>Physiology</th><th>Watch for</th></tr>
+                <tr><td><strong>A</strong></td><td>Degenerative cervical spine changes</td><td>False/loose/damaged teeth; fractures more likely</td></tr>
+                <tr><td><strong>B</strong></td><td>↓ chest wall muscle mass; alveolar degeneration; ↓ elasticity and O₂ diffusion</td><td>RR won't climb as high as in younger patients and accessory muscles tire — effort falls; always include SpO₂</td></tr>
+                <tr><td><strong>C</strong></td><td>Delayed, reduced tachycardic response; arterial stiffening → higher baseline systolic BP</td><td>Compromise is hard to detect — depends on their normal values and medication timing; anticoagulants → significant bleeding</td></tr>
+                <tr><td><strong>D</strong></td><td>Neuronal loss, brain atrophy, ↓ neurotransmitters; slower reactions, altered balance</td><td>↑ delirium risk; brain atrophy → low-mechanism falls can rupture cerebral vessels (esp. on anticoagulants); pain may present as behaviour change/agitation</td></tr>
+                <tr><td><strong>E</strong></td><td>↓ capacity to fight infection; blunted/absent fever; ↓ muscle mass and skin thickness</td><td>Reduced acute response to infection; hypothermia risk (heat loss + reduced shivering)</td></tr>
+            </table></div>
+        </div>
+    </div>
+
+    <div class="card redflag">
+        <div class="card-header">🚩 Trauma in older people</div>
+        <div class="card-body">
+            <ul>
+                <li>Higher mortality than younger people for the same injury severity; falls are the leading cause of trauma death</li>
+                <li><strong>Serious injury from low-impact mechanisms</strong> — a fall from standing is a significant mechanism</li>
+                <li>Vital signs and examination can be deceiving — keep high suspicion based on mechanism alone</li>
+                <li><strong>A fall may be a symptom of underlying pathology</strong> (syncope, sepsis, arrhythmia…) — always ask what caused the fall</li>
+                <li>Risk multipliers: osteoporosis, low weight, anticoagulants</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">💊 Pain, communication &amp; holistic care</div>
+        <div class="card-body">
+            <h4>Pain</h4>
+            <ul>
+                <li>Under-assessed and under-treated, especially with cognitive impairment</li>
+                <li>Use observational tools (e.g. PAINAD) and collaborate with family/carers</li>
+                <li>Under-reporting is common: fear of admission, "pain is part of ageing", not wanting to bother staff; diabetes and cognitive impairment alter pain response</li>
+            </ul>
+            <h4>Communication</h4>
+            <ul>
+                <li>Face them, speak clearly; hearing aids working, glasses on</li>
+                <li>Talk to the older person first; involve the support person with consent — don't let them take over if the patient can speak for themselves</li>
+                <li>Family can define baseline: "Is Mum normally forgetful — if yes, over what time period?"</li>
+            </ul>
+            <h4>Holistic considerations</h4>
+            <ul>
+                <li>Involve them in decisions; respect their chosen support person; be aware of advance care plans — some patients need a HIGHER category to implement their plan rapidly (end-of-life care)</li>
+                <li>Ask if they're worried about anyone/anything at home (dependants, pets) — it affects their care decisions</li>
+                <li>Ask the paramedics: carer role? state of the house? mobility? Webster-paks/medicine boxes?</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card redflag">
+        <div class="card-header">🚩 Possible elder abuse</div>
+        <div class="card-body">
+            <ul>
+                <li>Unexplained injuries, vague or strange explanations, denials</li>
+                <li>Inconsistency between your observations and what the person or suspected abuser says</li>
+                <li>Frequent requests for care for minor conditions</li>
+                <li>Delay in seeking care or reporting injury</li>
+                <li>Untreated or multiple injuries; described as "accident prone"</li>
+                <li>Repeated attendances from the same residential care setting</li>
+            </ul>
+            <p>Abuse may be physical, sexual, financial, psychological, social and/or neglect — all types increase mortality. Know your mandatory reporting requirements.</p>
+        </div>
+    </div>
+</section>
+
+<div class="no-results" id="no-results">No matches — try a different term.</div>
+
+<div class="disclaimer">
+    <strong>Personal study aid only.</strong> Condensed summary of the <em>Emergency Triage Education Kit (2nd ed.)</em>, Chapters 3–8 (Australian Commission on Safety and Quality in Health Care) and the CENA <em>Primary Survey Assessment — Variations &amp; Red Flags</em> (Feb 2022). Not a clinical guideline: always follow the ATS, your local policies, pathways and track-and-trigger charts, and escalate per local processes. Refer to the source documents for complete content.
+</div>
+</div>
+
+<script>
+(function () {
+    const tabs = document.querySelectorAll('.nav-tab');
+    const chapters = document.querySelectorAll('section.chapter');
+    const search = document.getElementById('search');
+    const clearBtn = document.getElementById('clear-search');
+    const noResults = document.getElementById('no-results');
+    let activeTab = 'primary';
+
+    function showChapter(id) {
+        activeTab = id;
+        tabs.forEach(t => t.classList.toggle('active', t.dataset.target === id));
+        chapters.forEach(c => c.classList.toggle('visible', c.id === id));
+        window.scrollTo({ top: 0 });
+    }
+
+    tabs.forEach(t => t.addEventListener('click', () => {
+        search.value = '';
+        applySearch();
+        showChapter(t.dataset.target);
+    }));
+
+    document.querySelectorAll('.card-header').forEach(h => {
+        h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
+    });
+
+    document.getElementById('expand-all').addEventListener('click', () =>
+        document.querySelectorAll('.card').forEach(c => c.classList.add('open')));
+    document.getElementById('collapse-all').addEventListener('click', () =>
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('open')));
+
+    function applySearch() {
+        const q = search.value.trim().toLowerCase();
+        clearBtn.style.display = q ? 'block' : 'none';
+
+        if (!q) {
+            chapters.forEach(c => c.classList.toggle('visible', c.id === activeTab));
+            document.querySelectorAll('.card').forEach(card => { card.style.display = ''; });
+            noResults.style.display = 'none';
+            return;
+        }
+
+        let any = false;
+        chapters.forEach(chapter => {
+            let chapterHas = false;
+            chapter.querySelectorAll('.card').forEach(card => {
+                const hit = card.textContent.toLowerCase().includes(q);
+                card.style.display = hit ? '' : 'none';
+                if (hit) { card.classList.add('open'); chapterHas = true; }
+            });
+            chapter.classList.toggle('visible', chapterHas);
+            if (chapterHas) any = true;
+        });
+        noResults.style.display = any ? 'none' : 'block';
+    }
+
+    search.addEventListener('input', applySearch);
+    clearBtn.addEventListener('click', () => { search.value = ''; applySearch(); search.focus(); });
+})();
+</script>
+</body>
+</html>
