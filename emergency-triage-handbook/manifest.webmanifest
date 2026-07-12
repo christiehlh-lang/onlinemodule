@@ -1,0 +1,22 @@
+{
+  "name": "Emergency Triage Handbook",
+  "short_name": "Triage",
+  "description": "Offline bedside reference: Australasian Triage Scale, paediatric primary survey, mental health triage, vital signs, resuscitation algorithms, trauma transfer and lab ranges.",
+  "id": "/emergency-triage-handbook/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#002664",
+  "theme_color": "#002664",
+  "lang": "en-AU",
+  "categories": ["medical", "health", "reference"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-384.png", "sizes": "384x384", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
