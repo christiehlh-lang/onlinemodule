@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triage Handbook">
 <meta name="theme-color" content="#002664">
-<meta name="description" content="Offline bedside reference: Australasian Triage Scale, primary survey red flags, ETEK chapters 3–8 (communication, decision-making, mental health, pregnancy, paediatrics, older people), vital signs, resuscitation algorithms, trauma transfer and lab ranges.">
+<meta name="description" content="Offline bedside reference: Australasian Triage Scale (adult and paediatric), Paediatric Assessment Triangle, age-based obs ranges, primary survey red flags, ETEK chapters 3–8 (communication, decision-making, mental health, pregnancy, paediatrics, older people), vital signs, resuscitation algorithms, trauma transfer and lab ranges.">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Emergency Triage Handbook</title>
 <!-- PWA: installable, works offline once saved -->
@@ -218,13 +218,47 @@ footer{padding:20px 16px calc(env(safe-area-inset-bottom) + 24px);text-align:cen
 .install-hint svg{width:18px;height:18px;stroke:var(--blue-01);fill:none;stroke-width:2;flex:0 0 auto;margin-top:1px}
 .install-hint button{background:none;border:none;color:var(--blue-02);font-weight:700;
   font-family:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+
+/* Paediatric ATS view */
+.pat-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+.pat-item{border-radius:10px;padding:12px 14px}
+.pat-item h4{margin:0 0 6px;font-size:14px;font-weight:800}
+.pat-item ul{margin:0;padding-left:16px}.pat-item li{font-size:13px;margin-bottom:3px}
+.pat-a{background:var(--cat2-bg)}.pat-a h4{color:#c44a10}
+.pat-b{background:var(--blue-04)}.pat-b h4{color:var(--blue-01)}
+.pat-c{background:#d1eeea}.pat-c h4{color:#0b3f47}
+.pcat{border-radius:12px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:#fff}
+.pcat-head{padding:14px 16px;color:#fff;display:flex;align-items:center;gap:12px}
+.pcat-num{font-size:30px;font-weight:800;line-height:1;min-width:34px}
+.pcat-meta .pcat-name{font-size:16px;font-weight:800;line-height:1.15}
+.pcat-meta .pcat-time{font-size:13px;font-weight:600;opacity:.92;margin-top:2px}
+.pcat1 .pcat-head{background:var(--cat1)} .pcat2 .pcat-head{background:var(--cat2)}
+.pcat3 .pcat-head{background:#faaf05;color:var(--grey-01)} .pcat4 .pcat-head{background:#00aa45}
+.pcat5 .pcat-head{background:#2e808e}
+.pcat-body{padding:14px 16px}
+.pcat-pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:9999px;margin-bottom:8px}
+.pcat1 .pcat-pill{background:var(--cat1-bg);color:var(--cat1)}
+.pcat2 .pcat-pill{background:var(--cat2-bg);color:#c44a10}
+.pcat3 .pcat-pill{background:#fff4cf;color:#694800}
+.pcat4 .pcat-pill{background:#dbfadf;color:#004000}
+.pcat5 .pcat-pill{background:#d1eeea;color:#0b3f47}
+.pcat-body .desc{font-size:14px;color:var(--grey-02);font-style:italic;margin:0 0 10px}
+.pcat-body ul{margin:0 0 4px;padding-left:18px}.pcat-body li{font-size:14px;margin-bottom:5px}
+.pcat-body li b{font-weight:800}
+.pvitals{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.pvitals h4{font-size:15px;font-weight:800;color:var(--blue-01);margin:0 0 4px}
+.pvitals .cap{font-size:12px;color:var(--grey-02);margin:10px 0 0}
+.predflags{background:var(--cat1-bg);border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid #f4c4cf}
+.predflags h4{font-size:15px;font-weight:800;color:var(--cat1);margin:0 0 8px}
+.predflags ul{margin:0;padding-left:18px}.predflags li{font-size:14px;margin-bottom:5px}
+@media(min-width:520px){.pat-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <header>
   <div id="hdrText">
     <h1>Emergency Triage Handbook</h1>
-    <div class="sub">ATS · Red flags · ETEK ch 3–8 · Resuscitation</div>
+    <div class="sub">ATS · Paediatric ATS · Red flags · ETEK ch 3–8 · Resuscitation</div>
   </div>
   <div class="search-wrap">
     <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -257,6 +291,11 @@ footer{padding:20px 16px calc(env(safe-area-inset-bottom) + 24px);text-align:cen
         <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>
         <span class="t">Paediatric primary survey</span>
         <span class="d">Children — findings by ABCDE criterion and category</span>
+      </button>
+      <button class="tile" onclick="show('paedats')">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><path d="M3 12h4l3 8 4-16 3 8h4" opacity=".4"/></svg>
+        <span class="t">Paediatric ATS &amp; vitals</span>
+        <span class="d">ATS for children, PAT, age-based obs ranges, red flags</span>
       </button>
       <button class="tile" onclick="show('mht')">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A3.5 3.5 0 0 1 12 6a3.5 3.5 0 0 1 9 2.5C21 13 17 17 12 21z"/></svg>
@@ -838,6 +877,206 @@ footer{padding:20px 16px calc(env(safe-area-inset-bottom) + 24px);text-align:cen
     </ul></div>
   </div>
 
+  <!-- PAEDIATRIC ATS & VITALS -->
+  <div id="paedats" class="view etek" data-name="Paediatric ATS">
+    <button class="back" onclick="home()"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Home</button>
+    <h2>Australasian Triage Scale &ndash; children</h2>
+    <p class="lede">Paediatric descriptors for categories. Clinical descriptors are indicative only and support, not replace, clinical judgement. The most urgent feature identified sets the category.</p>
+    <p style="font-size:13px;color:var(--grey-02);margin:0 0 6px">Source: ETEK and ACEM. Age-based observation ranges from The Royal Children's Hospital Melbourne.</p>
+
+    <div class="box" style="background:var(--blue-04);border:none">
+      <h4 style="color:var(--blue-01)">Children are not small adults</h4>
+      <p style="font-size:14px;margin:0;color:var(--blue-01)">A well-looking child can deteriorate quickly. Start with the Paediatric Assessment Triangle from the doorway, then confirm with a hands-on ABCD survey. Read every number against the child's age and how they look.</p>
+    </div>
+
+    <div class="box">
+      <h4>Paediatric Assessment Triangle</h4>
+      <p style="font-size:13px;color:var(--grey-02);margin:0 0 10px">A rapid, hands-off first impression formed in seconds, before you touch the child. It flags a time-critical problem early.</p>
+      <div class="pat-grid">
+        <div class="pat-item pat-a">
+          <h4>Appearance</h4>
+          <ul>
+            <li>Tone and activity</li>
+            <li>Interactiveness</li>
+            <li>Consolability</li>
+            <li>Look or gaze</li>
+            <li>Speech or cry</li>
+          </ul>
+        </div>
+        <div class="pat-item pat-b">
+          <h4>Work of breathing</h4>
+          <ul>
+            <li>Recession or retractions</li>
+            <li>Accessory muscle use</li>
+            <li>Nasal flaring</li>
+            <li>Stridor, wheeze or grunt</li>
+            <li>Abnormal positioning</li>
+          </ul>
+        </div>
+        <div class="pat-item pat-c">
+          <h4>Circulation to skin</h4>
+          <ul>
+            <li>Colour: pallor or mottling</li>
+            <li>Cyanosis</li>
+            <li>Capillary refill</li>
+            <li>Warmth of skin</li>
+          </ul>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--grey-02);margin:12px 0 0;font-style:italic">Any side abnormal means the child needs prompt, hands-on assessment. Two or more sides abnormal suggests a critically unwell child.</p>
+    </div>
+
+    <section class="pcat pcat1">
+      <div class="pcat-head">
+        <div class="pcat-num">1</div>
+        <div class="pcat-meta"><div class="pcat-name">Immediate</div><div class="pcat-time">Simultaneous assessment and treatment</div></div>
+      </div>
+      <div class="pcat-body">
+        <span class="pcat-pill">Immediately life-threatening</span>
+        <p class="desc">Conditions that threaten life or airway, or carry imminent risk of deterioration, and need immediate aggressive intervention.</p>
+        <ul>
+          <li>Cardiac or respiratory arrest</li>
+          <li>Immediate risk to airway, including impending obstruction</li>
+          <li>Absent or inadequate breathing, or severe respiratory distress with exhaustion</li>
+          <li>Severe shock: markedly reduced perfusion, weak or absent central pulse, very prolonged capillary refill</li>
+          <li>Unresponsive or responds to pain only <b>(GCS &lt;9)</b></li>
+          <li>Ongoing or prolonged seizure</li>
+          <li>A limp, floppy or unresponsive infant</li>
+          <li>Overdose or ingestion with unresponsiveness or hypoventilation</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pcat pcat2">
+      <div class="pcat-head">
+        <div class="pcat-num">2</div>
+        <div class="pcat-meta"><div class="pcat-name">Emergency</div><div class="pcat-time">Assessment and treatment within 10 minutes</div></div>
+      </div>
+      <div class="pcat-body">
+        <span class="pcat-pill">Imminently life-threatening</span>
+        <p class="desc">The child's condition could deteriorate to life-threatening, or there is time-critical treatment, or very severe pain or distress.</p>
+        <ul>
+          <li>Airway risk, moderate to severe respiratory distress, or noisy breathing (stridor)</li>
+          <li>Significantly reduced perfusion or signs of early shock</li>
+          <li>Altered conscious state, drowsiness, or a recent seizure now settled</li>
+          <li>Suspected sepsis, physiologically stable but unwell-looking</li>
+          <li>High fever in an infant under 3 months, or a fever with a non-blanching rash</li>
+          <li>Suspected serious poisoning or ingestion</li>
+          <li>Severe pain requiring urgent analgesia</li>
+          <li>Child at risk of abuse or suspected non-accidental injury</li>
+          <li>Significant dehydration</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pcat pcat3">
+      <div class="pcat-head">
+        <div class="pcat-num">3</div>
+        <div class="pcat-meta"><div class="pcat-name">Urgent</div><div class="pcat-time">Assessment and treatment within 30 minutes</div></div>
+      </div>
+      <div class="pcat-body">
+        <span class="pcat-pill">Potentially serious</span>
+        <p class="desc">The child could deteriorate or have a serious outcome if not assessed and treated within 30 minutes, or has significant discomfort.</p>
+        <ul>
+          <li>Mild to moderate respiratory distress, or persistent cough with adequate effort</li>
+          <li>Alert but tachycardic or with a mildly abnormal observation for age</li>
+          <li>Moderate pain requiring analgesia</li>
+          <li>Vomiting and diarrhoea with signs of moderate dehydration</li>
+          <li>Persistent fever in a well-looking older child</li>
+          <li>Moderate limb injury: deformity, severe laceration or crush</li>
+          <li>A stable neonate presenting with feeding or minor concerns</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pcat pcat4">
+      <div class="pcat-head">
+        <div class="pcat-num">4</div>
+        <div class="pcat-meta"><div class="pcat-name">Semi-urgent</div><div class="pcat-time">Assessment and treatment within 60 minutes</div></div>
+      </div>
+      <div class="pcat-body">
+        <span class="pcat-pill">Less urgent</span>
+        <p class="desc">Symptoms are potentially serious over time, or cause discomfort, but the child is well-perfused and clinically stable.</p>
+        <ul>
+          <li>Well-looking child with a minor illness, feeding and behaving normally</li>
+          <li>Mild pain</li>
+          <li>Minor limb injury with normal perfusion and sensation</li>
+          <li>Vomiting or diarrhoea without dehydration</li>
+          <li>Minor wound needing closure or dressing</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pcat pcat5">
+      <div class="pcat-head">
+        <div class="pcat-num">5</div>
+        <div class="pcat-meta"><div class="pcat-name">Non-urgent</div><div class="pcat-time">Assessment and treatment within 120 minutes</div></div>
+      </div>
+      <div class="pcat-body">
+        <span class="pcat-pill">Least urgent</span>
+        <p class="desc">Chronic or minor symptoms where the risk of deterioration is low, or clinical-administrative presentations.</p>
+        <ul>
+          <li>Minor symptoms of a low-risk, longstanding or minor problem</li>
+          <li>Minor wound, small abrasion, not requiring sutures</li>
+          <li>Review, dressing change, or scheduled follow-up</li>
+          <li>Well child with a request for advice only</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="pvitals">
+      <h4>Acceptable observation ranges by age</h4>
+      <p style="font-size:13px;color:var(--grey-02);margin:0 0 10px">Use the child's age. A reading outside the range for their age is a red flag. The trend matters more than any single value.</p>
+      <div class="tbl-scroll">
+        <table class="data">
+          <thead>
+            <tr><th>Age</th><th>Systolic BP (mmHg)</th><th>Heart rate (/min)</th><th>Resp rate (/min)</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Term newborn</th><td>60&ndash;95</td><td>120&ndash;170</td><td>25&ndash;60</td></tr>
+            <tr><th>3 months</th><td>60&ndash;105</td><td>115&ndash;170</td><td>25&ndash;60</td></tr>
+            <tr><th>6 months</th><td>75&ndash;105</td><td>110&ndash;170</td><td>20&ndash;55</td></tr>
+            <tr><th>1 year</th><td>70&ndash;105</td><td>105&ndash;150</td><td>20&ndash;45</td></tr>
+            <tr><th>2 years</th><td>70&ndash;105</td><td>95&ndash;150</td><td>20&ndash;40</td></tr>
+            <tr><th>4 years</th><td>75&ndash;110</td><td>80&ndash;150</td><td>17&ndash;30</td></tr>
+            <tr><th>6 years</th><td>80&ndash;115</td><td>75&ndash;140</td><td>16&ndash;30</td></tr>
+            <tr><th>8 years</th><td>80&ndash;115</td><td>70&ndash;130</td><td>16&ndash;30</td></tr>
+            <tr><th>10 years</th><td>85&ndash;120</td><td>60&ndash;130</td><td>15&ndash;25</td></tr>
+            <tr><th>12 years</th><td>90&ndash;120</td><td>65&ndash;120</td><td>15&ndash;25</td></tr>
+            <tr><th>14 years</th><td>90&ndash;125</td><td>60&ndash;115</td><td>14&ndash;25</td></tr>
+            <tr><th>16 years</th><td>90&ndash;130</td><td>60&ndash;115</td><td>14&ndash;25</td></tr>
+            <tr><th>17+ years</th><td>90&ndash;135</td><td>60&ndash;115</td><td>14&ndash;25</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">Values are approximately the 5th to 95th percentiles. Source: The Royal Children's Hospital Melbourne, July 2023.</p>
+    </div>
+
+    <div class="predflags">
+      <h4>Paediatric red flags</h4>
+      <p style="font-size:13px;color:var(--grey-02);margin:0 0 8px">Any of these should push the triage category up and prompt senior review.</p>
+      <ul>
+        <li>Any infant under 3 months with a fever of 38&deg;C or higher</li>
+        <li>Non-blanching or purpuric rash</li>
+        <li>Grunting, head bobbing, severe recession, or an exhausted or silent chest</li>
+        <li>Mottled, pale or cyanosed skin, or prolonged capillary refill</li>
+        <li>Floppy, lethargic, or not interacting normally for age</li>
+        <li>A parent or carer who is very worried, or says the child is "not themselves"</li>
+        <li>Weak or high-pitched cry, poor feeding, or reduced wet nappies in an infant</li>
+        <li>Bile-stained (green) vomiting</li>
+      </ul>
+    </div>
+
+    <div class="box" style="background:#fff4cf;border:1px solid #faaf05">
+      <h4 style="color:#694800">For guidance only</h4>
+      <p style="font-size:13px;margin:0;color:#694800">This section supports triage decision-making. It does not replace clinical judgement, local policy, or senior review. Always triage to the most urgent feature identified, and re-triage if the child changes while waiting.</p>
+    </div>
+
+    <p style="font-size:12px;color:var(--grey-02);margin:14px 0 0;line-height:1.5">
+      <strong style="color:var(--blue-01)">Sources.</strong> ACEM and ETEK, including the Paediatric Assessment Triangle and paediatric physiological discriminators. Age-based observation ranges from The Royal Children's Hospital Melbourne, consistent with NSW Health Between the Flags observation charts.
+    </p>
+  </div>
+
   <!-- SEARCH RESULTS -->
   <div id="searchResults"></div>
 </main>
@@ -1254,6 +1493,21 @@ function buildIndex(){
    box.querySelectorAll('li').forEach(li=>{
     INDEX.push({cat:`${name} · ${heading}`,view:v.id,title:li.textContent,text:heading+' '+li.textContent});
    });
+  });
+  v.querySelectorAll('.pcat-body').forEach(body=>{
+   const sec=body.closest('.pcat');
+   const heading=sec?sec.querySelector('.pcat-name').textContent:'';
+   body.querySelectorAll('li').forEach(li=>{
+    INDEX.push({cat:`${name} · Cat ${heading}`,view:v.id,title:li.textContent,text:heading+' '+li.textContent});
+   });
+  });
+  v.querySelectorAll('.predflags li').forEach(li=>{
+   INDEX.push({cat:`${name} · Red flags`,view:v.id,title:li.textContent,text:'Red flags '+li.textContent});
+  });
+  v.querySelectorAll('.pvitals th').forEach(th=>{
+   const tr=th.closest('tr');if(!tr)return;
+   const cells=[...tr.querySelectorAll('td')].map(td=>td.textContent).join(' ');
+   INDEX.push({cat:`${name} · Obs ranges`,view:v.id,title:th.textContent,text:th.textContent+' '+cells});
   });
  });
 }
