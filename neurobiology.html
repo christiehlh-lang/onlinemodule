@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neurobiology Exam Prep</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+      --color-text-primary: #0f172a;
+      --color-text-secondary: #64748b;
+      --color-text-tertiary: #94a3b8;
+      --color-text-success: #16a34a;
+      --color-text-danger: #dc2626;
+      --color-text-info: #2563eb;
+      --color-text-warning: #d97706;
+
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f8fafc;
+      --color-background-success: #f0fdf4;
+      --color-background-danger: #fef2f2;
+      --color-background-info: #eff6ff;
+      --color-background-warning: #fffbeb;
+
+      --color-border-tertiary: #e2e8f0;
+      --color-border-secondary: #cbd5e1;
+      --color-border-success: #86efac;
+      --color-border-danger: #fca5a5;
+
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      font-family: var(--font-sans);
+      color: var(--color-text-primary);
+    }
+
+    .page-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* ── Component styles (from original widget) ── */
+    .neuro-app{font-family:var(--font-sans);color:var(--color-text-primary);padding:1rem 0;line-height:1.6}
+    .neuro-app .header{margin-bottom:1.5rem}
+    .neuro-app h1{font-size:22px;font-weight:500;margin:0 0 4px}
+    .neuro-app .subtitle{font-size:14px;color:var(--color-text-secondary);margin:0}
+    .neuro-app .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+    .neuro-app .stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+    .neuro-app .stat-label{font-size:12px;color:var(--color-text-secondary);margin:0 0 4px;text-transform:none}
+    .neuro-app .stat-value{font-size:22px;font-weight:500;margin:0;display:flex;align-items:baseline;gap:6px}
+    .neuro-app .stat-value .unit{font-size:13px;color:var(--color-text-secondary);font-weight:400}
+    .neuro-app .section-title{font-size:13px;color:var(--color-text-secondary);font-weight:500;margin:0 0 10px;letter-spacing:0.02em}
+    .neuro-app .topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+    .neuro-app .topic-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;cursor:pointer;transition:border-color 0.15s ease;text-align:left;font-family:inherit;color:inherit}
+    .neuro-app .topic-card:hover{border-color:var(--color-border-secondary)}
+    .neuro-app .topic-card.complete{border-color:var(--color-border-success)}
+    .neuro-app .topic-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .neuro-app .topic-name{font-size:14px;font-weight:500;margin:0;line-height:1.35}
+    .neuro-app .topic-marks{font-size:11px;color:var(--color-text-secondary);margin:2px 0 0;white-space:nowrap}
+    .neuro-app .badge-pill{background:var(--color-background-success);color:var(--color-text-success);font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500;white-space:nowrap}
+    .neuro-app .progress-bar{height:5px;background:var(--color-background-secondary);border-radius:999px;overflow:hidden;margin-top:4px}
+    .neuro-app .progress-fill{height:100%;background:var(--color-text-info);transition:width 0.3s ease}
+    .neuro-app .progress-fill.success{background:var(--color-text-success)}
+    .neuro-app .progress-text{font-size:11px;color:var(--color-text-secondary);margin:6px 0 0}
+    .neuro-app .btn{background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 14px;font-size:13px;font-family:inherit;color:inherit;cursor:pointer;transition:background 0.15s ease}
+    .neuro-app .btn:hover{background:var(--color-background-secondary)}
+    .neuro-app .btn:active{transform:scale(0.98)}
+    .neuro-app .btn-primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+    .neuro-app .btn-primary:hover{opacity:0.85;background:var(--color-text-primary)}
+    .neuro-app .btn-row{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+    .neuro-app .back-btn{background:transparent;border:none;color:var(--color-text-secondary);font-size:13px;cursor:pointer;padding:0;margin-bottom:1rem;display:inline-flex;align-items:center;gap:4px;font-family:inherit}
+    .neuro-app .back-btn:hover{color:var(--color-text-primary)}
+    .neuro-app .topic-header{margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+    .neuro-app .topic-header h2{font-size:18px;font-weight:500;margin:0 0 4px}
+    .neuro-app .objectives-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 18px;margin-bottom:1.5rem}
+    .neuro-app .objectives-box .section-title{margin-bottom:8px}
+    .neuro-app .objective-item{font-size:13px;margin:6px 0;padding-left:18px;position:relative}
+    .neuro-app .objective-item::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--color-text-secondary)}
+    .neuro-app .concept-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:8px}
+    .neuro-app .concept-title{font-size:13px;font-weight:500;margin:0 0 4px}
+    .neuro-app .concept-body{font-size:13px;color:var(--color-text-secondary);margin:0;line-height:1.55}
+    .neuro-app .quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;font-size:12px;color:var(--color-text-secondary)}
+    .neuro-app .question-text{font-size:15px;margin:0 0 1rem;font-weight:500;line-height:1.5}
+    .neuro-app .options{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+    .neuro-app .option{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;cursor:pointer;font-size:13px;text-align:left;font-family:inherit;color:inherit;line-height:1.5;transition:all 0.15s ease}
+    .neuro-app .option:hover:not(:disabled){border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+    .neuro-app .option:disabled{cursor:default}
+    .neuro-app .option.correct{border-color:var(--color-border-success);background:var(--color-background-success);color:var(--color-text-success)}
+    .neuro-app .option.incorrect{border-color:var(--color-border-danger);background:var(--color-background-danger);color:var(--color-text-danger)}
+    .neuro-app .feedback{padding:12px 14px;border-radius:var(--border-radius-md);font-size:13px;margin-bottom:1rem;line-height:1.55}
+    .neuro-app .feedback.correct{background:var(--color-background-success);color:var(--color-text-success)}
+    .neuro-app .feedback.incorrect{background:var(--color-background-info);color:var(--color-text-info)}
+    .neuro-app .feedback-title{font-weight:500;margin:0 0 4px;display:flex;align-items:center;gap:6px}
+    .neuro-app .feedback-body{margin:0}
+    .neuro-app .results-box{text-align:center;padding:2rem 1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);margin-bottom:1rem}
+    .neuro-app .results-score{font-size:36px;font-weight:500;margin:0 0 4px}
+    .neuro-app .results-label{font-size:13px;color:var(--color-text-secondary);margin:0 0 1rem}
+    .neuro-app .saq-prep{background:var(--color-background-info);color:var(--color-text-info);padding:12px 14px;border-radius:var(--border-radius-md);font-size:13px;margin-bottom:1rem;line-height:1.55}
+    .neuro-app .saq-prep-title{font-weight:500;margin:0 0 4px}
+    .neuro-app .empty-state{text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:13px}
+    .neuro-app .reset-btn{background:transparent;border:none;color:var(--color-text-secondary);font-size:12px;cursor:pointer;text-decoration:underline;padding:4px 0;font-family:inherit}
+    .neuro-app .reset-btn:hover{color:var(--color-text-danger)}
+    .neuro-app .badges-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:24px}
+    .neuro-app .earned-badge{background:var(--color-background-warning);color:var(--color-text-warning);font-size:11px;padding:3px 8px;border-radius:var(--border-radius-md);display:inline-flex;align-items:center;gap:4px;font-weight:500}
+    .neuro-app .filter-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+    .neuro-app .filter-btn{background:transparent;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--color-text-secondary)}
+    .neuro-app .filter-btn.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+    @media (max-width:520px){.neuro-app .topic-grid{grid-template-columns:1fr}.neuro-app .stats-row{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Interactive learning module for the neurobiology exam, covering eight topics with progress tracking and practice questions.</h2>
+    <div class="neuro-app" id="neuro-app"></div>
+  </div>
+
+  <script>
+  (function(){
+  /* localStorage shim matching the window.storage API used in the original widget */
+  const storage = {
+    get: function(key) {
+      try { const v = localStorage.getItem(key); return v ? {value: v} : null; } catch(e) { return null; }
+    },
+    set: function(key, value) {
+      try { localStorage.setItem(key, value); } catch(e) {}
+    }
+  };
+
+  const TOPICS={
+  rmp:{name:"Resting Membrane Potential",mcq:9,saq:0,
+  objectives:["Define equilibrium potential using K+ as the example","Understand the inputs to the Nernst equation","Explain the ionic basis of the resting potential","Describe the effect of external K+ on resting potential"],
+  concepts:[
+  {t:"Resting potential value",b:"Most mammalian neurons rest at -65 to -70 mV. This sits close to, but not at, the potassium equilibrium potential of -80 mV."},
+  {t:"Equilibrium potential",b:"The membrane potential at which there is no net movement of a specific ion across the membrane. Each ion has its own value."},
+  {t:"Nernst equation inputs",b:"The Nernst equation calculates equilibrium potential for one ion using charge, temperature, and the ratio of external to internal concentrations. Memorisation is not required."},
+  {t:"Goldman-Hodgkin-Katz equation",b:"Extends Nernst to multiple ions by weighting each by its relative permeability. At rest the membrane is far more permeable to K+ than Na+."},
+  {t:"External K+ effect",b:"A tenfold rise in extracellular K+ depolarises the membrane by about 58 mV. Clinically critical: hyperkalemia can cause cardiac failure."},
+  {t:"Na+/K+ ATPase pump",b:"Active transport that maintains the concentration gradients. Pumps 3 Na+ out and 2 K+ in per ATP hydrolysed."}],
+  questions:[
+  {q:"The resting membrane potential of most mammalian neurons is approximately:",o:["-40 mV","-55 mV","-65 mV","+30 mV"],c:2,f:"Resting potential sits between -65 and -70 mV. This is close to, but not equal to, the potassium equilibrium potential of -80 mV. The difference arises because the membrane has some permeability to sodium."},
+  {q:"The Nernst equation calculates:",o:["The whole cell resting potential","The equilibrium potential for a single ion","The rate of sodium-potassium pump activity","The action potential threshold"],c:1,f:"The Nernst equation gives the equilibrium potential for one ion at a time. The Goldman-Hodgkin-Katz equation extends this to multiple ions weighted by their permeability."},
+  {q:"What happens to resting potential if extracellular potassium increases tenfold?",o:["Hyperpolarisation of 58 mV","No change","Depolarisation of approximately 58 mV","Immediate action potential"],c:2,f:"Because the membrane at rest is mostly permeable to K+, raising extracellular K+ depolarises the membrane by roughly 58 mV per tenfold increase. This is why potassium must be tightly regulated."},
+  {q:"The sodium-potassium ATPase pump:",o:["Generates the action potential directly","Establishes and maintains ion concentration gradients","Is a voltage-gated channel","Closes during depolarisation"],c:1,f:"The pump uses ATP to maintain the gradients (Na+ outside, K+ inside) against their electrochemical gradients. Without it, gradients would dissipate and neurons could not function."},
+  {q:"At rest the membrane is most permeable to:",o:["Sodium","Potassium","Calcium","Chloride"],c:1,f:"K+ leak channels are open at rest, so the membrane is dominated by potassium permeability. This is why resting potential sits close to the K+ equilibrium potential."}]},
+  ap:{name:"Action Potential",mcq:13,saq:5,
+  objectives:["Describe the phases of the action potential","Explain the role of voltage-gated Na+ and K+ channels","Understand refractory periods and inactivation","Describe saltatory conduction"],
+  concepts:[
+  {t:"All or nothing principle",b:"Once threshold (~ -55 mV) is reached the action potential always reaches full amplitude. Greater stimulus intensity is encoded as higher firing frequency, not bigger spikes."},
+  {t:"Rising phase",b:"Voltage-gated sodium channels open at threshold. Sodium influx depolarises the membrane towards E_Na (about +60 mV), producing the upstroke."},
+  {t:"Falling phase",b:"Sodium channels inactivate after about 1 ms. Voltage-gated potassium channels open, allowing potassium efflux that repolarises the membrane."},
+  {t:"Refractory periods",b:"Absolute refractory period: Na+ channels are inactivated, no new AP possible. Relative refractory period: AHP makes threshold harder to reach but possible with a stronger stimulus."},
+  {t:"Saltatory conduction",b:"In myelinated axons, voltage-gated Na+ channels are clustered at nodes of Ranvier. Current jumps node to node, dramatically increasing conduction velocity (up to 120 m/s)."},
+  {t:"AP amplitude depends on Na+",b:"Hodgkin and Huxley showed AP amplitude depends on extracellular Na+. Resting potential does not, because at rest the membrane is mainly permeable to K+."}],
+  saqNote:"SAQ (5 marks): Diagram labelling of a standard AP trace. Likely labels: 1) resting potential, 2) threshold, 3) peak/overshoot, 4) repolarisation, 5) hyperpolarisation. Be ready to identify the ionic basis of each phase.",
+  questions:[
+  {q:"The rising phase of the action potential is caused primarily by:",o:["Potassium efflux","Sodium influx","Calcium influx","Chloride efflux"],c:1,f:"Voltage-gated sodium channels open at threshold, causing rapid Na+ influx down its electrochemical gradient. This depolarises the membrane towards the sodium equilibrium potential."},
+  {q:"During the absolute refractory period:",o:["The cell sits at resting potential","Voltage-gated sodium channels are inactivated","Potassium channels are closed","A larger stimulus can trigger another action potential"],c:1,f:"Sodium channels enter an inactivated state (ball-and-chain mechanism) and cannot reopen until the membrane repolarises. No stimulus, however large, can trigger a new AP during this period."},
+  {q:"Saltatory conduction:",o:["Slows action potential propagation","Allows the AP to skip between nodes of Ranvier","Occurs only in unmyelinated axons","Does not involve voltage-gated channels"],c:1,f:"Myelin insulates internodes and voltage-gated Na+ channels concentrate at the nodes. The AP regenerates only at nodes, jumping between them and conducting much faster than in unmyelinated axons."},
+  {q:"Action potential amplitude depends on:",o:["Stimulus intensity","Extracellular sodium concentration","Action potential frequency","Resting membrane potential"],c:1,f:"Hodgkin and Huxley demonstrated that AP amplitude is determined by the sodium gradient. Stimulus intensity affects frequency, not amplitude, due to the all-or-nothing principle."},
+  {q:"Voltage-gated sodium channels typically stay open for about:",o:["10 microseconds","1 millisecond","10 milliseconds","100 milliseconds"],c:1,f:"Sodium channels open with little delay at threshold and remain open for about 1 ms before inactivating. This brief opening drives the rapid upstroke."},
+  {q:"In a myelinated axon, voltage-gated Na+ channels are concentrated at:",o:["Internodal segments under myelin","Nodes of Ranvier","The axon terminal only","The cell body"],c:1,f:"Myelin sheaths cover the internodes and Na+ channels cluster at the nodes. This arrangement enables saltatory conduction, increasing speed and saving metabolic energy."}]},
+  syn:{name:"Synapse and Neurotransmitters",mcq:24,saq:5,
+  objectives:["Describe the steps of neurotransmitter release","Distinguish EPSPs and IPSPs and their reversal potentials","Compare ionotropic and metabotropic receptors","Identify major neurotransmitters and their categories"],
+  concepts:[
+  {t:"Neurotransmitter release sequence",b:"AP arrives at terminal, voltage-gated Ca2+ channels open, Ca2+ enters active zone, binds synaptotagmin, SNARE complex drives vesicle fusion, neurotransmitter is released by exocytosis, vesicle membrane is recovered by endocytosis."},
+  {t:"SNARE proteins",b:"v-SNAREs on the vesicle bind t-SNAREs on the presynaptic membrane. Synaptotagmin is the Ca2+ sensor that triggers fusion in under 1 ms."},
+  {t:"EPSPs",b:"Excitatory postsynaptic potentials are transient depolarisations, typically caused by glutamate opening non-selective cation channels (e.g. AMPA). Reversal potential is around 0 mV."},
+  {t:"IPSPs",b:"Inhibitory postsynaptic potentials are transient hyperpolarisations, typically caused by GABA opening chloride channels (GABA-A). Reversal potential is near E_Cl (around -70 mV)."},
+  {t:"Ionotropic vs metabotropic",b:"Ionotropic receptors are ligand-gated ion channels giving fast direct responses. Metabotropic (G-protein coupled) receptors are slower, use second messengers, and modulate cellular function."},
+  {t:"Neurotransmitter categories",b:"Amino acids: glutamate, GABA, glycine. Amines: acetylcholine, dopamine, noradrenaline, serotonin, histamine. Peptides: substance P, enkephalins. Glutamate is the main CNS excitatory, GABA the main CNS inhibitory."},
+  {t:"Quantal theory",b:"Neurotransmitter is released in discrete packets corresponding to single vesicle contents (quanta). Total response is an integer multiple of the unit quantum."},
+  {t:"Summation",b:"Spatial summation: multiple synapses active together. Temporal summation: rapid succession at one synapse. Both can lift the postsynaptic cell to threshold."}],
+  saqNote:"SAQ (5 marks): Written text on neurotransmitter release. Lecturer flagged this as a 'common exam question'. Cover: AP arrival, Ca2+ channel opening, Ca2+ influx, synaptotagmin binding, SNARE-mediated docking, exocytosis, endocytic recovery. Naming a specific transmitter (e.g. glutamate) was specifically recommended.",
+  questions:[
+  {q:"The immediate trigger for neurotransmitter release at the presynaptic terminal is:",o:["Sodium influx","Potassium efflux","Calcium influx","ATP hydrolysis"],c:2,f:"AP depolarisation opens voltage-gated Ca2+ channels in the active zone. Ca2+ entry binds synaptotagmin, which triggers SNARE-mediated vesicle fusion. Calcium is the universal trigger for fast transmitter release."},
+  {q:"SNARE proteins function to:",o:["Synthesize neurotransmitters","Mediate vesicle docking and fusion","Reuptake neurotransmitter from the cleft","Pump ions across the membrane"],c:1,f:"v-SNAREs on the vesicle bind complementary t-SNAREs on the presynaptic membrane. This pulls the membranes together for fusion. Synaptotagmin acts as the calcium sensor that triggers fusion."},
+  {q:"The primary excitatory neurotransmitter in the CNS is:",o:["GABA","Glycine","Glutamate","Dopamine"],c:2,f:"Glutamate is the main excitatory transmitter in the CNS, acting on AMPA, NMDA, and kainate ionotropic receptors plus metabotropic glutamate receptors. About 80 percent of cortical neurons are glutamatergic."},
+  {q:"GABA-A receptor activation produces an IPSP by allowing:",o:["Sodium influx","Potassium efflux","Chloride influx","Calcium efflux"],c:2,f:"GABA-A receptors are chloride channels. Chloride influx (or reduced efflux) hyperpolarises the cell relative to the threshold, producing the IPSP. GABA-B receptors are metabotropic and slower."},
+  {q:"Metabotropic receptors differ from ionotropic receptors because they:",o:["Produce faster responses","Work through G proteins and second messengers","Cannot mediate inhibition","Are only found presynaptically"],c:1,f:"Metabotropic (G-protein coupled) receptors do not activate an ion channel themselves. They activate G proteins, leading to second messenger cascades (e.g. cAMP, PKA) that modulate ion channels and cellular function indirectly. Slower but longer-lasting and amplifying."},
+  {q:"The reversal potential of the nicotinic acetylcholine receptor channel is approximately:",o:["-80 mV","-65 mV","0 mV","+60 mV"],c:2,f:"nAChR is a non-selective cation channel permeable to both Na+ and K+. The reversal potential sits roughly midway between E_Na (+60 mV) and E_K (-80 mV), at about 0 mV. Reversal at 0 mV is a strong clue for a non-selective channel."},
+  {q:"GABA is synthesised from glutamate by which enzyme?",o:["Tyrosine hydroxylase","Dopa decarboxylase","Glutamic acid decarboxylase (GAD)","Choline acetyltransferase"],c:2,f:"GAD converts glutamate (excitatory) to GABA (inhibitory). It is a key marker enzyme for identifying GABAergic neurons in immunohistochemistry."},
+  {q:"Spatial summation refers to:",o:["Multiple EPSPs from the same synapse in rapid succession","EPSPs from multiple synapses arriving together","Inhibitory shunting of the EPSP","Long-term potentiation"],c:1,f:"Spatial summation combines EPSPs arriving simultaneously at multiple synapses across the dendritic tree. Temporal summation involves repeated input at one synapse over time. Both can lift the cell to threshold at the axon hillock."}]},
+  chem:{name:"Chemical Senses",mcq:7,saq:0,
+  objectives:["Describe the basic tastes and taste transduction mechanisms","Distinguish ionotropic and GPCR-mediated taste transduction","Outline the olfactory pathway","Understand population coding in sensory systems"],
+  concepts:[
+  {t:"Five basic tastes",b:"Sweet, salty, sour, bitter, umami. The old tongue map of regional zones is incorrect. Most receptor cells respond primarily to one taste, with some overlap."},
+  {t:"Salty and sour transduction",b:"Both work through amiloride-sensitive sodium channels. Sour adds the effect of H+ closing K+ channels. Both depolarise via direct ion movement and release serotonin (sour) or ATP (salty)."},
+  {t:"Sweet, bitter, umami transduction",b:"All use G-protein coupled receptors. Activation triggers phospholipase C, IP3, intracellular Ca2+ release from ER, and ATP release as the neurotransmitter to gustatory axons."},
+  {t:"Taste receptor proteins",b:"TAS1R family forms dimers for sweet (TAS1R2 + TAS1R3) and umami. TAS2R family has about 30 types for bitter. Bitter sensitivity to many compounds protects against poisons."},
+  {t:"Olfactory pathway",b:"Odorants bind olfactory receptor neurons in the olfactory epithelium. Axons pass through the cribriform plate to the olfactory bulb, then project to olfactory (pyriform) cortex, amygdala, and hippocampus."},
+  {t:"Population coding",b:"No labelled lines for taste. A single afferent receives input from several receptor cells. Identity of a taste is encoded by the population firing pattern across many neurons."}],
+  questions:[
+  {q:"Sour taste transduction primarily involves:",o:["G-protein coupled receptors","Amiloride-sensitive channels and K+ channel closure","NMDA receptors","Voltage-gated calcium channels in microvilli only"],c:1,f:"H+ enters through amiloride-sensitive sodium channels and also closes neighbouring K+ channels. Both effects depolarise the cell, opening voltage-gated Ca2+ channels and releasing serotonin onto gustatory afferents."},
+  {q:"Sweet, bitter, and umami tastes share which feature?",o:["Use serotonin as the transmitter","Use G-protein coupled receptors","Are detected on specific tongue regions only","Use voltage-gated sodium channels for transduction"],c:1,f:"All three use GPCRs. The signal travels through phospholipase C, IP3, and intracellular Ca2+ release, leading to ATP release as the neurotransmitter onto gustatory axons. Salty and sour use direct ionic mechanisms instead."},
+  {q:"Olfactory receptor neuron axons enter the cranium through the:",o:["Optic canal","Cribriform plate","Foramen magnum","Internal auditory meatus"],c:1,f:"The cribriform plate of the ethmoid bone is a thin perforated sheet. Damage (e.g. head trauma) can shear the axons and cause anosmia. The olfactory bulb sits directly above the plate."},
+  {q:"Anosmia is:",o:["A heightened sense of smell","The inability to smell","A taste disorder","A disorder of pain perception"],c:1,f:"Anosmia means loss of the sense of smell. Causes include head injury (damage at the cribriform plate), viral infections (notably COVID-19), and neurodegenerative disease where olfactory loss can be an early sign."},
+  {q:"The olfactory cortex projects directly to which structures, accounting for smell's emotional and memory associations?",o:["Cerebellum and pons","Hippocampus and amygdala","Striatum only","Spinal cord"],c:1,f:"Pyriform cortex projects to the hippocampus (memory) and amygdala (emotion) without first relaying through the thalamus. This explains why smells trigger powerful affective and autobiographical memory responses."}]},
+  vis:{name:"Visual Processing",mcq:5,saq:0,
+  objectives:["Distinguish rods and cones and their distribution","Describe phototransduction","Explain ganglion cell receptive fields","Understand centre-surround organisation"],
+  concepts:[
+  {t:"Rods and cones",b:"Rods: over 1000x more sensitive to light, detect brightness/darkness, concentrated in peripheral retina. Cones: lower sensitivity, mediate colour vision and high acuity, concentrated in the fovea."},
+  {t:"Fovea",b:"The fovea centralis contains only cones at very high density with 1:1 cone-to-bipolar convergence. Outer retinal layers are pushed aside to maximise light access. Site of highest visual acuity."},
+  {t:"Phototransduction",b:"Light triggers cis-to-trans isomerisation of retinal. This activates a G-protein cascade. Photoreceptors hyperpolarise in response to light (opposite to most sensory transduction)."},
+  {t:"Action potentials in the retina",b:"Only ganglion cells fire conventional action potentials. Photoreceptors, bipolar, horizontal, and amacrine cells produce graded membrane potential changes instead."},
+  {t:"Ganglion cell receptive fields",b:"Organised as centre-surround. ON-centre cells fire to light in the centre and are inhibited by surround illumination. OFF-centre cells show the opposite pattern. This enables edge and contrast detection."}],
+  questions:[
+  {q:"Which retinal cell type fires conventional action potentials?",o:["Photoreceptors","Horizontal cells","Amacrine cells","Ganglion cells"],c:3,f:"Only ganglion cells fire action potentials. All other retinal neurons (photoreceptors, bipolar, horizontal, amacrine) produce graded changes in membrane potential. This is a flagged exam concept in the lecture."},
+  {q:"The fovea has the highest density of:",o:["Rods","Cones","Ganglion cell axons","Bipolar cells"],c:1,f:"The fovea centralis is composed almost entirely of densely packed cones. The 1:1 convergence onto bipolar cells, combined with displaced overlying layers, makes the fovea the site of highest visual acuity."},
+  {q:"Photoreceptors respond to light by:",o:["Depolarising","Hyperpolarising","Firing action potentials","Releasing GABA in bursts"],c:1,f:"Light triggers cis-to-trans isomerisation of retinal, activating a G-protein cascade that closes cation channels. The result is hyperpolarisation, opposite to most sensory cells which depolarise to a stimulus."},
+  {q:"Centre-surround organisation of ganglion cell receptive fields enables:",o:["Detection of slow movement only","Edge and contrast detection","Colour constancy","Dark adaptation"],c:1,f:"ON-centre and OFF-centre arrangements respond strongly to spatial contrast between centre and surround. This is the retina's primary computation, extracting edges and boundaries before signals reach the cortex."}]},
+  aud:{name:"Auditory and Vestibular",mcq:2,saq:9,
+  objectives:["Describe the structure of the auditory system","Explain transduction by hair cells and the cochlear amplifier","Understand tonotopy and sound localisation","Outline vestibular function and the VOR"],
+  concepts:[
+  {t:"Outer ear",b:"Pinna gathers sound and aids vertical localisation through reflection delays. The external auditory canal channels sound to the tympanic membrane."},
+  {t:"Middle ear",b:"The malleus, incus, and stapes amplify pressure waves. Amplification arises from the area difference between the tympanic membrane and the smaller oval window."},
+  {t:"Inner ear and organ of Corti",b:"On the basilar membrane sit inner hair cells (the primary sensory cells, one row), outer hair cells (three rows, cochlear amplifier), supporting cells, and the overlying tectorial membrane."},
+  {t:"Hair cell transduction",b:"Stereocilia bend as the basilar membrane deflects, opening mechanically gated ion channels via tip links. K+ enters from the endolymph, depolarising the cell and triggering transmitter release onto spiral ganglion neurons."},
+  {t:"Tonotopy",b:"The basilar membrane is stiff and narrow at the base (high frequencies) and floppy and wide at the apex (low frequencies). This tonotopic map is preserved through the auditory pathway."},
+  {t:"Sound localisation (duplex theory)",b:"Interaural time delay handles low frequencies (20 to 2000 Hz). Interaural intensity difference (head shadow) handles high frequencies (2000 to 20,000 Hz). Binaural neurons in the superior olive compute these."},
+  {t:"Vestibular system",b:"Otolith organs detect gravity and linear tilt; semicircular canals detect head rotation. The vestibulo-ocular reflex stabilises gaze during head movement by driving compensatory eye movements."}],
+  saqNote:"SAQ (9 marks): Diagram labelling of the auditory system. Most likely the organ of Corti or full ear structure. Practice labelling: pinna, auditory canal, tympanic membrane, malleus, incus, stapes, oval window, cochlea, Eustachian tube, plus organ of Corti structures (basilar membrane, tectorial membrane, inner/outer hair cells, stereocilia, spiral ganglion, auditory nerve, reticular lamina, modiolus).",
+  questions:[
+  {q:"The cochlear amplifier function is performed by:",o:["Inner hair cells","Outer hair cells","Stereocilia of the spiral ganglion","The tectorial membrane"],c:1,f:"Outer hair cells use the motor protein prestin to change length in response to membrane potential changes. This actively amplifies basilar membrane motion, especially for low-intensity sounds."},
+  {q:"Sound frequencies are discriminated by the auditory system primarily through:",o:["Differences in loudness perception","Position along the basilar membrane (tonotopy)","The shape of the pinna","Eustachian tube pressure"],c:1,f:"Each point along the basilar membrane resonates with a specific frequency (high at base, low at apex). This tonotopic map is preserved through the spiral ganglion, cochlear nucleus, and into auditory cortex."},
+  {q:"The vestibulo-ocular reflex:",o:["Localises sound in the horizontal plane","Stabilises gaze during head movement","Adjusts pupillary diameter to light","Modulates auditory attenuation"],c:1,f:"The VOR generates eye movements equal and opposite to head movements, keeping the visual image stable on the retina. Vestibular hair cells in the semicircular canals detect head rotation and drive the reflex."}]},
+  som:{name:"Somatic Sensation",mcq:2,saq:5,
+  objectives:["Identify the four primary mechanoreceptors and their properties","Distinguish the dorsal column and spinothalamic pathways","Differentiate fast and slow pain","Understand lateral inhibition"],
+  concepts:[
+  {t:"Meissner's corpuscle",b:"Small receptive field, rapid adaptation. Located in the epidermal-dermal border, especially in glabrous skin. Detects flutter and light stroking."},
+  {t:"Pacinian corpuscle",b:"Large receptive field, rapid adaptation. Deep in the dermis. Detects high-frequency vibration and is exquisitely sensitive to onset/offset of stimuli."},
+  {t:"Merkel's disk",b:"Small receptive field, slow adaptation. Near the epidermis. Detects sustained pressure and fine texture, enabling spatial discrimination."},
+  {t:"Ruffini's ending",b:"Large receptive field, slow adaptation. In the dermis. Detects sustained skin stretch and contributes to proprioception of digit position."},
+  {t:"Dorsal column-medial lemniscal pathway",b:"Carries fine touch, vibration, two-point discrimination, and proprioception. Large myelinated A-alpha and A-beta fibres. Decussates at the medulla."},
+  {t:"Spinothalamic tract",b:"Carries pain and temperature. A-delta fibres (fast pain) and unmyelinated C fibres (slow pain). Decussates at the spinal cord level of entry."},
+  {t:"Fast vs slow pain",b:"A-delta fibres: myelinated, fast, sharp localised pain. C fibres: unmyelinated, slow, dull diffuse pain. Inflammatory mediators sensitise nociceptors (peripheral sensitisation)."}],
+  saqNote:"SAQ (5 marks): Fill-in-table for somatic sensation. Lecturer emphasised: 'I would really take in that table. I can't say it strongly enough.' Most likely format combines receptor name, receptive field size, adaptation rate, location in skin (epidermal/dermal), and the type of stimulus detected.",
+  questions:[
+  {q:"Which mechanoreceptor has a small receptive field and rapid adaptation?",o:["Pacinian corpuscle","Meissner's corpuscle","Merkel's disk","Ruffini's ending"],c:1,f:"Meissner's corpuscles sit close to the skin surface in the dermal papillae of glabrous skin, giving small receptive fields and rapid adaptation. They detect flutter and light stroking, ideal for tactile discrimination of moving stimuli."},
+  {q:"The spinothalamic tract primarily carries:",o:["Fine touch and vibration","Pain and temperature","Proprioception","Two-point discrimination"],c:1,f:"The spinothalamic tract carries pain and temperature via A-delta and C fibres. First-order neurons cross the midline at the level of spinal entry. Fine touch and proprioception travel through the dorsal column-medial lemniscal pathway."},
+  {q:"Fast pain (first pain) is conducted via:",o:["C fibres","A-delta fibres","A-beta fibres","Group Ia fibres"],c:1,f:"A-delta fibres are thinly myelinated and fast-conducting, producing the sharp localised initial pain sensation. C fibres are unmyelinated and slower, producing the dull diffuse second pain that follows."}]},
+  mov:{name:"Spinal & Brain Control of Movement",mcq:14,saq:0,
+  objectives:["Distinguish alpha and gamma motor neurons","Describe the myotatic reflex and its loop","Outline the lateral and ventromedial descending pathways","Understand the basal ganglia direct and indirect pathways"],
+  concepts:[
+  {t:"Motor neurons",b:"Alpha motor neurons innervate extrafusal muscle fibres (the contractile portion). Gamma motor neurons innervate intrafusal fibres inside muscle spindles, keeping them sensitive during muscle contraction."},
+  {t:"Muscle spindles",b:"Stretch receptors inside intrafusal fibres. Group Ia sensory axons report muscle length and rate of stretch. Conduction velocity is around 120 m/s, the fastest in the nervous system."},
+  {t:"Myotatic reflex",b:"The stretch reflex (knee jerk) is monosynaptic: muscle spindle Ia afferent directly excites the alpha motor neuron of the same muscle. Stretching a muscle triggers it to contract."},
+  {t:"Gamma loop",b:"Gamma motor neurons contract the intrafusal fibres to maintain spindle sensitivity as the muscle shortens. Without this, the spindle would 'go offline' during muscle contraction."},
+  {t:"Lateral pathways",b:"Lateral corticospinal and rubrospinal tracts. Cross at the medullary pyramids. Synapse with distal motor neurons for fine control of arms and hands."},
+  {t:"Ventromedial pathways",b:"Four tracts: vestibulospinal, tectospinal, pontine and medullary reticulospinal. Synapse with interneurons controlling proximal and axial muscles for posture and balance."},
+  {t:"Direct pathway (basal ganglia)",b:"Cortex excites striatum (glutamate). Striatum inhibits internal pallidum (GABA). Internal pallidum normally inhibits thalamus. Net effect: thalamus is disinhibited, more movement."},
+  {t:"Indirect pathway",b:"Adds external pallidum and subthalamic nucleus, increasing inhibition of the thalamus. Net effect: less thalamic activity, less movement. Direct = more movement, indirect = less."}],
+  questions:[
+  {q:"The myotatic (stretch) reflex is:",o:["Polysynaptic","Monosynaptic","Mediated by Golgi tendon organs","Located in the cortex"],c:1,f:"Group Ia afferents from the muscle spindle synapse directly on alpha motor neurons of the same muscle, with no interneurons. This makes it the fastest possible reflex and is the basis of the knee jerk test."},
+  {q:"Group Ia sensory axons conduct at approximately:",o:["10 m/s","50 m/s","120 m/s","500 m/s"],c:2,f:"Group Ia axons are the largest and fastest-conducting fibres in the nervous system at about 120 m/s. This rapid feedback enables real-time control of muscle length and posture."},
+  {q:"Activation of the direct pathway through the basal ganglia results in:",o:["Decreased thalamic activity and reduced movement","Increased thalamic activity and more movement","No change in thalamic activity","Inhibition of the motor cortex"],c:1,f:"Direct pathway: cortex excites striatum, which inhibits internal pallidum, which normally inhibits the thalamus. Net result is disinhibition of the thalamus, increasing thalamic drive to the cortex and increasing movement."},
+  {q:"The lateral corticospinal tract primarily controls:",o:["Axial muscles for balance","Distal muscles for fine control","Eye movements","Smooth muscles of viscera"],c:1,f:"The lateral pathways (corticospinal and rubrospinal) cross at the medullary pyramids and synapse with motor neurons controlling distal muscles. The ventromedial pathways handle proximal and axial muscles for posture."},
+  {q:"Golgi tendon organs detect:",o:["Muscle length","Muscle tension","Joint angle","Skin stretch"],c:1,f:"Golgi tendon organs sit in the tendon among collagen fibres. They detect muscle tension via Group Ib sensory axons (slightly slower than Ia). Muscle spindles handle length; tendon organs handle tension."},
+  {q:"Gamma motor neurons innervate:",o:["Extrafusal muscle fibres","Intrafusal fibres inside muscle spindles","Golgi tendon organs","Skin receptors"],c:1,f:"Gamma motor neurons innervate the contractile poles of intrafusal fibres. By contracting these poles they keep the spindle's sensory region taut and responsive even as the whole muscle shortens. This is the gamma loop."}]}};
+
+  const TOPIC_KEYS=Object.keys(TOPICS);
+  const DEFAULT_PROGRESS=()=>({topics:{},totalPoints:0,badges:[]});
+  let state={view:"dashboard",currentTopic:null,currentQ:0,answered:false,selected:null,progress:DEFAULT_PROGRESS()};
+
+  async function loadProgress(){
+    try{
+      const r=storage.get("neuro-progress");
+      if(r&&r.value){state.progress=JSON.parse(r.value);}
+    }catch(e){}
+    render();
+  }
+
+  async function saveProgress(){
+    try{storage.set("neuro-progress",JSON.stringify(state.progress));}catch(e){}
+  }
+
+  function getTopicProgress(k){
+    const p=state.progress.topics[k];
+    if(!p)return{correct:0,total:0,attempted:0,complete:false};
+    return p;
+  }
+
+  function awardBadges(){
+    const completed=TOPIC_KEYS.filter(k=>getTopicProgress(k).complete).length;
+    const milestones=[{n:1,b:"First topic complete"},{n:4,b:"Halfway there"},{n:8,b:"All topics complete"}];
+    milestones.forEach(m=>{
+      if(completed>=m.n&&!state.progress.badges.includes(m.b)){
+        state.progress.badges.push(m.b);
+      }
+    });
+    if(state.progress.totalPoints>=50&&!state.progress.badges.includes("50 points")){
+      state.progress.badges.push("50 points");
+    }
+    if(state.progress.totalPoints>=100&&!state.progress.badges.includes("100 points")){
+      state.progress.badges.push("100 points");
+    }
+  }
+
+  function render(){
+    const root=document.getElementById("neuro-app");
+    if(state.view==="dashboard")root.innerHTML=renderDashboard();
+    else if(state.view==="topic")root.innerHTML=renderTopic();
+    else if(state.view==="quiz")root.innerHTML=renderQuiz();
+    else if(state.view==="results")root.innerHTML=renderResults();
+    attachEvents();
+  }
+
+  function renderDashboard(){
+    const totalQ=TOPIC_KEYS.reduce((s,k)=>s+TOPICS[k].questions.length,0);
+    const attemptedQ=TOPIC_KEYS.reduce((s,k)=>s+getTopicProgress(k).attempted,0);
+    const completedTopics=TOPIC_KEYS.filter(k=>getTopicProgress(k).complete).length;
+    const cards=TOPIC_KEYS.map(k=>{
+      const t=TOPICS[k];const p=getTopicProgress(k);
+      const total=t.questions.length;const pct=total?Math.round((p.attempted/total)*100):0;
+      const isComplete=p.complete;
+      const marks=t.mcq+(t.saq||0);
+      return`<button class="topic-card${isComplete?" complete":""}" data-topic="${k}">
+        <div class="topic-head">
+          <div style="flex:1;min-width:0">
+            <p class="topic-name">${t.name}</p>
+            <p class="topic-marks">${t.mcq} MCQ${t.saq?` + ${t.saq} SAQ`:""} (${marks} marks)</p>
+          </div>
+          ${isComplete?'<span class="badge-pill"><i class="ti ti-check" style="font-size:11px"></i> Done</span>':""}
+        </div>
+        <div class="progress-bar"><div class="progress-fill${isComplete?" success":""}" style="width:${pct}%"></div></div>
+        <p class="progress-text">${p.correct}/${p.attempted} correct &middot; ${pct}% attempted</p>
+      </button>`;
+    }).join("");
+    const badges=state.progress.badges.length?state.progress.badges.map(b=>`<span class="earned-badge"><i class="ti ti-award" style="font-size:11px" aria-hidden="true"></i>${b}</span>`).join(""):'<span style="font-size:12px;color:var(--color-text-tertiary)">No badges yet</span>';
+    return`<div class="header">
+      <h1>Neurobiology exam prep</h1>
+      <p class="subtitle">76 MCQs (100 marks total) &middot; 4 SAQs (24 marks) &middot; Choose a topic to begin</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><p class="stat-label">Points earned</p><p class="stat-value">${state.progress.totalPoints}<span class="unit">pts</span></p></div>
+      <div class="stat-card"><p class="stat-label">Topics complete</p><p class="stat-value">${completedTopics}<span class="unit">/ 8</span></p></div>
+      <div class="stat-card"><p class="stat-label">Questions tried</p><p class="stat-value">${attemptedQ}<span class="unit">/ ${totalQ}</span></p></div>
+    </div>
+    <p class="section-title">Badges earned</p>
+    <div class="badges-row" style="margin-bottom:1.25rem">${badges}</div>
+    <p class="section-title">Topics (ordered by exam weighting)</p>
+    <div class="topic-grid">${cards}</div>
+    <div style="text-align:center;margin-top:1rem"><button class="reset-btn" data-action="reset">Reset all progress</button></div>`;
+  }
+
+  function renderTopic(){
+    const t=TOPICS[state.currentTopic];const p=getTopicProgress(state.currentTopic);
+    const objectives=t.objectives.map(o=>`<div class="objective-item">${o}</div>`).join("");
+    const concepts=t.concepts.map(c=>`<div class="concept-card"><p class="concept-title">${c.t}</p><p class="concept-body">${c.b}</p></div>`).join("");
+    const saqBlock=t.saqNote?`<div class="saq-prep"><p class="saq-prep-title"><i class="ti ti-pencil" style="font-size:13px" aria-hidden="true"></i> SAQ preparation</p><p style="margin:0">${t.saqNote}</p></div>`:"";
+    const btnLabel=p.complete?"Retake quiz":p.attempted>0?"Continue quiz":"Start practice quiz";
+    return`<button class="back-btn" data-action="back"><i class="ti ti-arrow-left" style="font-size:14px" aria-hidden="true"></i> All topics</button>
+    <div class="topic-header"><h2>${t.name}</h2><p class="subtitle">${t.mcq} MCQ marks${t.saq?` &middot; ${t.saq} SAQ marks`:""}</p></div>
+    <div class="objectives-box"><p class="section-title">Learning objectives</p>${objectives}</div>
+    ${saqBlock}
+    <p class="section-title">Key concepts</p>
+    ${concepts}
+    <div class="btn-row"><button class="btn btn-primary" data-action="start-quiz">${btnLabel} (${t.questions.length} questions)</button></div>`;
+  }
+
+  function renderQuiz(){
+    const t=TOPICS[state.currentTopic];const q=t.questions[state.currentQ];
+    const opts=q.o.map((opt,i)=>{
+      let cls="option";
+      if(state.answered){
+        if(i===q.c)cls+=" correct";
+        else if(i===state.selected)cls+=" incorrect";
+      }
+      return`<button class="${cls}" data-option="${i}" ${state.answered?"disabled":""}>${opt}</button>`;
+    }).join("");
+    let feedback="";
+    if(state.answered){
+      const correct=state.selected===q.c;
+      feedback=`<div class="feedback ${correct?"correct":"incorrect"}">
+        <p class="feedback-title"><i class="ti ti-${correct?"check":"info-circle"}" style="font-size:14px" aria-hidden="true"></i>${correct?"Correct (+5 pts)":"Not quite"}</p>
+        <p class="feedback-body">${q.f}</p>
+      </div>`;
+    }
+    const isLast=state.currentQ===t.questions.length-1;
+    const nextBtn=state.answered?`<button class="btn btn-primary" data-action="${isLast?"finish":"next"}">${isLast?"See results":"Next question"} <i class="ti ti-arrow-right" style="font-size:13px" aria-hidden="true"></i></button>`:"";
+    return`<button class="back-btn" data-action="back-topic"><i class="ti ti-arrow-left" style="font-size:14px" aria-hidden="true"></i> Back to topic</button>
+    <div class="quiz-header"><span>${t.name}</span><span>Question ${state.currentQ+1} of ${t.questions.length}</span></div>
+    <div class="progress-bar" style="margin-bottom:1.25rem"><div class="progress-fill" style="width:${((state.currentQ)/(t.questions.length))*100}%"></div></div>
+    <p class="question-text">${q.q}</p>
+    <div class="options">${opts}</div>
+    ${feedback}
+    <div class="btn-row">${nextBtn}</div>`;
+  }
+
+  function renderResults(){
+    const t=TOPICS[state.currentTopic];const p=getTopicProgress(state.currentTopic);
+    const total=t.questions.length;const pct=Math.round((p.correct/total)*100);
+    let message="";
+    if(pct>=80)message="Strong performance. Focus revision time elsewhere.";
+    else if(pct>=60)message="Solid foundation. Review the concepts you missed and retry.";
+    else message="Worth another pass through the key concepts before retrying.";
+    return`<button class="back-btn" data-action="back"><i class="ti ti-arrow-left" style="font-size:14px" aria-hidden="true"></i> All topics</button>
+    <div class="topic-header"><h2>${t.name}</h2><p class="subtitle">Quiz complete</p></div>
+    <div class="results-box">
+      <p class="results-score">${p.correct} / ${total}</p>
+      <p class="results-label">${pct}% correct</p>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin:0;max-width:380px;margin-left:auto;margin-right:auto">${message}</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" data-action="retry">Retry quiz</button>
+      <button class="btn" data-action="back">Choose another topic</button>
+    </div>`;
+  }
+
+  function attachEvents(){
+    document.querySelectorAll("[data-topic]").forEach(el=>{
+      el.addEventListener("click",()=>{state.currentTopic=el.dataset.topic;state.view="topic";render();});
+    });
+    document.querySelectorAll("[data-action]").forEach(el=>{
+      el.addEventListener("click",()=>handleAction(el.dataset.action));
+    });
+    document.querySelectorAll("[data-option]").forEach(el=>{
+      el.addEventListener("click",()=>handleAnswer(parseInt(el.dataset.option,10)));
+    });
+  }
+
+  function handleAction(action){
+    if(action==="back"){state.view="dashboard";state.currentTopic=null;state.currentQ=0;state.answered=false;state.selected=null;render();}
+    else if(action==="back-topic"){state.view="topic";state.currentQ=0;state.answered=false;state.selected=null;render();}
+    else if(action==="start-quiz"){
+      const p=getTopicProgress(state.currentTopic);
+      if(p.complete){state.progress.topics[state.currentTopic]={correct:0,total:TOPICS[state.currentTopic].questions.length,attempted:0,complete:false};}
+      state.view="quiz";state.currentQ=0;state.answered=false;state.selected=null;render();
+    }
+    else if(action==="next"){state.currentQ++;state.answered=false;state.selected=null;render();}
+    else if(action==="finish"){
+      const k=state.currentTopic;
+      if(!state.progress.topics[k])state.progress.topics[k]={correct:0,total:TOPICS[k].questions.length,attempted:0,complete:false};
+      state.progress.topics[k].complete=true;
+      awardBadges();
+      saveProgress();
+      state.view="results";render();
+    }
+    else if(action==="retry"){
+      const k=state.currentTopic;
+      state.progress.topics[k]={correct:0,total:TOPICS[k].questions.length,attempted:0,complete:false};
+      state.view="quiz";state.currentQ=0;state.answered=false;state.selected=null;
+      saveProgress();render();
+    }
+    else if(action==="reset"){
+      state.progress=DEFAULT_PROGRESS();
+      saveProgress();render();
+    }
+  }
+
+  function handleAnswer(idx){
+    if(state.answered)return;
+    const t=TOPICS[state.currentTopic];const q=t.questions[state.currentQ];
+    state.selected=idx;state.answered=true;
+    const k=state.currentTopic;
+    if(!state.progress.topics[k])state.progress.topics[k]={correct:0,total:t.questions.length,attempted:0,complete:false};
+    state.progress.topics[k].attempted++;
+    if(idx===q.c){
+      state.progress.topics[k].correct++;
+      state.progress.totalPoints+=5;
+    }
+    awardBadges();
+    saveProgress();
+    render();
+  }
+
+  loadProgress();
+  })();
+  </script>
+</body>
+</html>
