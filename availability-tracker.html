@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shift Availability Tracker</title>
+  <style>
+    :root {
+      --bg:#0f172a; --surface:#1e293b; --surface2:#273449; --border:#334155;
+      --accent:#3b82f6; --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+      --purple:#a855f7; --text:#f1f5f9; --muted:#94a3b8; --r:12px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px;max-width:980px;margin:0 auto}
+    h1{font-size:1.5rem;font-weight:700;background:linear-gradient(135deg,#3b82f6,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+    .subtitle{color:var(--muted);font-size:.85rem;margin-bottom:24px}
+    h2{font-size:1rem;font-weight:600;margin-bottom:12px}
+    h3{font-size:.875rem;font-weight:600;margin-bottom:8px}
+
+    .section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
+    .step-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .step-num{width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+
+    textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-size:.82rem;font-family:monospace;resize:vertical;line-height:1.5}
+    textarea:focus{outline:2px solid var(--accent)}
+    .btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    button{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:.85rem;font-weight:500;transition:opacity .15s}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+    button:hover{opacity:.85}
+    .error-msg{color:var(--red);font-size:.82rem;margin-top:8px;padding:8px 12px;background:rgba(239,68,68,.1);border-radius:6px;border:1px solid rgba(239,68,68,.3)}
+
+    .settings-grid{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px}
+    .field-grp{display:flex;flex-direction:column;gap:4px}
+    .field-grp label{font-size:.75rem;color:var(--muted)}
+    .field-grp input{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 10px;width:130px;font-size:.9rem}
+    .field-grp input:focus{outline:2px solid var(--accent)}
+
+    .ph-section{border-top:1px solid var(--border);padding-top:14px;margin-top:4px}
+    .helper{font-size:.78rem;color:var(--muted);margin-bottom:10px}
+    .ph-grid{display:flex;flex-wrap:wrap;gap:8px}
+    .ph-label{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.82rem;transition:border-color .15s}
+    .ph-label:hover{border-color:var(--accent)}
+    .ph-label input{accent-color:var(--purple)}
+    .ph-label.checked{border-color:var(--purple);background:rgba(168,85,247,.08)}
+
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+    .card-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+    .card-val{font-size:1.5rem;font-weight:700}
+    .card-sub{font-size:.75rem;color:var(--muted);margin-top:3px}
+    .cg{color:var(--green)} .ca{color:var(--amber)} .cr{color:var(--red)} .cb{color:var(--accent)}
+
+    .progress-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px}
+    .progress-hdr{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:8px}
+    .progress-bg{background:var(--surface2);border-radius:99px;height:14px;overflow:hidden}
+    .progress-fill{height:100%;border-radius:99px;transition:width .4s}
+    .progress-info{margin-top:8px;font-size:.78rem;color:var(--muted)}
+
+    details.rates{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px}
+    details.rates summary{padding:12px 16px;cursor:pointer;font-size:.85rem;font-weight:500;color:var(--muted)}
+    .rate-grid{display:grid;grid-template-columns:1fr auto;gap:0;padding:0 16px 12px}
+    .rate-row{display:contents}
+    .rate-row span:first-child{padding:5px 0;font-size:.82rem;border-top:1px solid var(--border)}
+    .rate-row span:last-child{padding:5px 0;font-size:.82rem;font-weight:600;color:var(--green);border-top:1px solid var(--border);text-align:right}
+
+    .tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:4px;margin-bottom:12px}
+    .tab-btn{flex:1;padding:8px;border:none;background:transparent;color:var(--muted);border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:500}
+    .tab-btn.active{background:var(--accent);color:#fff}
+    .panel{display:none} .panel.active{display:block}
+
+    .gap-list{display:flex;flex-direction:column;gap:10px}
+    .gap-card{background:var(--surface);border:1px solid rgba(239,68,68,.35);border-left:4px solid var(--red);border-radius:var(--r);padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    .gap-date{font-weight:600;font-size:.9rem}
+    .gap-avtime{color:var(--muted);font-size:.78rem;margin-top:2px}
+    .gap-segs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+    .seg-chip{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5;border-radius:6px;padding:3px 8px;font-size:.75rem}
+    .gap-right{text-align:right;flex-shrink:0}
+    .gap-hrs{font-size:1.2rem;font-weight:700;color:var(--red)}
+    .gap-earn{font-size:.85rem;font-weight:600;color:var(--amber);margin-top:2px}
+    .gap-lbl{font-size:.72rem;color:var(--muted)}
+
+    .table-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border)}
+    table{width:100%;border-collapse:collapse;font-size:.82rem}
+    thead th{background:var(--surface2);padding:9px 12px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+    tbody tr{border-top:1px solid var(--border)}
+    tbody tr:hover{background:var(--surface2)}
+    td{padding:8px 12px;vertical-align:middle}
+    .row-gap{background:rgba(239,68,68,.04)}
+    .row-paid{background:rgba(34,197,94,.03)}
+
+    .badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:.7rem;font-weight:600}
+    .badge-paid{background:rgba(34,197,94,.15);color:var(--green)}
+    .badge-oncall{background:rgba(59,130,246,.15);color:var(--accent)}
+    .badge-gap{background:rgba(239,68,68,.15);color:var(--red)}
+    .badge-av{background:rgba(245,158,11,.12);color:var(--amber)}
+    .badge-off{background:rgba(148,163,184,.1);color:var(--muted)}
+
+    .empty-state{text-align:center;padding:40px;color:var(--muted);font-size:.9rem}
+    @media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.gap-card{flex-direction:column}.gap-right{text-align:left}}
+  </style>
+</head>
+<body>
+
+<h1>Shift Availability Tracker</h1>
+<p class="subtitle">Paste your roster to see earned pay, unfilled AV gaps, and progress toward your fortnightly target.</p>
+
+<!-- ── Step 1: Input ────────────────────────────────────────────── -->
+<div class="section">
+  <div class="step-row"><div class="step-num">1</div><h2>Paste Your Roster</h2></div>
+  <textarea id="rosterInput" rows="10" placeholder="Copy the full roster text from your scheduling system and paste it here. Includes lines like:&#10;Sat  23/05/2026  DH - Nurse  Occ Health  OcH OC 00:00-09:00  9 hr 0 min"></textarea>
+  <div class="btn-row">
+    <button class="btn-primary" onclick="doParse()">Parse Roster</button>
+    <button class="btn-secondary" onclick="loadExample()">Load My Example</button>
+    <button class="btn-ghost" onclick="clearAll()">Clear</button>
+  </div>
+  <div id="parseError" class="error-msg" style="display:none"></div>
+</div>
+
+<!-- ── Step 2: Settings (revealed after parse) ──────────────────── -->
+<div class="section" id="settingsSection" style="display:none">
+  <div class="step-row"><div class="step-num">2</div><h2>Settings</h2></div>
+  <div class="settings-grid">
+    <div class="field-grp">
+      <label>Fortnightly target ($)</label>
+      <input type="number" id="targetInput" value="2000" min="1" step="50" oninput="render()">
+    </div>
+  </div>
+  <div class="ph-section">
+    <h3>Mark Public Holidays</h3>
+    <p class="helper">Tick any dates that are public holidays — the $105.00/hr rate will apply.</p>
+    <div class="ph-grid" id="phGrid"></div>
+  </div>
+</div>
+
+<!-- ── Results ──────────────────────────────────────────────────── -->
+<div id="resultsSection" style="display:none">
+
+  <div class="cards" id="cards"></div>
+
+  <div class="progress-wrap" id="progressWrap"></div>
+
+  <details class="rates">
+    <summary>Pay Rate Reference</summary>
+    <div class="rate-grid">
+      <div class="rate-row"><span>Ordinary — Mon–Fri 07:00–15:00</span><span>$52.50/hr</span></div>
+      <div class="rate-row"><span>Evening/Night — Mon–Fri (outside 07–15)</span><span>$60.38/hr</span></div>
+      <div class="rate-row"><span>Saturday — all hours</span><span>$78.70/hr</span></div>
+      <div class="rate-row"><span>Sunday — all hours</span><span>$91.80/hr</span></div>
+      <div class="rate-row"><span>Public Holiday — all hours</span><span>$105.00/hr</span></div>
+      <div class="rate-row"><span>On-call Mon–Fri</span><span>$50.00 flat</span></div>
+      <div class="rate-row"><span>On-call Saturday</span><span>$80.00 flat</span></div>
+      <div class="rate-row"><span>On-call Sun / Public Holiday</span><span>$110.00 flat</span></div>
+    </div>
+  </details>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('gaps')">Unfilled Availability</button>
+    <button class="tab-btn" onclick="switchTab('schedule')">Full Schedule</button>
+  </div>
+  <div id="panelGaps" class="panel active"></div>
+  <div id="panelSchedule" class="panel"></div>
+</div>
+
+<script>
+// ── Constants ────────────────────────────────────────────────────────────────
+const R = {
+  ordinary: 52.50, evening: 60.38, saturday: 78.70,
+  sunday: 91.80, ph: 105.00,
+  ocWeekday: 50.00, ocSaturday: 80.00, ocSunPH: 110.00,
+};
+
+const PAID_CODES  = ['OCC HEALTH','TRAIN','HIAS'];
+const OC_CODES    = ['OCH OC','OcH OC','OCH_OC'];
+const AV_CODES    = ['AV','SA'];
+
+// ── State ────────────────────────────────────────────────────────────────────
+let entries = [];
+let publicHolidays = new Set();
+
+// ── Example roster ───────────────────────────────────────────────────────────
+const EXAMPLE = `Christie-Elizabeth Coombes
+Sat  \t23/05/2026 \tDH - Nurse\tOcc Health\tOcH OC 00:00-09:00\t\t9 hr 0 min \t
+Sun  \t24/05/2026 \tDH - Nurse\tLeave/Off\tDO 00:00-00:00\t\t0 hr 0 min \t
+Sun  \t24/05/2026 \tDH - Nurse\tAvailable\tAV 06:00-17:30\t\t0 hr 0 min \t
+Mon  \t25/05/2026 \tDH - Nurse\tAvailable\tAV 06:00-09:30\t\t0 hr 0 min \t
+Mon  \t25/05/2026 \tDH - Nurse\tOcc Health\tOCC Health 06:00-09:30\t\t3 hr 30 min \t
+Mon  \t25/05/2026 \tDH - Nurse\tOcc Health\tOCC Health 15:30-18:00\t\t2 hr 30 min \t
+Mon  \t25/05/2026 \tDH - Nurse\tAvailable\tAV 16:00-18:00\t\t0 hr 0 min \t
+Tue  \t26/05/2026 \tDH - Nurse\tAvailable\tAV 06:00-09:30\t\t0 hr 0 min \t
+Tue  \t26/05/2026 \tDH - Nurse\tAvailable\tAV 16:00-18:00\t\t0 hr 0 min \t
+Tue  \t26/05/2026 \tDH - Nurse\tOcc Health\tOCC Health 16:00-18:00\t\t2 hr 0 min \t
+Wed  \t27/05/2026 \tDH - Nurse\tAvailable\tAV 06:00-09:30\t\t0 hr 0 min \t
+Wed  \t27/05/2026 \tDH - Nurse\tOcc Health\tOCC Health 06:00-09:30\t\t3 hr 30 min \t
+Wed  \t27/05/2026 \tDH - Nurse\tAvailable\tAV 16:00-18:00\t\t0 hr 0 min \t
+Wed  \t27/05/2026 \tDH - Nurse\tOcc Health\tOcH OC 18:00-00:00\t\t6 hr 0 min \t
+Thu  \t28/05/2026 \tDH - Nurse\tOcc Health\tOcH OC 00:00-06:00\t\t6 hr 0 min \t
+Thu  \t28/05/2026 \tDH - Nurse\tLeave/Off\tDO 06:00-00:00\t\t0 hr 0 min \t
+Fri  \t29/05/2026 \tDH - Nurse\tLeave/Off\tDay Off\t\t0 hr 0 min \t
+Sat  \t30/05/2026 \tDH - Nurse\tOcc Health\tOcH OC 18:00-00:00\t\t6 hr 0 min \t
+Sun  \t31/05/2026 \tDH - Nurse\tOcc Health\tOcH OC 00:00-06:00\t\t6 hr 0 min \t
+Sun  \t31/05/2026 \tDH - Nurse\tAvailable\tAV 06:00-18:00\t\t0 hr 0 min \t
+Mon  \t01/06/2026 \tDH - Nurse\tAvailable\tAV 06:00-09:30\t\t0 hr 0 min \t
+Mon  \t01/06/2026 \tDH - Nurse\tOcc Health\tOCC Health 06:00-09:30\t\t3 hr 30 min \t
+Mon  \t01/06/2026 \tDH - Nurse\tAvailable\tAV 16:00-18:00\t\t0 hr 0 min \t
+Mon  \t01/06/2026 \tDH - Nurse\tOcc Health\tOCC Health 16:00-18:00\t\t2 hr 0 min \t
+Tue  \t02/06/2026 \tDH - Nurse\tAvailable\tAV 06:00-09:30\t\t0 hr 0 min \t
+Tue  \t02/06/2026 \tDH - Nurse\tOcc Health\tOCC Health 06:00-09:30\t\t3 hr 30 min \t
+Tue  \t02/06/2026 \tDH - Nurse\tAvailable\tAV 16:00-18:00\t\t0 hr 0 min \t
+Wed  \t03/06/2026 \tDH - Nurse\tOcc Health\tOCC Health 06:00-08:30\t\t2 hr 30 min \t
+Wed  \t03/06/2026 \tDH - Nurse\tAvailable\tAV 06:00-09:30\t\t0 hr 0 min \t
+Wed  \t03/06/2026 \tDH - Nurse\tAvailable\tAV 16:00-18:00\t\t0 hr 0 min \t
+Thu  \t04/06/2026 \tDH - Nurse\tLeave/Off\tDO 00:00-00:00\t\t0 hr 0 min \t
+Thu  \t04/06/2026 \tDH - Nurse\tAvailable\tAV 06:00-09:30\t\t0 hr 0 min \t
+Thu  \t04/06/2026 \tDH - Nurse\tAvailable\tAV 16:00-18:00\t\t0 hr 0 min \t
+Fri  \t05/06/2026 \tDH - Nurse\tAvailable\tAV 06:00-09:30\t\t0 hr 0 min \t
+Fri  \t05/06/2026 \tDH - Nurse\tAvailable\tAV 16:00-18:00\t\t0 hr 0 min \t
+Fri  \t05/06/2026 \tDH - Nurse\tOcc Health\tOcH OC 18:00-00:00\t\t6 hr 0 min \t
+ \t \t \t \t\tChristie-Elizabeth Coombes Total:\t62 hr 0 min \t`;
+
+// ── Parser ───────────────────────────────────────────────────────────────────
+function parseRosterText(text) {
+  const DAYS = new Set(['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+  const results = [];
+  for (const line of text.split('\n')) {
+    const parts = line.split('\t').map(s => s.trim());
+    if (parts.length < 5) continue;
+    const day = parts[0];
+    if (!DAYS.has(day)) continue;
+    const date = parts[1];
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date)) continue;
+
+    const dept = parts[2];
+    const type = parts[3];
+    const codeTime = parts[4];
+
+    const tm = codeTime.match(/(\d{2}:\d{2}-\d{2}:\d{2})$/);
+    const time = tm ? tm[1] : '';
+    const code = tm ? codeTime.slice(0, codeTime.length - time.length).trim() : codeTime.trim();
+
+    let hours = 0;
+    for (let i = 5; i < parts.length; i++) {
+      const hm = parts[i].match(/(\d+)\s*hr\s*(\d+)\s*min/);
+      if (hm) { hours = +hm[1] + +hm[2] / 60; break; }
+    }
+    results.push({ day, date, dept, type, code, time, hours });
+  }
+  return results;
+}
+
+// ── Time helpers ─────────────────────────────────────────────────────────────
+function toMins(t) { const [h,m] = t.split(':').map(Number); return h*60+m; }
+function parsePair(s) {
+  if (!s || !s.includes('-')) return null;
+  const [a,b] = s.split('-');
+  return { start: toMins(a), end: toMins(b) === 0 ? 1440 : toMins(b) };
+}
+function minsToStr(m) {
+  const mm = m % 1440;
+  return String(Math.floor(mm/60)).padStart(2,'0') + ':' + String(mm%60).padStart(2,'0');
+}
+function fmtH(h) {
+  const hrs = Math.floor(h), mins = Math.round((h-hrs)*60);
+  if (!hrs) return mins+'m';
+  if (!mins) return hrs+'h';
+  return hrs+'h '+mins+'m';
+}
+function fmtM(n) { return '$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function getDOW(dateStr) {
+  const [d,mo,y] = dateStr.split('/').map(Number);
+  return new Date(y, mo-1, d).getDay(); // 0=Sun,6=Sat
+}
+function sortKey(dateStr) { return dateStr.split('/').reverse().join(''); }
+
+// ── Pay calculation ───────────────────────────────────────────────────────────
+function hourlyPay(dateStr, s, e) {
+  if (e <= s) return 0;
+  const isPH = publicHolidays.has(dateStr);
+  const dow  = getDOW(dateStr);
+  const hrs  = (e - s) / 60;
+  if (isPH)    return hrs * R.ph;
+  if (dow===0) return hrs * R.sunday;
+  if (dow===6) return hrs * R.saturday;
+  // Mon–Fri: split at 07:00=420 and 15:00=900
+  let pay = 0;
+  if (s < 420)        pay += (Math.min(e,420) - s)            / 60 * R.evening;
+  const os=Math.max(s,420), oe=Math.min(e,900);
+  if (oe > os)        pay += (oe - os)                         / 60 * R.ordinary;
+  if (e > 900)        pay += (e - Math.max(s,900))             / 60 * R.evening;
+  return pay;
+}
+
+function oncallRate(dateStr) {
+  const isPH = publicHolidays.has(dateStr);
+  const dow  = getDOW(dateStr);
+  if (isPH || dow===0) return R.ocSunPH;
+  if (dow===6)         return R.ocSaturday;
+  return R.ocWeekday;
+}
+
+function rateLabel(dateStr, s, e) {
+  const isPH = publicHolidays.has(dateStr), dow = getDOW(dateStr);
+  if (isPH)    return 'PH @ $105.00/hr';
+  if (dow===0) return 'Sun @ $91.80/hr';
+  if (dow===6) return 'Sat @ $78.70/hr';
+  const segs = [];
+  if (s < 420) segs.push(`${minsToStr(s)}–${minsToStr(Math.min(e,420))} eve $60.38`);
+  const os=Math.max(s,420),oe=Math.min(e,900);
+  if (oe>os)   segs.push(`${minsToStr(os)}–${minsToStr(oe)} ord $52.50`);
+  if (e>900)   segs.push(`${minsToStr(Math.max(s,900))}–${minsToStr(e)} eve $60.38`);
+  return segs.join(' + ');
+}
+
+// ── Shift classification ──────────────────────────────────────────────────────
+function isPaid(e)   { return PAID_CODES.some(c => e.code.toUpperCase().includes(c.toUpperCase())); }
+function isOC(e)     { return e.code.toUpperCase().replace(/\s/g,'').includes('OCHOC'); }
+function isAV(e)     { return AV_CODES.includes(e.code); }
+
+// ── Gap finder ────────────────────────────────────────────────────────────────
+function uncoveredSegs(avRange, paidRanges) {
+  const covered = [];
+  paidRanges.forEach(pr => {
+    const s = Math.max(avRange.start, pr.start);
+    const e = Math.min(avRange.end,   pr.end);
+    if (e > s) covered.push({start:s, end:e});
+  });
+  if (!covered.length) return [{start:avRange.start, end:avRange.end}];
+  covered.sort((a,b)=>a.start-b.start);
+  const gaps = []; let cur = avRange.start;
+  for (const c of covered) {
+    if (c.start > cur) gaps.push({start:cur, end:c.start});
+    cur = Math.max(cur, c.end);
+  }
+  if (cur < avRange.end) gaps.push({start:cur, end:avRange.end});
+  return gaps;
+}
+
+// ── Analysis ──────────────────────────────────────────────────────────────────
+function analyse() {
+  const byDate = {};
+  entries.forEach(e => { (byDate[e.date]||(byDate[e.date]=[])).push(e); });
+
+  let paidHours=0, paidPay=0, ocPay=0;
+  const ocShifts=[], gaps=[], rows=[];
+
+  Object.keys(byDate).sort((a,b)=>sortKey(a)>sortKey(b)?1:-1).forEach(date => {
+    const all   = byDate[date];
+    const paid  = all.filter(isPaid);
+    const oc    = all.filter(isOC);
+    const avs   = all.filter(isAV);
+    const other = all.filter(e=>!isPaid(e)&&!isOC(e)&&!isAV(e));
+
+    paid.forEach(p => {
+      const r = parsePair(p.time); if(!r) return;
+      const pay = hourlyPay(date, r.start, r.end);
+      paidHours += (r.end-r.start)/60;
+      paidPay   += pay;
+      rows.push({...p, pay, status:'paid', note:rateLabel(date,r.start,r.end)});
+    });
+
+    oc.forEach(o => {
+      const rate = oncallRate(date);
+      ocPay += rate;
+      ocShifts.push({...o, pay:rate});
+      rows.push({...o, pay:rate, status:'oncall', note:'Flat rate'});
+    });
+
+    avs.forEach(av => {
+      const avR = parsePair(av.time); if(!avR) return;
+      const paidRanges = paid.map(p=>parsePair(p.time)).filter(Boolean);
+      const segs = uncoveredSegs(avR, paidRanges);
+      if (segs.length) {
+        const gapItems = segs.map(seg => ({
+          day:av.day, date, avTime:av.time,
+          segStart:seg.start, segEnd:seg.end,
+          hours:(seg.end-seg.start)/60,
+          potPay:hourlyPay(date,seg.start,seg.end),
+          note:rateLabel(date,seg.start,seg.end),
+        }));
+        gapItems.forEach(g=>gaps.push(g));
+        rows.push({...av, pay:0, status:'gap', note:'—'});
+      } else {
+        rows.push({...av, pay:0, status:'av-filled', note:'—'});
+      }
+    });
+
+    other.forEach(e=>rows.push({...e, pay:0, status:'off', note:'—'}));
+  });
+
+  return {paidHours, paidPay, ocPay, ocShifts, gaps, rows};
+}
+
+// ── UI ────────────────────────────────────────────────────────────────────────
+function doParse() {
+  const text = document.getElementById('rosterInput').value.trim();
+  if (!text) return showErr('Paste your roster text first.');
+  const parsed = parseRosterText(text);
+  if (!parsed.length) return showErr('No roster rows found. Make sure you copied the full text including day names and dates in DD/MM/YYYY format.');
+  entries = parsed;
+  publicHolidays = new Set();
+  hideErr();
+  buildPH();
+  document.getElementById('settingsSection').style.display = '';
+  document.getElementById('resultsSection').style.display  = '';
+  render();
+}
+
+function buildPH() {
+  const dates = [...new Set(entries.map(e=>e.date))].sort((a,b)=>sortKey(a)>sortKey(b)?1:-1);
+  const grid = document.getElementById('phGrid');
+  grid.innerHTML = '';
+  dates.forEach(date => {
+    const entry = entries.find(e=>e.date===date);
+    const lbl = document.createElement('label');
+    lbl.className = 'ph-label';
+    lbl.id = 'ph-lbl-'+date.replace(/\//g,'-');
+    lbl.innerHTML = `<input type="checkbox" onchange="togglePH('${date}',this.checked)"> ${entry?.day||''} ${date}`;
+    grid.appendChild(lbl);
+  });
+}
+
+function togglePH(date, on) {
+  on ? publicHolidays.add(date) : publicHolidays.delete(date);
+  const lbl = document.getElementById('ph-lbl-'+date.replace(/\//g,'-'));
+  if (lbl) lbl.classList.toggle('checked', on);
+  render();
+}
+
+function render() {
+  const target = parseFloat(document.getElementById('targetInput').value)||2000;
+  const {paidHours, paidPay, ocPay, ocShifts, gaps, rows} = analyse();
+  const totalEarn = paidPay + ocPay;
+  const gapHours  = gaps.reduce((s,g)=>s+g.hours,0);
+  const gapPay    = gaps.reduce((s,g)=>s+g.potPay,0);
+  const shortfall = Math.max(0, target - totalEarn);
+  const pct       = Math.min(100, (totalEarn/target)*100);
+
+  // Cards
+  document.getElementById('cards').innerHTML = `
+    <div class="card">
+      <div class="card-lbl">Paid Hours</div>
+      <div class="card-val cg">${fmtH(paidHours)}</div>
+      <div class="card-sub">${fmtM(paidPay)} earned</div>
+    </div>
+    <div class="card">
+      <div class="card-lbl">On-Call (${ocShifts.length} shifts)</div>
+      <div class="card-val cb">${fmtM(ocPay)}</div>
+      <div class="card-sub">flat rates</div>
+    </div>
+    <div class="card">
+      <div class="card-lbl">Total Earned</div>
+      <div class="card-val ${totalEarn>=target?'cg':totalEarn>=target*.7?'ca':'cr'}">${fmtM(totalEarn)}</div>
+      <div class="card-sub">${totalEarn>=target?'Target reached!':fmtM(shortfall)+' short'}</div>
+    </div>
+    <div class="card">
+      <div class="card-lbl">AV Gap Hours</div>
+      <div class="card-val cr">${fmtH(gapHours)}</div>
+      <div class="card-sub">≈ ${fmtM(gapPay)} if filled</div>
+    </div>`;
+
+  // Progress
+  const withGaps  = totalEarn + gapPay;
+  const overUnder = withGaps - target;
+  const ouStr     = overUnder>=0 ? '+'+fmtM(overUnder)+' over target' : fmtM(-overUnder)+' still short';
+  document.getElementById('progressWrap').innerHTML = `
+    <div class="progress-hdr"><span>Progress toward ${fmtM(target)}</span><span>${pct.toFixed(0)}%</span></div>
+    <div class="progress-bg">
+      <div class="progress-fill" style="width:${pct}%;background:${pct>=100?'var(--green)':pct>=70?'linear-gradient(90deg,var(--amber),var(--green))':'linear-gradient(90deg,var(--red),var(--amber))'}"></div>
+    </div>
+    <div class="progress-info">
+      ${totalEarn>=target
+        ? `You've hit your ${fmtM(target)} target.`
+        : `${fmtM(shortfall)} to go. ${gaps.length} unfilled AV gap(s) worth ${fmtM(gapPay)} — if all filled: ${fmtM(withGaps)} (${ouStr}).`}
+    </div>`;
+
+  renderGaps(gaps);
+  renderSchedule(rows);
+}
+
+function renderGaps(gaps) {
+  const panel = document.getElementById('panelGaps');
+  if (!gaps.length) {
+    panel.innerHTML = '<div class="empty-state">No unfilled availability gaps — every AV window has a shift assigned.</div>';
+    return;
+  }
+  // Group by date + avTime
+  const groups = {};
+  gaps.forEach(g => {
+    const k = g.date+'|'+g.avTime;
+    if (!groups[k]) groups[k]={day:g.day,date:g.date,avTime:g.avTime,segs:[]};
+    groups[k].segs.push(g);
+  });
+  let html = '<div class="gap-list">';
+  Object.values(groups).forEach(grp => {
+    const totH = grp.segs.reduce((s,x)=>s+x.hours,0);
+    const totP = grp.segs.reduce((s,x)=>s+x.potPay,0);
+    const chips = grp.segs.map(s=>`<span class="seg-chip">${minsToStr(s.segStart)}–${minsToStr(s.segEnd===1440?0:s.segEnd)} · ${fmtM(s.potPay)} · ${s.note}</span>`).join('');
+    html += `<div class="gap-card">
+      <div>
+        <div class="gap-date">${grp.day} ${grp.date}</div>
+        <div class="gap-avtime">AV window marked: ${grp.avTime}</div>
+        <div class="gap-segs">${chips}</div>
+      </div>
+      <div class="gap-right">
+        <div class="gap-hrs">${fmtH(totH)}</div>
+        <div class="gap-earn">${fmtM(totP)}</div>
+        <div class="gap-lbl">potential earn</div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  panel.innerHTML = html;
+}
+
+function renderSchedule(rows) {
+  const badges = {
+    paid:      '<span class="badge badge-paid">Paid</span>',
+    oncall:    '<span class="badge badge-oncall">On-Call</span>',
+    gap:       '<span class="badge badge-gap">⚠ GAP</span>',
+    'av-filled':'<span class="badge badge-av">AV (filled)</span>',
+    off:       '<span class="badge badge-off">Off</span>',
+  };
+  let html = `<div class="table-wrap"><table>
+    <thead><tr><th>Day</th><th>Date</th><th>Type</th><th>Code</th><th>Time</th><th>Pay</th><th>Rate note</th><th>Status</th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    const rc = r.status==='gap'?'row-gap':r.status==='paid'?'row-paid':'';
+    html += `<tr class="${rc}">
+      <td>${r.day}</td><td>${r.date}</td><td>${r.type}</td><td>${r.code}</td>
+      <td>${r.time||'—'}</td>
+      <td>${r.pay>0?fmtM(r.pay):'—'}</td>
+      <td style="color:var(--muted);font-size:.75rem">${r.note}</td>
+      <td>${badges[r.status]||''}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('panelSchedule').innerHTML = html;
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['gaps','schedule'][i]===name));
+  document.getElementById('panelGaps').classList.toggle('active',    name==='gaps');
+  document.getElementById('panelSchedule').classList.toggle('active', name==='schedule');
+}
+
+function loadExample() { document.getElementById('rosterInput').value = EXAMPLE; }
+function clearAll() {
+  document.getElementById('rosterInput').value='';
+  document.getElementById('settingsSection').style.display='none';
+  document.getElementById('resultsSection').style.display='none';
+  entries=[]; publicHolidays=new Set();
+}
+function showErr(m){ const e=document.getElementById('parseError'); e.textContent=m; e.style.display=''; }
+function hideErr(){ document.getElementById('parseError').style.display='none'; }
+</script>
+</body>
+</html>
